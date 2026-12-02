@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.evenjohnapp",
+    "sha256_cert_fingerprints": ["0C:93:1B:70:7B:05:5D:7C:47:2B:3E:68:56:C5:31:F1:BF:01:12:C0:41:76:D5:47:B2:6D:CC:5D:61:3D:FC:EB"]
+  }
+}]
