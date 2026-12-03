@@ -364,9 +364,11 @@ function monthMoney(y,m){const r=RD(),pm=m===0?[y-1,11]:[y,m-1],V=r.extraAtraso!
   const G=regAno(y),refTax=r.cartao?Math.max(0,T.ref-T.dref*G.cartao):Math.max(0,T.ref-T.dref*G.ref);
   T.bruto=r.base+T.q+T.ex+T.pv+T.at+T.ref;
   const sujeito=r.base+T.q+T.pv+T.at+refTax;T.ssv=(sujeito+T.ex)*r.ss/100;T.adsev=r.adse?r.base*r.adsePct/100:0;
-  const tb=r.sit==='c1'?'III':(r.sit==='c2'?'I':(r.dep>0?'II':'I'));T.tab=tb;const irsN=irsRet(sujeito,tb,r.dep,y);T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
+  const tb=r.sit==='c1'?'III':(r.sit==='c2'?'I':(r.dep>0?'II':'I'));T.tab=tb;const MX=(G.mes||{})[mk(y,m)]||{},fx=MX.irsFator!=null?MX.irsFator:1;T.mesNota=MX.nota||'';const irsN=irsRet(sujeito,tb,r.dep,y)*fx;T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
   T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindP>0)T.outros=[{n:`Sindicato ${String(r.sindP).replace('.',',')}%`,v:r.base*r.sindP/100},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
-  T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;return T}
+  T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;
+  const sm=(G.subsidios||{ferias:5,natal:10});if(r.base&&(m===sm.ferias||m===sm.natal)){const v=r.base,o={n:m===sm.ferias?'Subsídio de férias':'Subsídio de Natal',v,irs:irsRet(v,tb,r.dep,y)*fx,ss:v*r.ss/100,adse:r.adse?v*r.adsePct/100:0};o.liq=v-o.irs-o.ss-o.adse;T.sub=o;T.liq+=o.liq}
+  return T}
 function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
   const bruto=P.m==='t'?n*P.v:h*P.v;let irs=0,ss=0;if(P.t==='rv'){irs=P.ret!==false?bruto*.23:0;ss=P.ssI?0:bruto*.7*.214}else{ss=bruto*.11;irs=bruto*(P.irs||0)/100}
   return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
@@ -375,6 +377,8 @@ function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base)
   el.innerHTML=`<h2>€ Recibo de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido estimado${AC.length?' (com acumulação)':''}</small></div>
   ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)}${T.mesVar!==vm?' de '+MESES[T.mesVar].toLowerCase():''})</small>`,eur(T.q))}${L(`Horas extra <small>(${T.hex?hh(T.hex):'toca num dia → + Horas extra'})</small>`,eur(T.ex))}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${T.nat?L(`Atos / produção adicional <small>(${T.nat})</small>`,eur(T.at)):''}${L(`Subsídio de refeição <small>(${T.dref} dias${T.mesRef!==vm?' de '+MESES[T.mesRef].toLowerCase():''})</small>`,eur(T.ref))}
   ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${T.tab}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
+  ${T.sub?`<h3 style="margin-top:14px">${T.sub.n}</h3>${L('Valor',eur(T.sub.v))}${L('IRS (retenção autónoma)','− '+eur(T.sub.irs))}${L('CGA / Seg. Social','− '+eur(T.sub.ss))}${T.sub.adse?L('ADSE','− '+eur(T.sub.adse)):''}`:''}
+  ${T.mesNota?`<p class="sm" style="margin:8px 0 0"><span class="pill w">${esc(T.mesNota)}</span></p>`:''}
   ${L(AC.length?'Líquido do hospital':'Líquido',eur(T.liq),'tot')}
   ${AC.map(({c,a})=>`<h3 style="margin-top:14px">${esc(c.nome)} <small class="mut">· ${c.pay.t==='rv'?'recibos verdes':'contrato'}</small></h3>${L(`${a.n} turno${a.n>1?'s':''} · ${String(Math.round(a.h*100)/100).replace('.',',')}h`,eur(a.bruto))}${a.irs?L(c.pay.t==='rv'?'Retenção IRS 23%':'IRS','− '+eur(a.irs)):''}${a.ss?L(c.pay.t==='rv'?'Seg. Social 21,4% (sobre 70%)':'Seg. Social 11%','− '+eur(a.ss)):''}${L('Líquido',eur(a.liq),'tot')}`).join('')}
   <details><summary>Horas</summary>${L('Horas de turno',hh(T.h))}${L('Noturnas em dias úteis (+'+r.qNU+'%)',hh(T.hq.NU))}${L('Diurnas sáb. tarde, dom. e feriados (+'+r.qFD+'%)',hh(T.hq.FD))}${L('Noturnas sáb. noite, dom. e feriados (+'+r.qFN+'%)',hh(T.hq.FN))}${T.ferH?L('Férias',hh(T.ferH)):''}${L('Total com férias',hh(T.h+T.ferH+T.hex))}</details>
