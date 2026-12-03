@@ -163,6 +163,7 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .legd{margin:6px 2px 0}.legd summary{min-height:36px;font-size:13px;color:var(--mut);font-weight:600}.legd .legs{margin-top:2px}
 .hpdf{width:auto!important;min-height:36px;padding:0 14px}.rdet{margin-top:8px}.rdet>summary{min-height:38px;font-size:14px;color:var(--pri);font-weight:700}header h1{font-size:22px}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:11;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:600px;margin:0 auto}.upd[hidden]{display:none}.upd .t{flex:1;font-size:14px;line-height:1.35}.upd .t b{display:block;font-size:15px}.upd button{background:#fff;color:var(--ink);border:0;border-radius:10px;min-height:38px;padding:0 14px;font:700 14px system-ui}
+.mc{position:relative;overflow:hidden}.mc .wmk{position:absolute;left:0;right:0;bottom:2px;font:800 9px/1 system-ui;letter-spacing:-.2px;text-align:center;opacity:.38;white-space:nowrap;overflow:hidden;pointer-events:none}.mc.ok .wmk{opacity:.6}
 </style>
 </head>
 <body>
@@ -313,7 +314,8 @@ function calMsg(c,y,m){const X=xsFill(c,y,m),conf=xcGet(c.id,y,m),A={};Object.en
 function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),first=(new Date(vy,vm,1).getDay()+6)%7,tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
   $('#agl').innerHTML=S.cals.length?S.cals.map(c=>{const conf=xcGet(c.id,vy,vm),X=xsFill(c,vy,vm),ci=ink(c.cor);let g=WDS.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first;i++)g+='<div class="mc blank"></div>';
     for(let d=1;d<=n;d++){const k=iso(vy,vm,d),past=k<tk;const can=!past&&slots(c,vy,vm,d).length>0;let cl='no',lab='';if(conf[d]!=null){cl='ok';lab=xLab(c,conf[d])}else if(X[d]!=null&&can){cl='pr';lab=(c.dur||isTu(c)&&c.tu.length>1)?xLab(c,xsH(c,vy,vm,d,X[d])):''}else if(can){cl=''}
-      g+=`<button class="mc ${cl}${past?' past':''}" data-a="xtap" data-id="${c.id}" data-d="${d}" ${cl==='no'?'disabled':''}><span class="n">${d}</span><span class="h">${lab}</span></button>`}
+      const mc=get(vy,vm,d),mw=sortC(mc.filter(isWork)),wmk=(mw.length?mw:mc.slice(0,1)).join(' ');
+      g+=`<button class="mc ${cl}${past?' past':''}" data-a="xtap" data-id="${c.id}" data-d="${d}" ${cl==='no'?'disabled':''}><span class="n">${d}</span><span class="h">${lab}</span>${wmk?`<span class="wmk">${esc(wmk)}</span>`:''}</button>`}
     const nc=Object.keys(conf).length,msg=calMsg(c,vy,vm),nx=Object.keys(X).filter(d=>conf[d]==null&&slots(c,vy,vm,+d).length).length;
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
     <p class="mut sm" style="margin:4px 0 0">${isTu(c)?c.tu.map(t=>`${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
@@ -777,7 +779,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=29,NOVO='Visual mais simples · horas extra no calendário · legenda escondida';
+const APPV=30,NOVO='Turnos em marca de água na Agenda';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
