@@ -324,7 +324,7 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
     if(fol){const cc=color(cv[0]);st=`background:${tint(cc,.38)};border-color:${tint(cc,.75)}`}
     else if(w.length){const t=w.map(x=>tint(color(x),.2));st=`background:${t.length>1?`linear-gradient(180deg,${t.join(',')})`:t[0]}`}
     w.forEach(x=>{const i=info(x);if(i.t!=='A'&&i.t!=='O'||i.h){hrs+=dur(i.h)}if('MTSN'.includes(i.t))nt++});
-    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}${compDe(k).length?' hasc':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?`<span class="cbar${w.length?' x':''}" title="${esc(compDe(k).map(x=>x.txt).join(', '))}">★</span>`:''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
+    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}${compDe(k).length?' hasc':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?compBars(k,compDe(k)):''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
   $('#grid').innerHTML=h;
   $('#sum').textContent=nt?`${nt} turnos · ${Math.round(hrs*10)/10}h`.replace('.',','):'';
   const L=sortC([...used]);
@@ -333,7 +333,7 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
   $('#empty').innerHTML=any?'':'<div class="empty"><b>Bem-vindo!</b> Importa o PDF da tua escala, ou toca num dia para escrever o turno.</div>';
   renderComp()}
 function renderComp(){const a=iso(vy,vm,1),b=iso(vy,vm,dim(vy,vm)),L=S.comp.filter(c=>c.ini<=b&&(c.fim||c.ini)>=a).sort((x,y)=>x.ini.localeCompare(y.ini));
-  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${esc(c.txt)}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'<p class="mut sm" style="margin:0">Nada marcado este mês.</p>'}
+  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${esc(c.txt)}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'<p class="mut sm" style="margin:0">Nada marcado este mês.</p>'}
 
 /* sheet */
 const ov=$('#ov'),sh=$('#sh');
@@ -427,9 +427,18 @@ function renderTrocas(){const G={};S.trocas.forEach(t=>(G[t.g]=G[t.g]||[]).push(
   $('#bal').innerHTML=ks.length?ks.map(n=>{const v=B[n].reduce((s,t)=>s+(t.acordo==='devem'?1:-1),0);return`<div class="li"><div class="grow"><b>${esc(n)}</b><div class="sm ${v<0?'':'mut'}">${v===0?'Estão quites':v>0?`Deve-te ${v} turno${v>1?'s':''}`:`Deves-lhe ${-v} turno${v<-1?'s':''}`}</div></div><button class="btn s" data-a="pago" data-n="${esc(n)}">Saldar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Ninguém te deve e não deves a ninguém.</p>'}
 
 /* compromissos */
+const PORD='NMTS';
+function perTypes(){const T={};Object.values(S.cod).forEach(i=>{if(i.h&&WK.has(i.t)){const a=i.h[0],b=i.h[1]<=i.h[0]?i.h[1]+24:i.h[1];T[i.t]=T[i.t]?[Math.min(T[i.t][0],a),Math.max(T[i.t][1],b)]:[a,b]}});return PORD.split('').filter(t=>T[t]).map(t=>[t,T[t]])}
+const cPer=x=>(x.per&&x.per.length)?x.per:null;
+function compClash(k,cs){const[y,m,d]=pIso(k),w=get(y,m,d).filter(c=>WK.has(info(c).t)).map(c=>info(c).t);return cs.some(x=>{const p=cPer(x);return p?w.some(t=>p.includes(t)):w.length>0})}
+function compBars(k,cs){const all=cs.some(x=>!cPer(x)),x=compClash(k,cs)?' x':'',tt=esc(cs.map(c=>c.txt).join(', '));
+  if(all)return`<span class="cbar${x}" title="${tt}">★</span>`;
+  const on=[0,1,2,3].map(i=>cs.some(c=>cPer(c).includes(PORD[i])));let h='';
+  for(let i=0;i<4;i++){if(!on[i]||(i>0&&on[i-1]))continue;let j=i;while(j<3&&on[j+1])j++;h+=`<span class="cbar${x}" title="${tt}" style="top:${i*25}%;bottom:${(3-j)*25}%;border-radius:${i===0?'9px':'0'} 0 0 ${j===3?'9px':'0'}">★</span>`}return h}
 function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k||iso(vy,vm,1));
   open(`<h2>${c?'Compromisso':'Novo compromisso'}</h2><label for="ctx">O quê</label><input type="text" id="ctx" maxlength="80" value="${esc(c?c.txt:'')}" placeholder="Ex.: consulta, aniversário, viagem">
   <div class="row" style="margin-top:0"><div class="grow"><label for="ci">De</label><input type="date" id="ci" value="${k}"></div><div class="grow"><label for="cf">Até</label><input type="date" id="cf" value="${c?(c.fim||c.ini):k}"></div></div>
+  <label>Quando</label><div class="chips" data-grp="cper"><button type="button" class="chip free${c&&cPer(c)?'':' on'}" data-a="chip" data-c="" style="--cc:#e9be3c;--ci:#fff">Dia inteiro</button>${perTypes().map(([t,h])=>`<button type="button" class="chip${c&&cPer(c)&&c.per.includes(t)?' on':''}" data-a="chip" data-c="${t}" style="--cc:#e9be3c;--ci:#fff">${TIPOS[t][0]} <small>${hShort(h[0]%24)}–${hShort(h[1]>24?h[1]-24:h[1])}</small></button>`).join('')}</div>
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
@@ -531,7 +540,7 @@ document.addEventListener('click',async e=>{
   if(a==='pago'){if(await ask('Marcar as contas com '+esc(ds.n)+' como saldadas?','Saldar')){S.trocas.forEach(t=>{if(t.colega===ds.n)t.pago=true});save();render()}return}
   if(a==='comp')return compSheet(ds.d);
   if(a==='compedit')return compSheet(null,ds.id);
-  if(a==='compok'){const t=$('#ctx').value.trim(),i=$('#ci').value;let f=$('#cf').value||i;if(!t)return toast('Escreve o compromisso');if(!i)return toast('Escolhe o dia');if(f<i)f=i;const c=ds.id&&S.comp.find(x=>x.id===ds.id);if(c)Object.assign(c,{txt:t,ini:i,fim:f});else S.comp.push({id:uid(),txt:t,ini:i,fim:f});save();close();render();return}
+  if(a==='compok'){const t=$('#ctx').value.trim(),i=$('#ci').value;let f=$('#cf').value||i;if(!t)return toast('Escreve o compromisso');if(!i)return toast('Escolhe o dia');if(f<i)f=i;const c=ds.id&&S.comp.find(x=>x.id===ds.id);const per=chipSel('cper');if(c)Object.assign(c,{txt:t,ini:i,fim:f,per});else S.comp.push({id:uid(),txt:t,ini:i,fim:f,per});save();close();render();const bad=[];for(let q=i;q<=f;q=(()=>{const[a,b2,d2]=pIso(q);return iso(a,b2,d2+1)})()){if(compClash(q,[{per}]))bad.push(pIso(q)[2])}if(bad.length)toast('★ Tens turno nesse período: dia'+(bad.length>1?'s ':' ')+bad.join(', '));return}
   if(a==='compdel'){S.comp=S.comp.filter(x=>x.id!==ds.id);save();close();render();return}
   if(a==='row')return useRow(+ds.i);
   if(a==='code')return codesSheet([ds.c],'Turno '+ds.c);
