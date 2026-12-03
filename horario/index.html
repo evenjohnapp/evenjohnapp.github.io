@@ -323,7 +323,7 @@ function prefOk(){const t={};['M','T','S','N'].forEach(k=>{const b=sh.querySelec
   S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
 
 /* rendimento */
-const RDEF={sind:false,sindP:1,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
+const RDEF={sit:'s',extraAtraso:true,refAtraso:true,noite:'div',sind:false,sindP:1,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
 const RD=()=>({...RDEF,...(S.rend||{}),outros:(S.rend&&S.rend.outros)||RDEF.outros});
 const IRS={I:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,893.75],[1e12,.4717,1272.31]],
  II:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,823.40],[1e12,.4717,1272.31]],
@@ -344,22 +344,26 @@ function dKind(y,m,d){const t=new Date(y,m,d),w=t.getDay();if(w===0||fer(y,m,d))
 function slices(y,m,d,a,b,extra){const out=[];for(let x=a;x<b-1e-9;x+=.25){const e=Math.min(b,x+.25),dd=d+Math.floor(x/24),h=((x%24)+24)%24,k=dKind(y,m,dd),night=h>=20||h<7;
   let c;if(k==='F'||(k==='S'&&((night&&h>=20)||(!night&&h>=13))))c=night?'FN':'FD';else if(k==='S'&&night&&h<7)c='NU';else c=night?'NU':'DU';
   if(extra&&k==='F'&&get(y,m,dd).every(c2=>info(c2).t==='F'))c=night?'FN':'FD';out.push([e-x,c])}return out}
-function dayMoney(y,m,d){const r=RD(),R=vHora(),o={h:0,hq:{NU:0,FD:0,FN:0},q:0,ex:0,hex:0,pv:0,hpv:0,ref:0,ferH:0};if(!R&&!r.base)return o;
+function dayMoney(y,m,d,part){part=part||'all';const keep=x=>part==='all'||(part==='before'?x<24:x>=24);const r=RD(),R=vHora(),o={h:0,hq:{NU:0,FD:0,FN:0},q:0,ex:0,hex:0,pv:0,hpv:0,ref:0,ferH:0};if(!R&&!r.base)return o;
   const c=get(y,m,d);let worked=0;
   c.forEach(x=>{const i=info(x);if(!WK.has(i.t)&&!(i.t==='O'&&i.h))return;if(!i.h)return;const a=i.h[0],b=i.h[1]<=i.h[0]?i.h[1]+24:i.h[1];worked+=b-a;
-    slices(y,m,d,a,b).forEach(([h,k])=>{o.h+=h;if(k!=='DU'){o.hq[k]+=h;o.q+=h*R*(k==='NU'?r.qNU:k==='FD'?r.qFD:r.qFN)/100}})});
+    let xx=a;slices(y,m,d,a,b).forEach(([h,k])=>{const x0=xx;xx+=h;if(!keep(x0))return;o.h+=h;if(k!=='DU'){o.hq[k]+=h;o.q+=h*R*(k==='NU'?r.qNU:k==='FD'?r.qFD:r.qFN)/100}})});
   if(c.some(x=>info(x).t==='A'))o.ferH=r.ferH;
   const X=(S.hx2||{})[iso(y,m,d)]||{};
-  (X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1;slices(y,m,d,a,b,true).forEach(([h,k])=>{const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
-      const h1=Math.min(h,first),h2=h-h1;first-=h1;o.ex+=R*(h1*base[0]+h2*base[1]);o.hex+=h});worked+=b-a});
+  (X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1,xx=a;slices(y,m,d,a,b,true).forEach(([h,k])=>{const x0=xx;xx+=h;const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
+      const h1=Math.min(h,first),h2=h-h1;first-=h1;if(!keep(x0))return;o.ex+=R*(h1*base[0]+h2*base[1]);o.hex+=h});worked+=b-a});
   (X.pv||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;o.hpv+=b-a;o.pv+=(b-a)*R*r.prev/100});
-  if(worked>=r.minRef)o.ref=r.refAuto!==false?regAno(y).ref:r.ref;return o}
-function monthMoney(y,m){const r=RD(),n=dim(y,m),T={h:0,hq:{NU:0,FD:0,FN:0},q:0,ex:0,hex:0,pv:0,hpv:0,ref:0,dref:0,ferH:0};
-  for(let d=1;d<=n;d++){const o=dayMoney(y,m,d);T.h+=o.h;['NU','FD','FN'].forEach(k=>T.hq[k]+=o.hq[k]);T.q+=o.q;T.ex+=o.ex;T.hex+=o.hex;T.pv+=o.pv;T.hpv+=o.hpv;T.ref+=o.ref;if(o.ref)T.dref++;T.ferH+=o.ferH}
+  if(part==='after')return o;if(worked>=r.minRef)o.ref=r.refAuto!==false?regAno(y).ref:r.ref;return o}
+function monthVars(y,m){const r=RD(),n=dim(y,m),T={h:0,hq:{NU:0,FD:0,FN:0},q:0,ex:0,hex:0,pv:0,hpv:0,ref:0,dref:0,ferH:0},div=r.noite!=='inicio';
+  const L=[];for(let d=1;d<=n;d++)L.push([d,div&&d===n?'before':'all']);if(div)L.push([0,'after']);
+  for(const[d,pt] of L){const o=dayMoney(y,m,d,pt);T.h+=o.h;['NU','FD','FN'].forEach(k=>T.hq[k]+=o.hq[k]);T.q+=o.q;T.ex+=o.ex;T.hex+=o.hex;T.pv+=o.pv;T.hpv+=o.hpv;T.ref+=o.ref;if(o.ref)T.dref++;T.ferH+=o.ferH}
+  return T}
+function monthMoney(y,m){const r=RD(),pm=m===0?[y-1,11]:[y,m-1],V=r.extraAtraso!==false?monthVars(...pm):monthVars(y,m),RF=r.refAtraso!==false?monthVars(...pm):monthVars(y,m);
+  const T={...V,ref:RF.ref,dref:RF.dref,mesVar:r.extraAtraso!==false?pm[1]:m,mesRef:r.refAtraso!==false?pm[1]:m};
   const G=regAno(y),refTax=r.cartao?Math.max(0,T.ref-T.dref*G.cartao):Math.max(0,T.ref-T.dref*G.ref);
   T.bruto=r.base+T.q+T.ex+T.pv+T.ref;
   const sujeito=r.base+T.q+T.pv+refTax;T.ssv=(sujeito+T.ex)*r.ss/100;T.adsev=r.adse?r.base*r.adsePct/100:0;
-  const irsN=irsRet(sujeito,r.irsT,r.dep,y);T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
+  const tb=r.sit==='c1'?'III':(r.sit==='c2'?'I':(r.dep>0?'II':'I'));T.tab=tb;const irsN=irsRet(sujeito,tb,r.dep,y);T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
   T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindP>0)T.outros=[{n:`Sindicato ${String(r.sindP).replace('.',',')}%`,v:r.base*r.sindP/100},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
   T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;return T}
 function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
@@ -367,26 +371,36 @@ function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=
   return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
 function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Escreve o teu vencimento base em Definições → Rendimento para ver quanto ganhas em cada turno e no mês.</p>`;return}
   const T=monthMoney(vy,vm),AC=S.cals.filter(isTu).map(c=>({c,a:acuMonth(c,vy,vm)})).filter(x=>x.a&&x.a.n),acL=AC.reduce((s2,x)=>s2+x.a.liq,0),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
-  el.innerHTML=`<h2>€ Rendimento de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido estimado${AC.length?' (com acumulação)':''}</small></div>
-  ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)})</small>`,eur(T.q))}${L(`Horas extra <small>(${T.hex?hh(T.hex):'toca num dia → + Horas extra'})</small>`,eur(T.ex))}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${L(`Subsídio de refeição <small>(${T.dref} dias)</small>`,eur(T.ref))}
-  ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${r.irsT}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
+  el.innerHTML=`<h2>€ Recibo de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido estimado${AC.length?' (com acumulação)':''}</small></div>
+  ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)}${T.mesVar!==vm?' de '+MESES[T.mesVar].toLowerCase():''})</small>`,eur(T.q))}${L(`Horas extra <small>(${T.hex?hh(T.hex):'toca num dia → + Horas extra'})</small>`,eur(T.ex))}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${L(`Subsídio de refeição <small>(${T.dref} dias${T.mesRef!==vm?' de '+MESES[T.mesRef].toLowerCase():''})</small>`,eur(T.ref))}
+  ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${T.tab}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
   ${L(AC.length?'Líquido do hospital':'Líquido',eur(T.liq),'tot')}
   ${AC.map(({c,a})=>`<h3 style="margin-top:14px">${esc(c.nome)} <small class="mut">· ${c.pay.t==='rv'?'recibos verdes':'contrato'}</small></h3>${L(`${a.n} turno${a.n>1?'s':''} · ${String(Math.round(a.h*100)/100).replace('.',',')}h`,eur(a.bruto))}${a.irs?L(c.pay.t==='rv'?'Retenção IRS 23%':'IRS','− '+eur(a.irs)):''}${a.ss?L(c.pay.t==='rv'?'Seg. Social 21,4% (sobre 70%)':'Seg. Social 11%','− '+eur(a.ss)):''}${L('Líquido',eur(a.liq),'tot')}`).join('')}
   <details><summary>Horas</summary>${L('Horas de turno',hh(T.h))}${L('Noturnas em dias úteis (+'+r.qNU+'%)',hh(T.hq.NU))}${L('Diurnas sáb. tarde, dom. e feriados (+'+r.qFD+'%)',hh(T.hq.FD))}${L('Noturnas sáb. noite, dom. e feriados (+'+r.qFN+'%)',hh(T.hq.FN))}${T.ferH?L('Férias',hh(T.ferH)):''}${L('Total com férias',hh(T.h+T.ferH+T.hex))}</details>
   <p class="mut sm" style="margin:8px 0 0">Estimativa com as regras de ${regAno(vy).ano} (IRS e subsídio de refeição). As horas de qualidade e extra costumam ser pagas no mês seguinte.</p>`}
-function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v===''||v==null?'':String(v).replace('.',',')}"></div>`;
-  const ck=(id,l,on)=>`<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0 0"><input type="checkbox" id="${id}" ${on?'checked':''} style="width:20px;height:20px"> ${l}</label>`;
-  open(`<h2>Rendimento</h2><p class="mut sm" style="margin:0">Função pública: as horas de qualidade, horas extra e subsídio de refeição são calculados sozinhos.</p>
-  <div class="row" style="margin-top:0">${f('rb','Vencimento base (€)',r.base||'')}</div>
-  <div class="row" style="margin-top:0"><div class="grow"><label for="rirs">IRS</label><select id="rirs"><option value="I">Não casado / casado 2 titulares</option><option value="II"${r.irsT==='II'?' selected':''}>Não casado com dependentes</option><option value="III"${r.irsT==='III'?' selected':''}>Casado, único titular</option></select></div><div style="width:110px">${f('rdep','Dependentes',r.dep)}</div></div>
-  ${ck('radse','ADSE (3,5%)',r.adse)}
-  ${ck('rsin','Sindicato',r.sind)}<div id="rsinv" ${r.sind?'':'hidden'}>${f('rsv','Quota do sindicato (% do vencimento base)',r.sindP!=null?r.sindP:1)}</div>
-  <details style="margin-top:8px"><summary>Outros descontos (ex.: parque)</summary><div id="rol">${r.outros.map(o=>outRow(o)).join('')}</div><button type="button" class="btn s" data-a="routadd">+ Desconto</button></details>
-  <div class="row"><button class="btn pri" data-a="rendok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`);
-  $('#rsin').onchange=()=>{$('#rsinv').hidden=!$('#rsin').checked}}
+function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v===''||v==null?'':String(v).replace('.',',')}"></div>`,
+  sel=(id,l,v,O)=>`<div class="grow"><label for="${id}">${l}</label><select id="${id}">${O.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${t}</option>`).join('')}</select></div>`;
+  open(`<h2>Rendimento</h2>
+  <h3 style="margin-top:6px">Configurações base</h3>
+  <div class="row" style="margin-top:0">${f('rb','Salário mensal bruto (€)',r.base||'')}</div>
+  <div class="row" style="margin-top:0">${f('rhs','Horas semanais',r.hs)}${f('rref','Subsídio de refeição (€/dia)',r.refAuto!==false?regAno(vy).ref:r.ref)}</div>
+  <p class="sm" style="margin:8px 0 0">Remuneração hora: <b id="rvh">${eur(vHora())}</b></p>
+  <h3>Condições IRS</h3>
+  <div class="row" style="margin-top:0">${sel('rsit','Situação',r.sit,[['s','Solteiro'],['c2','Casado, dois titulares'],['c1','Casado, único titular']])}<div style="width:110px">${sel('rdep','Dependentes',r.dep,[0,1,2,3,4,5].map(n=>[n,n]))}</div></div>
+  <div class="row" style="margin-top:0">${sel('radse','Tens ADSE?',r.adse?1:0,[[1,'Sim (3,5%)'],[0,'Não']])}</div>
+  <div class="row" style="margin-top:0">${sel('rsin','Sindicato',r.sind?1:0,[[0,'Não'],[1,'Sim']])}<div class="grow" id="rsinv" ${r.sind?'':'hidden'}>${f('rsv','Quota (% do salário)',r.sindP)}</div></div>
+  <label>Outros custos (ex.: estacionamento)</label><div id="rol">${r.outros.map(o=>outRow(o)).join('')}</div><button type="button" class="btn s" data-a="routadd">+ Custo</button>
+  <h3>Configurações</h3>
+  <div class="row" style="margin-top:0">${sel('rex','Horas de qualidade, extra e prevenção são pagas',r.extraAtraso!==false?1:0,[[1,'Após 1 mês'],[0,'No mesmo mês']])}</div>
+  <div class="row" style="margin-top:0">${sel('rrf','Subsídio de refeição conta os dias',r.refAtraso!==false?1:0,[[1,'Do mês anterior'],[0,'Do próprio mês']])}</div>
+  <div class="row" style="margin-top:0">${sel('rnt','Noite que passa para o mês seguinte',r.noite||'div',[['div','Dividida entre os dois meses'],['inicio','Toda no mês em que começa']])}</div>
+  <div class="row"><button class="btn pri" data-a="rendok">Gravar alterações</button><button class="btn" data-a="close">Cancelar</button></div>`);
+  $('#rsin').onchange=()=>{$('#rsinv').hidden=$('#rsin').value!=='1'};
+  const up=()=>{const b=num('rb'),h=num('rhs')||35;$('#rvh').textContent=eur(b?b*12/(52*h):0)};$('#rb').oninput=up;$('#rhs').oninput=up}
 const outRow=o=>`<div class="hrs rout" style="margin-bottom:6px"><input type="text" data-f="n" value="${esc(o.n)}" placeholder="Ex.: Parque, sindicato" style="flex:2;min-width:0"><input type="text" inputmode="decimal" data-f="v" value="${o.v?String(o.v).replace('.',','):''}" placeholder="€" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="routrm">✕</button></div>`;
 const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));return isNaN(v)?0:v};
-function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),irsT:$('#rirs').value,dep:Math.round(num('rdep')),adse:$('#radse').checked,sind:$('#rsin').checked,sindP:num('rsv'),
+function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy).ref)<.001,sit:$('#rsit').value,dep:+$('#rdep').value,adse:$('#radse').value==='1',sind:$('#rsin').value==='1',sindP:num('rsv'),
+  extraAtraso:$('#rex').value==='1',refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).map(info).filter(i=>i.h),end=c.length?Math.max(...c.map(i=>i.h[1]))%24:null;
   open(`<h2>${kind==='ex'?'Horas extra':'Prevenção'} · ${cap(dLong(vy,vm,d))}</h2><p class="mut sm" style="margin:0">${kind==='ex'?'Prolongamento de turno ou turno extra.':'Horas em que ficaste de prevenção.'}</p>
@@ -526,7 +540,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Mete o vencimento base para veres quanto ganhas.'}$('#prs').textContent=prefSum();const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Mete o vencimento base para veres quanto ganhas.'}$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Os turnos aparecem aqui quando importas a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
