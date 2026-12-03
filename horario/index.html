@@ -271,7 +271,7 @@ function fKind(){const F=Object.keys(S.cod).filter(c=>S.cod[c].t==='F'),by=re=>F
   return{ds:by(/semanal/i)||F.find(c=>/^DS$/i.test(c))||null,dc:by(/complementar/i)||F.find(c=>/^DC$/i.test(c))||null}}
 function autoF(y,m,d){if(get(y,m,d).length||!trDe(iso(y,m,d)).length)return null;const{ds,dc}=fKind();if(!ds&&!dc)return null;
   const t=new Date(y,m,d),off=(t.getDay()+6)%7,wk=[];for(let i=0;i<7;i++)wk.push(get(y,m,d-off+i));
-  const has=c=>c&&wk.some(a=>a.includes(c));if(ds&&!has(ds))return ds;if(dc&&!has(dc))return dc;return null}
+  const has=c=>c&&wk.some(a=>a.includes(c));if(ds&&!has(ds))return ds;return dc||ds}
 
 /* preferências e regras */
 const P=()=>{const o=S.pref||{};return{...PDEF,...o,t:{...PDEF.t,...(o.t||{})}}};
