@@ -54,6 +54,7 @@ input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-rad
 .star{position:absolute;top:3px;right:4px;color:var(--star);font-size:12px;line-height:1}
 .tx{position:absolute;left:4px;bottom:3px;font-size:11px;color:var(--pri);font-weight:800}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}.mc{min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font:inherit;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;cursor:pointer;color:var(--ink)}.mc .n{font-size:12px;font-weight:700}.mc .h{font-size:10.5px;font-weight:800}.mc.no{background:#f1f3f3;color:#9aa;border-color:#eef0f0;cursor:default}.mc.past{opacity:.45}.mc.pr{border:2px dashed var(--cx)}.mc.ok{background:var(--cx);border-color:var(--cx);color:var(--cxi)}.mc.blank{visibility:hidden}.wdchips .chip{min-width:44px}textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;font:15px system-ui,sans-serif}
+.day.warn{box-shadow:inset 0 0 0 2px #f0932b}.av{background:#fff4e0;border:1px solid #f3d3a0;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px;color:#6b3d00}.av ul{margin:4px 0 0;padding-left:18px}.av summary{min-height:32px;font-weight:700}.av.pf{background:#f1f5ff;border-color:#cdd8f5;color:#273a6b}.seg3{display:flex;gap:4px}.seg3 .chip{flex:1;min-width:0;padding:0 4px;font-size:13px}
 .legs{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--mut)}
 .legs span{display:inline-flex;align-items:center;gap:5px}
 .sw{display:inline-block;min-width:22px;height:16px;border-radius:4px;font:800 10px/16px system-ui;text-align:center;padding:0 3px}
@@ -94,7 +95,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
     <div class="mnav"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2 id="mt"></h2><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
     <div id="empty"></div>
     <div class="grid" id="grid"></div>
-    <div class="sum" id="sum"></div>
+    <div class="sum" id="sum"></div><div id="avs"></div>
     <div class="legs" id="legs"></div>
     <div class="row"><label class="btn pri grow" for="pdf" style="margin:0">Importar escala (PDF)</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"></div>
     <p class="mut sm" id="pst" aria-live="polite"></p>
@@ -115,6 +116,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
   <section id="v-def" hidden>
     <div class="card"><h2>O teu nome na escala</h2><input type="text" id="nome" autocomplete="name" placeholder="Como aparece no PDF"><p class="mut sm">Serve para a app encontrar a tua linha quando importas o PDF.</p></div>
+    <div class="card"><h2>Como gosto de trabalhar</h2><p class="mut sm" style="margin-top:0" id="prs"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="pref">Responder / mudar</button></div></div>
     <div class="card"><h2>Turnos</h2><div id="codl"></div><div class="row"><button class="btn" data-a="newcode">+ Turno</button></div></div>
     <div class="card"><h2>Cópia de segurança</h2><p class="mut sm" style="margin-top:0">Os dados ficam só neste telemóvel. Guarda uma cópia para passar para outro telemóvel ou não perder nada.</p>
       <div class="row"><button class="btn" data-a="export">Guardar cópia</button><label class="btn" for="bk" style="margin:0">Repor cópia</label><input type="file" id="bk" class="vh" accept="application/json,.json"></div></div>
@@ -140,7 +142,8 @@ const iso=(y,m,d)=>{const t=new Date(y,m,d);return t.getFullYear()+'-'+pad(t.get
 const pIso=s=>{const[a,b,c]=s.split('-').map(Number);return[a,b-1,c]};
 const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const blank=()=>({v:1,nome:'',cod:{},meses:{},trocas:[],comp:[],equipa:[],cals:[],xc:{}});
+const PDEF={t:{M:0,T:0,S:0,N:0},nao:[],fds:0,desc:11,max:6};
+const blank=()=>({v:1,pref:null,nome:'',cod:{},meses:{},trocas:[],comp:[],equipa:[],cals:[],xc:{}});
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)return Object.assign(blank(),o)}catch(e){}return blank()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não foi possível guardar')}}
@@ -249,18 +252,58 @@ function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm);
     open(`<h2>${esc(c.nome)} · ${cap(dLong(vy,vm,d))}</h2><label for="xh">Hora</label><select id="xh">${sl.map(s=>`<option value="${s}"${s===conf[d]?' selected':''}>${hShort(s)}</option>`).join('')}</select><div class="row"><button class="btn pri" data-a="xhok" data-id="${id}" data-d="${d}">Guardar</button><button class="btn dan" data-a="xrm" data-id="${id}" data-d="${d}">Tirar</button><button class="btn" data-a="close">Cancelar</button></div>`);return}
   const P=proposals(c,vy,vm),sl=slots(c,vy,vm,d);if(!sl.length)return;conf[d]=P[d]!=null?P[d]:pickSlot(sl,vy,vm,d);save();render()}
 
+/* preferências e regras */
+const P=()=>{const o=S.pref||{};return{...PDEF,...o,t:{...PDEF.t,...(o.t||{})}}};
+const WK=new Set(['M','T','S','N']);
+const isWD=(y,m,d)=>get(y,m,d).some(c=>WK.has(info(c).t));
+function ivs(y,m,d){const o=[];get(y,m,d).forEach(c=>{const i=info(c);if(!WK.has(i.t)&&!(i.t==='O'&&i.h))return;if(!i.h)return;o.push([i.h[0],i.h[1]<=i.h[0]?i.h[1]+24:i.h[1]])});return o}
+function avisos(y,m){const n=dim(y,m),p=P(),R={},pf={},add=(o,d,t)=>{if(d>=1&&d<=n)(o[d]=o[d]||[]).push(t)};
+  // descanso: blocos de trabalho contínuos
+  const iv=[];for(let d=-1;d<=n+1;d++)ivs(y,m,d).forEach(([a,b])=>iv.push([d*24+a,d*24+b,d]));iv.sort((a,b)=>a[0]-b[0]);
+  const bl=[];iv.forEach(x=>{const l=bl[bl.length-1];if(l&&x[0]<=l[1]+.5){l[1]=Math.max(l[1],x[1])}else bl.push([x[0],x[1],x[2]])});
+  for(let i=1;i<bl.length;i++){const g=bl[i][0]-bl[i-1][1];if(g<p.desc){const d=Math.floor(bl[i][0]/24);add(R,d,`só ${String(Math.round(g*10)/10).replace('.',',')}h de descanso antes deste turno`)}}
+  // dias seguidos
+  let run=[];const flush=()=>{if(run.length>p.max){const a=run[0],b=run[run.length-1];for(let d=a+p.max;d<=b;d++)add(R,d,`${run.length} dias seguidos a trabalhar (${Math.max(a,1)}–${Math.min(b,n)})`)}run=[]};
+  for(let d=-p.max;d<=n+1;d++){if(isWD(y,m,d)){const blkN=get(y,m,d).every(c=>info(c).t==='N'||!WK.has(info(c).t))&&get(y,m,d-1).some(c=>info(c).t==='S');if(!blkN)run.push(d)}else flush()}flush();
+  // preferências
+  for(let d=1;d<=n;d++){const c=get(y,m,d),wd=isoWd(y,m,d);if(!isWD(y,m,d))continue;
+    c.forEach(x=>{const t=info(x).t;if(p.t[t]===-1)add(pf,d,`${TIPOS[t][0].toLowerCase()} (${x}), que preferes evitar`)});
+    if(p.nao.includes(wd))add(pf,d,`trabalhas ${wd>=6?'ao':'à'} ${DSEM[wd%7]}`);
+    if(p.fds&&(wd===6||wd===7))add(pf,d,'trabalhas ao fim de semana')}
+  return{R,pf}}
+function renderAvs(){const{R,pf}=avisos(vy,vm),dr=Object.keys(R).map(Number),dp=Object.keys(pf).map(Number);
+  const li=(o,d)=>`<li><b>${d}</b> ${WDS[isoWd(vy,vm,d)-1]}: ${[...new Set(o[d])].join('; ')}</li>`;
+  $('#avs').innerHTML=(dr.length?`<div class="av"><b>⚠ Regras de descanso</b><ul>${dr.map(d=>li(R,d)).join('')}</ul></div>`:'')+(dp.length?`<details class="av pf"><summary>${dp.length} dia${dp.length>1?'s':''} contra as tuas preferências</summary><ul>${dp.map(d=>li(pf,d)).join('')}</ul></details>`:'');
+  return dr}
+function prefSum(){if(!S.pref)return'Ainda não respondeste. Serve para a app te avisar de dias pesados.';const p=P(),L=[];
+  const g=Object.keys(p.t).filter(t=>p.t[t]===1).map(t=>TIPOS[t][0].toLowerCase()),e=Object.keys(p.t).filter(t=>p.t[t]===-1).map(t=>TIPOS[t][0].toLowerCase());
+  if(g.length)L.push('Preferes '+g.join(', '));if(e.length)L.push('evitas '+e.join(', '));if(p.nao.length)L.push('sem trabalho em: '+p.nao.map(w=>WDS[w-1]).join(', '));if(p.fds)L.push('fins de semana livres');
+  L.push(`descanso mínimo ${p.desc}h`);L.push(`máximo ${p.max} dias seguidos`);const t=L.join(' · ');return t.charAt(0).toUpperCase()+t.slice(1)}
+function prefSheet(){const p=P(),seg=(t)=>`<div class="seg3" data-grp="pt-${t}">${[[1,'Prefiro'],[0,'Tanto faz'],[-1,'Evito']].map(([v,l])=>`<button type="button" class="chip${p.t[t]===v?' on':''}" data-a="seg" data-v="${v}" style="--cc:var(--pri);--ci:#fff">${l}</button>`).join('')}</div>`;
+  open(`<h2>Como gosto de trabalhar</h2>
+  ${['M','T','S','N'].map(t=>`<label>${TIPOS[t][0]}</label>${seg(t)}`).join('')}
+  <label>Dias em que preferes não trabalhar</label><div class="chips wdchips" data-grp="pnao">${WDS.map((w,i)=>`<button type="button" class="chip${p.nao.includes(i+1)?' on':''}" data-a="chip" data-c="${i+1}" style="--cc:var(--pri);--ci:#fff">${w}</button>`).join('')}</div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:14px"><input type="checkbox" id="pfds" ${p.fds?'checked':''} style="width:20px;height:20px"> Gosto de ter os fins de semana livres</label>
+  <h3>Regras</h3>
+  <div class="row" style="margin-top:0"><div class="grow"><label for="pdesc">Descanso mínimo entre turnos</label><select id="pdesc">${[8,9,10,11,12].map(v=>`<option value="${v}"${p.desc===v?' selected':''}>${v} horas</option>`).join('')}</select></div>
+  <div class="grow"><label for="pmax">Máximo de dias seguidos</label><select id="pmax">${[3,4,5,6,7,8].map(v=>`<option value="${v}"${p.max===v?' selected':''}>${v} dias</option>`).join('')}</select></div></div>
+  <p class="mut sm">Um serão seguido de noite conta como um bloco só.</p>
+  <div class="row"><button class="btn pri" data-a="prefok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
+function prefOk(){const t={};['M','T','S','N'].forEach(k=>{const b=sh.querySelector(`[data-grp="pt-${k}"] .chip.on`);t[k]=b?+b.dataset.v:0});
+  S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
+
 /* calendário */
 function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
   const n=dim(vy,vm),first=(new Date(vy,vm,1).getDay()+6)%7,tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
   let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((x,i)=>`<div class="wd${i>4?' we':''}">${x}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div class="day out"></div>';
-  const used=new Set();let hrs=0,nt=0;
+  const used=new Set();let hrs=0,nt=0;const WR=new Set(renderAvs());
   for(let d=1;d<=n;d++){const c=get(vy,vm,d),k=iso(vy,vm,d),wd=new Date(vy,vm,d).getDay(),f=fer(vy,vm,d);c.forEach(x=>used.add(x));
     const w=sortC(c.filter(isWork)),fol=c.length&&!w.length;let st='';
     if(fol){const cc=color(c[0]);st=`background:${tint(cc,.38)};border-color:${tint(cc,.75)}`}
     else if(w.length){const t=w.map(x=>tint(color(x),.2));st=`background:${t.length>1?`linear-gradient(180deg,${t.join(',')})`:t[0]}`}
     w.forEach(x=>{const i=info(x);if(i.t!=='A'&&i.t!=='O'||i.h){hrs+=dur(i.h)}if('MTSN'.includes(i.t))nt++});
-    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>({l:o.c.sig||o.c.nome,c:o.c.cor,s:o.h}))].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(c[0]),1)};filter:brightness(.55)">${esc(c[0])}</span>`:''}${compDe(k).length?'<span class="star">★</span>':''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
+    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>({l:o.c.sig||o.c.nome,c:o.c.cor,s:o.h}))].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(c[0]),1)};filter:brightness(.55)">${esc(c[0])}</span>`:''}${compDe(k).length?'<span class="star">★</span>':''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
   $('#grid').innerHTML=h;
   $('#sum').textContent=nt?`${nt} turnos · ${Math.round(hrs*10)/10}h`.replace('.',','):'';
   const L=sortC([...used]);
@@ -323,7 +366,7 @@ function trocaOk(){normMsg='';const d1=$('#td1').value,col=$('#tcol').value.trim
   if(ac==='troca'){const d2=$('#td2').value;if(!d2)return toast('Escolhe o dia em que fazes o turno');if(d2===d1)return toast('Escolhe outro dia');
     const p2=normN(chipSel('t2')),[x,y,z]=pIso(d2),de2=get(x,y,z);if(same(p1,de1)&&same(p2,de2))return toast('Não mudaste nenhum turno');
     L.push({id:uid(),g,dia:d2,colega:col,de:de2,para:p2,acordo:ac,at})}
-  S.trocas.push(...L);save();close();render();toast(normMsg?'Troca guardada · ajustei '+normMsg:'Troca guardada')}
+  S.trocas.push(...L);save();close();render();const bad=L.filter(t=>{const[y2,m2,d2]=pIso(t.dia);const A=avisos(y2,m2).R;return A[d2]||A[d2+1]}).map(t=>dShort(t.dia));toast(bad.length?'Troca guardada · ⚠ falha a regra de descanso ('+bad.join(', ')+')':normMsg?'Troca guardada · ajustei '+normMsg:'Troca guardada')}
 const desc=t=>`${t.de.join(' + ')||'livre'} → <b>${t.para.join(' + ')||'livre'}</b>`;
 function renderTrocas(){const G={};S.trocas.forEach(t=>(G[t.g]=G[t.g]||[]).push(t));
   const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),gs=Object.values(G).map(a=>a.sort((x,y)=>x.dia.localeCompare(y.dia))).sort((a,b)=>b[0].dia.localeCompare(a[0].dia));
@@ -341,7 +384,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Os turnos aparecem aqui quando importas a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
@@ -454,6 +497,9 @@ document.addEventListener('click',async e=>{
   if(a==='xrm'){delete xcGet(ds.id,vy,vm)[ds.d];save();close();render();return}
   if(a==='xall'){const c=S.cals.find(x=>x.id===ds.id),P=proposals(c,vy,vm),conf=xcGet(c.id,vy,vm);Object.entries(P).forEach(([d,h])=>conf[d]=h);save();render();toast('Propostas confirmadas');return}
   if(a==='xcopy'){const t=$('#xm-'+ds.id);try{await navigator.clipboard.writeText(t.value);toast('Mensagem copiada')}catch(e){t.select();document.execCommand('copy');toast('Mensagem copiada')}return}
+  if(a==='pref')return prefSheet();
+  if(a==='prefok')return prefOk();
+  if(a==='seg'){b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));return}
   if(a==='export')return exportar();
   if(a==='wipe'){if(await ask('Apagar tudo? Horários, trocas e turnos deste telemóvel.','Apagar tudo',1)){S=blank();save();render();toast('Dados apagados')}return}
   if(a==='install'&&inst){inst.prompt();inst=null;$('#inst').hidden=true;return}
