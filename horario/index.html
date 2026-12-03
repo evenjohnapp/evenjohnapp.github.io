@@ -164,6 +164,8 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .hpdf{width:auto!important;min-height:36px;padding:0 14px}.rdet{margin-top:8px}.rdet>summary{min-height:38px;font-size:14px;color:var(--pri);font-weight:700}header h1{font-size:22px}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:11;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:600px;margin:0 auto}.upd[hidden]{display:none}.upd .t{flex:1;font-size:14px;line-height:1.35}.upd .t b{display:block;font-size:15px}.upd button{background:#fff;color:var(--ink);border:0;border-radius:10px;min-height:38px;padding:0 14px;font:700 14px system-ui}
 .mc{position:relative;overflow:hidden}.mc .wmk{position:absolute;left:0;right:0;bottom:2px;font:800 9px/1 system-ui;letter-spacing:-.2px;text-align:center;opacity:.38;white-space:nowrap;overflow:hidden;pointer-events:none}.mc.ok .wmk{opacity:.6}
+.ctag{position:absolute;top:3px;right:3px;font:800 8.5px/1 system-ui;padding:2px 3px;border-radius:4px;max-width:60%;overflow:hidden;white-space:nowrap}
+.day.tol .dn{color:#d9822b}.day.tol .dn::after{content:' TP';font-size:8px;font-weight:800}
 </style>
 </head>
 <body>
@@ -198,6 +200,8 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
     <div class="card"><h2>O teu nome na escala</h2><input type="text" id="nome" autocomplete="name" placeholder="Como aparece no PDF"><p class="mut sm">Para encontrar a tua linha no PDF.</p></div>
     <div class="card"><h2>Como gosto de trabalhar</h2><p class="mut sm" style="margin-top:0" id="prs"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="pref">Responder / mudar</button></div></div>
     <div class="card"><h2>€ Rendimento</h2><p class="mut sm" style="margin-top:0" id="rds"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="rend">Configurar</button></div></div>
+    <div class="card"><h2>Feriado municipal</h2><div class="row" style="margin-top:0"><div class="grow"><label for="fmd">Dia</label><input type="date" id="fmd"></div><div class="grow"><label for="fmn">Nome</label><input type="text" id="fmn" placeholder="Ex.: São João"></div></div></div>
+    <div class="card"><h2>Cores do PDF</h2><div class="row" style="margin-top:0"><button class="btn" data-a="coredit">Ver / mudar</button></div></div>
     <div class="card"><h2>Turnos</h2><div id="codl"></div><div class="row"><button class="btn" data-a="newcode">+ Turno</button></div></div>
     <div class="card"><h2>Cópia de segurança</h2><p class="mut sm" style="margin-top:0">Os dados ficam só neste telemóvel.</p>
       <div class="row"><button class="btn" data-a="export">Guardar cópia</button><label class="btn" for="bk" style="margin:0">Repor cópia</label><input type="file" id="bk" class="vh" accept="application/json,.json"></div></div>
@@ -236,7 +240,8 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 const FIX={'1-1':'Ano Novo','4-25':'Dia da Liberdade','5-1':'Dia do Trabalhador','6-10':'Dia de Portugal','8-15':'Assunção de Nossa Senhora','10-5':'Implantação da República','11-1':'Todos os Santos','12-1':'Restauração da Independência','12-8':'Imaculada Conceição','12-25':'Natal'};
 const _hc={};function feriados(y){if(_hc[y])return _hc[y];const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
   const o={...FIX},add=(n,nm)=>{const t=new Date(y,mo-1,da+n);o[(t.getMonth()+1)+'-'+t.getDate()]=nm};add(-2,'Sexta-feira Santa');add(0,'Páscoa');add(60,'Corpo de Deus');return _hc[y]=o}
-const fer=(y,m,d)=>{const t=new Date(y,m,d);return feriados(t.getFullYear())[(t.getMonth()+1)+'-'+t.getDate()]||''};
+const fer=(y,m,d)=>{const t=new Date(y,m,d),k=(t.getMonth()+1)+'-'+t.getDate();const n=feriados(t.getFullYear())[k];if(n)return n;const fm=S&&S.ferMun;if(fm&&fm.d===k)return fm.n||'Feriado municipal';return''};
+const tolDia=(y,m,d)=>{const k=iso(y,m,d);for(const v of Object.values(typeof REGRAS!=='undefined'?REGRAS:{}))if(v&&v.tol&&v.tol[k])return v.tol[k];return''};
 
 /* turnos */
 function guessT(code,h,desc){const s=((desc||'')+' ').toLowerCase();
@@ -509,12 +514,12 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
     if(fol){const cc=color(cv[0]);st=`background:${tint(cc,.38)};border-color:${tint(cc,.75)}`}
     else if(w.length){const t=w.map(x=>tint(color(x),.2));st=`background:${t.length>1?`linear-gradient(180deg,${t.join(',')})`:t[0]}`}
     w.forEach(x=>{const i=info(x);if(i.t!=='A'&&i.t!=='O'||i.h){hrs+=dur(i.h)}if('MTSN'.includes(i.t))nt++});
-    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}${compDe(k).length?' hasc':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...((S.hx2||{})[k]&&S.hx2[k].ex||[]).map(([a,b2])=>{const m2=Object.keys(S.cod).find(x=>{const h=S.cod[x].h;return h&&WK.has(S.cod[x].t)&&Math.abs(h[0]-a)<.01&&Math.abs((h[1]%24)-(b2%24))<.01});const du=(b2<=a?b2+24:b2)-a;return{l:'+'+(m2||(String(Math.round(du*10)/10).replace('.',',')+'h')),c:m2?color(m2):'#0b5d5b',s:a,x:1}}),
-    ...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br${o.x?' bx':''}" style="--bc:${o.c};background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?compBars(k,compDe(k)):''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
+    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${!f&&tolDia(vy,vm,d)?' tol':''}${k===tk?' today':''}${WR.has(d)?' warn':''}${compDe(k).length?' hasc':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...((S.hx2||{})[k]&&S.hx2[k].ex||[]).map(([a,b2])=>{const m2=Object.keys(S.cod).find(x=>{const h=S.cod[x].h;return h&&WK.has(S.cod[x].t)&&Math.abs(h[0]-a)<.01&&Math.abs((h[1]%24)-(b2%24))<.01});const du=(b2<=a?b2+24:b2)-a;return{l:'+'+(m2||(String(Math.round(du*10)/10).replace('.',',')+'h')),c:m2?color(m2):'#0b5d5b',s:a,x:1}}),
+    ...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br${o.x?' bx':''}" style="--bc:${o.c};background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?compBars(k,compDe(k)):''}${(()=>{const cd=corDia(vy,vm,d);return cd?`<span class="ctag" style="background:${rgbC(cd.c)};color:${ink('#'+cd.c.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''))}">${esc(cd.n.slice(0,4))}</span>`:''})()}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
   $('#grid').innerHTML=h;
   $('#sum').textContent=nt?`${nt} turnos · ${Math.round(hrs*10)/10}h`.replace('.',','):'';
   const L=sortC([...used]);
-  $('#legs').innerHTML=L.map(x=>{const cc=color(x),i=info(x);return`<span><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i>${esc(i.h?hTxt(i.h):(i.d||TIPOS[i.t][0]).toLowerCase())}</span>`}).join('')+S.cals.filter(c=>Object.keys(xcGet(c.id,vy,vm)).length).map(c=>`<span><i class="sw" style="background:${c.cor};color:${ink(c.cor)}">${esc(c.sig||'')}</i>${esc(c.nome.toLowerCase())}</span>`).join('')+(L.length?'<span><b style="color:var(--fer)">1</b> feriado</span><span><i class="sw" style="background:#e9be3c;color:#fff">★</i>compromisso</span><span><b style="color:var(--pri)">⇄</b> troca</span>'+(Object.keys(S.hx2||{}).some(k=>k.startsWith(mk(vy,vm))&&(S.hx2[k].ex||[]).length)?'<span><i class="sw br bx" style="--bc:#0b5d5b;background:#0b5d5b;color:#fff;display:inline-block;width:auto">+</i>horas extra</span>':'')+'':'');
+  $('#legs').innerHTML=L.map(x=>{const cc=color(x),i=info(x);return`<span><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i>${esc(i.h?hTxt(i.h):(i.d||TIPOS[i.t][0]).toLowerCase())}</span>`}).join('')+[...new Set(Object.values((S.cores||{})[mk(vy,vm)]||{}))].map(c=>(S.corMap||{})[c]&&S.corMap[c].n?`<span><i class="sw" style="background:${rgbC(c)}"></i>${esc(S.corMap[c].n)}</span>`:'').join('')+S.cals.filter(c=>Object.keys(xcGet(c.id,vy,vm)).length).map(c=>`<span><i class="sw" style="background:${c.cor};color:${ink(c.cor)}">${esc(c.sig||'')}</i>${esc(c.nome.toLowerCase())}</span>`).join('')+(L.length?'<span><b style="color:var(--fer)">1</b> feriado</span><span><b style="color:#d9822b">1 TP</b> tolerância</span><span><i class="sw" style="background:#e9be3c;color:#fff">★</i>compromisso</span><span><b style="color:var(--pri)">⇄</b> troca</span>'+(Object.keys(S.hx2||{}).some(k=>k.startsWith(mk(vy,vm))&&(S.hx2[k].ex||[]).length)?'<span><i class="sw br bx" style="--bc:#0b5d5b;background:#0b5d5b;color:#fff;display:inline-block;width:auto">+</i>horas extra</span>':'')+'':'');
   const any=Object.keys(S.meses).length||S.trocas.length;
   $('#empty').innerHTML=any?'':'<div class="empty">Importa a escala em PDF ou toca num dia.</div>';
   renderComp()}
@@ -540,8 +545,9 @@ function addCode(c,t,h,col,desc){if(!S.cod[c]){const tp=t||guessT(c,h,desc),used
 /* dia */
 function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe(k),f=fer(vy,vm,d),cp=compDe(k);
   const af=autoF(vy,vm,d),lines=af?`<div class="li"><i class="sw" style="background:${color(af)};color:${ink(color(af))}">${esc(af)}</i><div class="grow">Folga por troca<div class="mut sm">${esc(info(af).d||'')} · conforme a tua semana</div></div></div>`:sortC(c).map(x=>{const i=info(x),cc=color(x);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.d?' · '+esc(i.d):''}</div><span class="mut sm">${hTxt(i.h)}</span></div>`}).join('')||'<p class="mut">Sem turnos.</p>';
-  open(`<h2>${cap(dLong(vy,vm,d))}</h2>${f?`<p style="color:var(--fer);margin:0;font-weight:700">${f}</p>`:''}
+  open(`<h2>${cap(dLong(vy,vm,d))}</h2>${f?`<p style="color:var(--fer);margin:0;font-weight:700">${f}</p>`:''}${!f&&tolDia(vy,vm,d)?`<p style="color:#d9822b;margin:0;font-weight:700">${esc(tolDia(vy,vm,d))}</p>`:''}
   ${lines}
+  ${(()=>{const cd=corDia(vy,vm,d);return cd?`<p class="sm" style="margin:6px 0"><i class="sw" style="background:${rgbC(cd.c)};display:inline-block;width:14px;min-width:14px;height:14px;vertical-align:-2px"></i> ${esc(cd.n)}</p>`:''})()}
   ${tr.length?`<p class="sm"><span class="pill">Troca</span> com ${esc(tr[tr.length-1].colega)} · na escala: ${b.length?esc(b.join(' + ')):'nada'}</p>`:''}
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${(()=>{const e=ent(o.c,o.h);return e?(isTu(o.c)?esc(e[2])+' · ':'')+xHrs(e):''})()}</span></div>`).join('')}
   ${cp.map(x=>`<p class="sm" style="margin:6px 0"><b style="color:var(--star)">★</b> ${esc(x.txt||'Compromisso')}</p>`).join('')}
@@ -631,7 +637,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';if(S.ferMun){const[mm,dd]=S.ferMun.d.split('-');$('#fmd').value=vy+'-'+pad(mm)+'-'+pad(dd);$('#fmn').value=S.ferMun.n||''}{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Aparecem ao importar a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
@@ -666,9 +672,9 @@ function parsePdfItems(pages){let ty=null,tm=null;const rows=[];
       (a.dias[d]=a.dias[d]||[]).push(c)}
     const full=anc.filter(a=>Object.keys(a.dias).length);
     anc.filter(a=>!Object.keys(a.dias).length&&!a.t.some(i=>/\d/.test(i.s))).forEach(a=>{let b=null;full.forEach(q=>{if(Math.abs(q.y-a.y)<h*2.5&&(!b||Math.abs(q.y-a.y)<Math.abs(b.y-a.y)))b=q});if(b)b.t.push(...a.t)});
-    for(const a of full){const dias={};for(const[k,v] of Object.entries(a.dias)){const arr=cleanA(v.sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).flatMap(i=>i.s.split(/\s+/)));if(arr.length)dias[k]=arr}
+    for(const a of full){const dias={},bg={};for(const[k,v] of Object.entries(a.dias)){const bc={};v.forEach(i=>{if(i.bg)bc[i.bg]=(bc[i.bg]||0)+1});const bb=Object.entries(bc).sort((x,y)=>y[1]-x[1])[0];if(bb)bg[k]=bb[0];const arr=cleanA(v.sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).flatMap(i=>i.s.split(/\s+/)));if(arr.length)dias[k]=arr}
       const nm=a.t.slice().sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).map(i=>i.s).filter(s=>/[A-Za-zÀ-ú]{2}/.test(s)).join(' ').replace(/^[\d\s]+/,'').replace(/\s+/g,' ').slice(0,60);
-      const vals=Object.values(dias),nd=cx.length;if(vals.filter(v=>v.some(c=>/[A-Za-z]/.test(c))).length>=nd*.5&&!vals.every(v=>v.length===1&&/^[STQD]$/.test(v[0])))rows.push({esq:nm,dias})}}
+      const vals=Object.values(dias),nd=cx.length;if(vals.filter(v=>v.some(c=>/[A-Za-z]/.test(c))).length>=nd*.5&&!vals.every(v=>v.length===1&&/^[STQD]$/.test(v[0])))rows.push({esq:nm,dias,bg})}}
   return{ty,tm,rows}}
 function readLegend(pages,codes){const out={},reE=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const lines=[];pages.forEach(it=>{const by={};it.forEach(i=>{const k=Math.round(i.y/4);(by[k]=by[k]||[]).push(i)});Object.values(by).forEach(g=>{g.sort((a,b)=>a.x0-b.x0);let t='';g.forEach((i,k)=>{if(k){const q=g[k-1];t+=i.x0-(q.x0+q.w)>(i.h||8)*1.5?' | ':' '}t+=i.s});lines.push(t)})});
@@ -681,7 +687,12 @@ function readLegend(pages,codes){const out={},reE=s=>s.replace(/[.*+?^${}()|[\]\
 async function lerPdf(f){const st=$('#pst');st.textContent='A ler o PDF…';rowsRead=null;
   try{const lib=await getPdf(),doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),verbosity:0,isEvalSupported:false,useSystemFonts:true}).promise,pages=[];
     for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
-      pages.push(tc.items.filter(i=>i.str&&i.str.trim()).flatMap(i=>{const s0=i.str,L=s0.length||1,toks=[];s0.replace(/\S+/g,(tk,ix)=>{toks.push([tk,ix]);return tk});if(toks.length<2)return[i];return toks.map(([tk,ix])=>{const m=i.transform.slice(),f=(i.width||0)/L;m[4]=i.transform[4]+f*ix*(Math.abs(i.transform[0])>=Math.abs(i.transform[1])?Math.sign(i.transform[0]||1):0);m[5]=i.transform[5]+f*ix*(Math.abs(i.transform[1])>Math.abs(i.transform[0])?Math.sign(i.transform[1]):0);return{str:tk,transform:m,width:f*tk.length}})}).map(i=>{const m=lib.Util.transform(vp.transform,i.transform),w=i.width||0,h=Math.hypot(m[2],m[3])||8;return{s:i.str.trim(),x0:m[4],w,x:m[4]+w/2,y:m[5],h}}))}
+      let px=null;try{const sc=2,v2=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=Math.ceil(v2.width);cv.height=Math.ceil(v2.height);const c2=cv.getContext('2d',{willReadFrequently:true});c2.fillStyle='#fff';c2.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:c2,viewport:v2}).promise;const im=c2.getImageData(0,0,cv.width,cv.height).data;
+        px=(x,y)=>{x=Math.round(x*sc);y=Math.round(y*sc);if(x<0||y<0||x>=cv.width||y>=cv.height)return null;const o=(y*cv.width+x)*4;return[im[o],im[o+1],im[o+2]]}}catch(e){px=null}
+      const bgOf=o=>{if(!px)return null;const P=[[o.x0-1.5,o.y-o.h*.45],[o.x0+o.w+1.5,o.y-o.h*.45],[o.x,o.y-o.h-1.2],[o.x,o.y+1.5],[o.x0-1.5,o.y-o.h*.1],[o.x0+o.w+1.5,o.y-o.h*.8]],C={};
+        P.forEach(([a,b])=>{const c=px(a,b);if(!c)return;const l=.299*c[0]+.587*c[1]+.114*c[2];if(l<45)return;const q=c.map(v=>Math.min(255,Math.round(v/32)*32)),k=q.join(',');C[k]=(C[k]||0)+1});
+        const best=Object.entries(C).sort((a,b)=>b[1]-a[1])[0];if(!best||best[1]<2)return null;const q=best[0].split(',').map(Number);if(q.every(v=>v>=224))return null;if(Math.max(...q)-Math.min(...q)<20&&q[0]>=192)return null;return best[0]};
+      pages.push(tc.items.filter(i=>i.str&&i.str.trim()).flatMap(i=>{const s0=i.str,L=s0.length||1,toks=[];s0.replace(/\S+/g,(tk,ix)=>{toks.push([tk,ix]);return tk});if(toks.length<2)return[i];return toks.map(([tk,ix])=>{const m=i.transform.slice(),f=(i.width||0)/L;m[4]=i.transform[4]+f*ix*(Math.abs(i.transform[0])>=Math.abs(i.transform[1])?Math.sign(i.transform[0]||1):0);m[5]=i.transform[5]+f*ix*(Math.abs(i.transform[1])>Math.abs(i.transform[0])?Math.sign(i.transform[1]):0);return{str:tk,transform:m,width:f*tk.length}})}).map(i=>{const m=lib.Util.transform(vp.transform,i.transform),w=i.width||0,h=Math.hypot(m[2],m[3])||8;const o={s:i.str.trim(),x0:m[4],w,x:m[4]+w/2,y:m[5],h};o.bg=bgOf(o);return o}))}
     const{ty,tm,rows}=parsePdfItems(pages);
     if(!rows.length){st.textContent='Não encontrei uma grelha com os dias do mês neste PDF. Se for uma digitalização (imagem), não dá para ler. Podes escrever os turnos tocando em cada dia.';return}
     const y=ty||vy,m=tm??vm,codes=[...new Set(rows.flatMap(r=>Object.values(r.dias).flat()))];
@@ -695,14 +706,24 @@ function pickRow(){const{y,m,rows}=rowsRead;
   open(`<h2>Qual é a tua linha?</h2><p class="mut sm" style="margin:0 0 8px">${MESES[m]} ${y} · ${rows.length} pessoas</p><input type="text" id="rf" placeholder="Procurar nome" autocomplete="off"><div id="rl" style="margin-top:10px"></div><div class="row"><button class="btn" data-a="close">Cancelar</button></div>`);
   const draw=()=>{const q=($('#rf').value||'').toLowerCase();$('#rl').innerHTML=rows.map((r,i)=>[r,i]).filter(([r])=>!q||r.esq.toLowerCase().includes(q)).map(([r,i])=>`<button class="rowpick" data-a="row" data-i="${i}"><b>${esc(r.esq||'Linha '+(i+1))}</b><span class="rp">${Array.from({length:10},(_,k)=>(r.dias[k+1]||['·']).join('+')).join('  ')}</span></button>`).join('')};
   $('#rf').oninput=draw;draw()}
-function useRow(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;
+function rowColors(rows,i){const r=rows[i],out={};if(!r.bg)return out;const n=rows.length,ks=Object.keys(r.bg);
+  const rowShare={};ks.forEach(d=>rowShare[r.bg[d]]=(rowShare[r.bg[d]]||0)+1);const nd=Object.keys(r.dias).length||28;
+  ks.forEach(d=>{const c=r.bg[d],col=rows.filter(q=>q.bg&&q.bg[d]===c).length;if(col>Math.max(3,n*.5))return;if(rowShare[c]>nd*.6)return;out[d]=c});return out}
+function useRow(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;const RC=rowColors(rows,i);S.cores=S.cores||{};S.cores[mk(y,m)]=RC;S.corMap=S.corMap||{};
   S.meses[mk(y,m)]=JSON.parse(JSON.stringify(r.dias));
   const novos=[...new Set(Object.values(r.dias).flat())].filter(c=>!S.cod[c]);
   novos.forEach(c=>{const l=leg[c];addCode(c,null,l&&l.h,null,l&&l.d)});
   save();close();vy=y;vm=m;render();
   const tr=S.trocas.filter(t=>t.dia.startsWith(mk(y,m))).length;
   toast(`${MESES[m]} importado${tr?' · trocas mantidas':''}`);
-  if(novos.length)codesSheet(sortC(novos),'Confirma os turnos','Ajusta o tipo, as horas e a cor. Só precisas de fazer isto uma vez.')}
+  const novasC=[...new Set(Object.values(RC))].filter(c=>!S.corMap[c]);
+  if(novos.length)codesSheet(sortC(novos),'Confirma os turnos','Ajusta o tipo, as horas e a cor. Só precisas de fazer isto uma vez.');
+  else if(novasC.length)coresSheet(novasC,y,m)}
+const rgbC=k=>`rgb(${k})`;
+function coresSheet(L,y,m){const RC=(S.cores||{})[mk(y,m)]||{};
+  open(`<h2>Cores no PDF</h2><p class="mut sm" style="margin:0">O que significam?</p>${L.map(c=>{const ds=Object.keys(RC).filter(d=>RC[d]===c).map(Number).sort((a,b)=>a-b);const v=(S.corMap||{})[c]||{};return`<div class="tcode" data-cor="${c}"><i class="sw" style="background:${rgbC(c)};min-width:38px;height:38px;border-radius:10px"></i><div><input type="text" data-f="n" maxlength="20" value="${esc(v.n||'')}" placeholder="Ex.: Consulta, Bloco"><div class="mut sm" style="margin-top:4px">Dias ${ds.join(', ')||'—'}</div></div></div>`}).join('')}
+  <p class="mut sm">Deixa vazio para ignorar.</p><div class="row"><button class="btn pri" data-a="coresok">Guardar</button></div>`)}
+const corDia=(y,m,d)=>{const t=new Date(y,m,d),c=((S.cores||{})[mk(t.getFullYear(),t.getMonth())]||{})[t.getDate()];const v=c&&(S.corMap||{})[c];return v&&v.n?{c,n:v.n}:null};
 
 /* cópia */
 function exportar(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='horario-copia-'+iso(now.getFullYear(),now.getMonth(),now.getDate())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Cópia guardada nas transferências')}
@@ -735,7 +756,9 @@ document.addEventListener('click',async e=>{
   if(a==='code')return codesSheet([ds.c],'Turno '+ds.c);
   if(a==='newcode'){open(`<h2>Novo turno</h2><label for="nc">Código</label><input type="text" id="nc" maxlength="6" placeholder="Ex.: M, T, N, M7"><div class="row"><button class="btn pri" data-a="newcodeok">Continuar</button><button class="btn" data-a="close">Cancelar</button></div>`);setTimeout(()=>$('#nc').focus(),50);return}
   if(a==='newcodeok'){const c=cleanA($('#nc').value)[0];if(!c)return toast('Escreve um código');addCode(c);save();renderDef();return codesSheet([c],'Turno '+c)}
-  if(a==='codesok'){readRows();save();close();render();toast('Turnos guardados');return}
+  if(a==='codesok'){readRows();save();close();render();toast('Turnos guardados');if(rowsRead){const RC=(S.cores||{})[mk(rowsRead.y,rowsRead.m)]||{},nc=[...new Set(Object.values(RC))].filter(c=>!(S.corMap||{})[c]);if(nc.length)coresSheet(nc,rowsRead.y,rowsRead.m)}return}
+  if(a==='coresok'){sh.querySelectorAll('[data-cor]').forEach(r=>{S.corMap[r.dataset.cor]={n:r.querySelector('[data-f=n]').value.trim()}});save();close();render();return}
+  if(a==='coredit'){const ks=Object.keys(S.corMap||{});if(ks.length)coresSheet(ks,vy,vm);return}
   if(a==='codedel'){if(await ask('Apagar o turno '+esc(ds.c)+'? Os dias com este código ficam com ele, mas sem horas.','Apagar',1)){delete S.cod[ds.c];save();render()}return}
   if(a==='calnew')return calSheet(null,ds.t);
   if(a==='caledit')return calSheet(ds.id);
@@ -773,13 +796,14 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='xpt'){const v=e.target.value;$('#xpw').hidden=!v;$('#xprv').hidden=v!=='rv';$('#xpct').hidden=v!=='ct'}});
 $('#pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lerPdf(f)});
 $('#bk').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)repor(f)});
+const fmSave=()=>{const v=$('#fmd').value;if(!v){S.ferMun=null}else{const[,mm,dd]=v.split('-').map(Number);S.ferMun={d:mm+'-'+dd,n:$('#fmn').value.trim()}}for(const k in _hc)delete _hc[k];save();render()};$('#fmd').addEventListener('change',fmSave);$('#fmn').addEventListener('change',fmSave);
 $('#nome').addEventListener('change',e=>{S.nome=e.target.value.trim();save()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('#inst').hidden=false});
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=30,NOVO='Turnos em marca de água na Agenda';
+const APPV=31,NOVO='Cores do PDF · feriado municipal · tolerâncias de ponto';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
