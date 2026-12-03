@@ -55,6 +55,7 @@ input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-rad
 .tx{position:absolute;left:4px;bottom:3px;font-size:11px;color:var(--pri);font-weight:800}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}.mc{min-height:46px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font:inherit;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;cursor:pointer;color:var(--ink)}.mc .n{font-size:12px;font-weight:700}.mc .h{font-size:10.5px;font-weight:800}.mc.no{background:#f1f3f3;color:#9aa;border-color:#eef0f0;cursor:default}.mc.past{opacity:.45}.mc.pr{border:2px dashed var(--cx)}.mc.ok{background:var(--cx);border-color:var(--cx);color:var(--cxi)}.mc.blank{visibility:hidden}.wdchips .chip{min-width:44px}textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;font:15px system-ui,sans-serif}
 .day.warn{box-shadow:inset 0 0 0 2px #f0932b}.av{background:#fff4e0;border:1px solid #f3d3a0;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px;color:#6b3d00}.av ul{margin:4px 0 0;padding-left:18px}.av summary{min-height:32px;font-weight:700}.av.pf{background:#f1f5ff;border-color:#cdd8f5;color:#273a6b}.seg3{display:flex;gap:4px}.seg3 .chip{flex:1;min-width:0;padding:0 4px;font-size:13px}
+.opts{display:flex;flex-direction:column;gap:6px}.opt{min-height:46px;text-align:left;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:700 15px system-ui;color:var(--ink);cursor:pointer}.opt.on{border-color:var(--pri);background:#e6f2f1;color:var(--pri)}.tsum{background:#f4f7f7;border-radius:12px;padding:10px 12px;margin-top:14px;font-size:15px}
 .legs{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;color:var(--mut)}
 .legs span{display:inline-flex;align-items:center;gap:5px}
 .sw{display:inline-block;min-width:22px;height:16px;border-radius:4px;font:800 10px/16px system-ui;text-align:center;padding:0 3px}
@@ -103,7 +104,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   </section>
 
   <section id="v-tro" hidden>
-    <div class="row" style="margin:0 0 12px"><button class="btn pri grow" data-a="troca">+ Registar troca</button></div>
+    <div class="row" style="margin:0 0 12px"><button class="btn pri grow" data-a="troca">+ Trocar turno</button></div>
     <div class="card"><h2>Contas</h2><div id="bal"></div></div>
     <div class="card"><h2>Trocas</h2><div id="trl"></div></div>
   </section>
@@ -340,35 +341,63 @@ function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe
   ${tr.length?`<p class="sm"><span class="pill">Troca</span> com ${esc(tr[tr.length-1].colega)} · na escala: ${b.length?esc(b.join(' + ')):'nada'}</p>`:''}
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${hTxt([o.h,o.h+calLen(o.c)])}</span></div>`).join('')}
   ${cp.map(x=>`<p class="sm" style="margin:6px 0"><b style="color:var(--star)">★</b> ${esc(x.txt)}</p>`).join('')}
-  <div class="row"><button class="btn pri" data-a="troca" data-d="${k}">Registar troca</button><button class="btn" data-a="edit" data-d="${d}">Mudar turnos</button><button class="btn" data-a="comp" data-d="${k}">+ Compromisso</button></div>
+  <div class="row"><button class="btn pri" data-a="troca" data-d="${k}">Trocar turno</button><button class="btn" data-a="edit" data-d="${d}">Mudar turnos</button><button class="btn" data-a="comp" data-d="${k}">+ Compromisso</button></div>
   <div class="row"><button class="btn" data-a="close">Fechar</button></div>`)}
 function editSheet(d){const k=iso(vy,vm,d),tr=trDe(k);
   open(`<h2>${cap(dLong(vy,vm,d))}</h2><p class="mut sm" style="margin:0">${tr.length?'Turnos depois da troca.':'Escolhe os turnos deste dia.'}</p><div style="margin-top:12px">${chips('e',get(vy,vm,d),true)}</div>
   <div class="row"><button class="btn pri" data-a="editok" data-d="${d}">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* trocas */
-function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));const[y,m,d]=pIso(k);
+/* troca passo a passo */
+let T=null;
+const teamC=(n,k)=>{if(!n||!S.team)return null;const[y,m,d]=pIso(k),M=S.team[mk(y,m)];if(!M)return null;const key=Object.keys(M).find(x=>x.toLowerCase()===n.toLowerCase());return key?(M[key][d]||[]):null};
+const meC=k=>{const[y,m,d]=pIso(k);return get(y,m,d)};
+const cName=c=>{const i=info(c);return`${TIPOS[i.t][0].toLowerCase()} (${c})`};
+const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
+const dW=k=>{const[y,m,d]=pIso(k);return WDS[isoWd(y,m,d)-1]+' '+d+' '+MESES[m].slice(0,3).toLowerCase()};
+function pickChips(g,codes,sel){return`<div class="chips" data-grp="${g}">${codes.map(c=>chipB(c,sel.includes(c))).join('')}</div>`}
+function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));T={k,col:'',modo:'',k2:''};
   const names=[...new Set([...S.trocas.map(t=>t.colega),...(S.equipa||[])])].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
-  open(`<h2>Registar troca</h2>
+  open(`<h2>Trocar turno</h2>
   <label for="td1">Dia</label><input type="date" id="td1" value="${k}">
+  <div id="tA"></div>
   <label for="tcol">Com quem</label><input type="text" id="tcol" list="tnames" autocomplete="off" placeholder="Nome do colega"><datalist id="tnames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-  <label>Nesse dia fico com</label><p class="mut sm" style="margin:0 0 6px" id="tor1"></p>${chips('t1',get(y,m,d),true)}
-  <label for="tac">Em troca</label><select id="tac"><option value="troca">Faço outro dia</option><option value="quite">Nada (fica quite)</option><option value="devo">Fico a dever um turno</option><option value="devem">Fica a dever-me um turno</option></select>
-  <div id="tret"><label for="td2">Que dia</label><input type="date" id="td2"><div id="t2w" hidden><label>Nesse dia fico com</label><p class="mut sm" style="margin:0 0 6px" id="tor2"></p><div id="t2c"></div></div></div>
-  <div class="row"><button class="btn pri" data-a="trocaok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`);
-  const upd1=()=>{const v=$('#td1').value;if(!v)return;const[a,b,c]=pIso(v);$('#tor1').textContent='Tens: '+(get(a,b,c).join(' + ')||'nada');setChips('t1',get(a,b,c))};
-  const upd2=()=>{const v=$('#td2').value;$('#t2w').hidden=!v;if(!v)return;const[a,b,c]=pIso(v);$('#tor2').textContent='Tens: '+(get(a,b,c).join(' + ')||'nada');$('#t2c').innerHTML=chips('t2',get(a,b,c),true)};
-  $('#td1').onchange=upd1;$('#td2').onchange=upd2;$('#tac').onchange=()=>{$('#tret').hidden=$('#tac').value!=='troca'};upd1()}
-function trocaOk(){normMsg='';const d1=$('#td1').value,col=$('#tcol').value.trim(),ac=$('#tac').value,p1=normN(chipSel('t1'));
-  if(!d1)return toast('Escolhe o dia');if(!col)return toast('Escreve com quem trocas');
-  const[a,b,c]=pIso(d1),de1=get(a,b,c),g=uid(),at=Date.now(),L=[];
-  const same=(x,y)=>x.length===y.length&&x.every(z=>y.includes(z));
-  if(same(p1,de1)&&ac!=='troca')return toast('Não mudaste nenhum turno');
-  L.push({id:uid(),g,dia:d1,colega:col,de:de1,para:p1,acordo:ac,at});
-  if(ac==='troca'){const d2=$('#td2').value;if(!d2)return toast('Escolhe o dia em que fazes o turno');if(d2===d1)return toast('Escolhe outro dia');
-    const p2=normN(chipSel('t2')),[x,y,z]=pIso(d2),de2=get(x,y,z);if(same(p1,de1)&&same(p2,de2))return toast('Não mudaste nenhum turno');
-    L.push({id:uid(),g,dia:d2,colega:col,de:de2,para:p2,acordo:ac,at})}
-  S.trocas.push(...L);save();close();render();const bad=L.filter(t=>{const[y2,m2,d2]=pIso(t.dia);const A=avisos(y2,m2).R;return A[d2]||A[d2+1]}).map(t=>dShort(t.dia));toast(bad.length?'Troca guardada · ⚠ falha a regra de descanso ('+bad.join(', ')+')':normMsg?'Troca guardada · ajustei '+normMsg:'Troca guardada')}
+  <div id="tC"></div><div id="tD"></div><div id="tS"></div>
+  <div class="row"><button class="btn pri" data-a="trocaok">Guardar troca</button><button class="btn" data-a="close">Cancelar</button></div>`);
+  $('#td1').onchange=()=>{T.k=$('#td1').value;T.modo='';drawA();drawC();drawD();drawS()};
+  $('#tcol').oninput=()=>{T.col=$('#tcol').value.trim();if(T.folga)drawA();const keep=chipSel('dD');drawD();if(keep.length)setChips('dD',keep);drawS()};
+  drawA();drawC();drawD();drawS()}
+function drawA(){if(!T.k)return;const mine=meC(T.k).filter(isWork);T.folga=!mine.length;
+  if(!T.folga){$('#tA').innerHTML=`<label>Que turno dás</label>${pickChips('dA',sortC(mine),mine)}`;return}
+  const h=teamC(T.col,T.k);$('#tA').innerHTML=`<p class="mut sm" style="margin:8px 0 0">Estás livre neste dia.</p><label>Que turno do colega fazes</label>${pickChips('dA',h&&h.filter(isWork).length?sortC(h.filter(isWork)):allCodes().filter(isWork),h?h.filter(isWork):[])}${h?'':'<p class="mut sm" style="margin:4px 0 0">Escolhe o turno (não tenho a escala desse colega).</p>'}`}
+function drawC(){const O=T.folga?[['outro','Faz-me um turno noutro dia'],['devo','Nada, fico a dever']]:[['outro','Faço-lhe um turno noutro dia'],['mesmo','Faço-lhe um turno neste dia'],['deve','Nada, fica a dever-me']];
+  if(!O.some(o=>o[0]===T.modo))T.modo=O[0][0];
+  $('#tC').innerHTML=`<label>Em troca</label><div class="opts">${O.map(([v,l])=>`<button type="button" class="opt${T.modo===v?' on':''}" data-a="tmodo" data-v="${v}">${l}</button>`).join('')}</div>`}
+function drawD(){const m=T.modo;if(m==='deve'||m==='devo'){$('#tD').innerHTML='';return}
+  if(m==='mesmo'){const h=teamC(T.col,T.k);$('#tD').innerHTML=`<label>Que turno do colega fazes neste dia</label>${pickChips('dD',h&&h.filter(isWork).length?sortC(h.filter(isWork)):allCodes().filter(isWork),[])}`;return}
+  const k2=T.k2;let inner='';
+  if(k2){if(T.folga){const mine=meC(k2).filter(isWork);inner=mine.length?`<label>Que turno teu o colega faz</label>${pickChips('dD',sortC(mine),mine)}`:'<p class="mut sm">Nesse dia estás livre. Escolhe outro dia.</p>'}
+    else{const h=teamC(T.col,k2),w=h?h.filter(isWork):null;inner=`<label>Que turno do colega fazes</label>${pickChips('dD',w&&w.length?sortC(w):allCodes().filter(isWork),w&&w.length===1?w:[])}${h&&!w.length?'<p class="mut sm" style="margin:4px 0 0">Na escala, o colega está livre nesse dia.</p>':''}`}}
+  let q='';if(T.col&&S.team){const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),[y0,m0]=pIso(T.k),D=[];for(let i=-20;i<=40;i++){const k=iso(y0,m0,pIso(T.k)[2]+i);if(k<tk||k===T.k)continue;const h=teamC(T.col,k);if(!h)continue;const hw=h.filter(isWork),mw=meC(k).filter(isWork);if(T.folga?(mw.length&&!hw.length):(hw.length&&!mw.length))D.push([k,T.folga?mw:hw])}
+    if(D.length)q=`<p class="mut sm" style="margin:6px 0 4px">${T.folga?'Dias em que trabalhas e o colega está livre':'Dias em que o colega trabalha e tu estás livre'}:</p><div class="chips">${D.slice(0,14).map(([k,c])=>`<button type="button" class="chip${k===k2?' on':''}" data-a="tday" data-k="${k}" style="--cc:var(--pri);--ci:#fff">${pIso(k)[2]} <small>${esc(c.join('+'))}</small></button>`).join('')}</div>`}
+  $('#tD').innerHTML=`<label for="td2">Que dia</label>${q}<input type="date" id="td2" value="${k2}" style="margin-top:8px">${inner}`;$('#td2').onchange=()=>{T.k2=$('#td2').value;drawD();drawS()}}
+function tPlan(){const k=T.k,m=T.modo,A=chipSel('dA'),D=chipSel('dD'),L=[];if(!k)return{L,err:'Escolhe o dia'};
+  const m1=meC(k);
+  if(!T.folga){if(!A.length)return{L,err:'Escolhe o turno que dás'};let p1=m1.filter(c=>!A.includes(c));if(m==='mesmo'){if(!D.length)return{L,err:'Escolhe o turno que fazes'};p1=p1.filter(isWork).concat(D)}L.push({dia:k,de:m1,para:normDay(p1)});
+    if(m==='outro'){if(!T.k2)return{L,err:'Escolhe o dia em que fazes o turno'};if(T.k2===k)return{L,err:'Escolhe outro dia'};if(!D.length)return{L,err:'Escolhe o turno que fazes'};const m2=meC(T.k2);L.push({dia:T.k2,de:m2,para:normDay([...m2.filter(c=>!D.includes(c)&&isWork(c)),...D])})}}
+  else{if(!A.length)return{L,err:'Escolhe o turno que fazes'};L.push({dia:k,de:m1,para:normDay([...m1.filter(isWork),...A,...m1.filter(c=>!isWork(c)).filter(()=>false)])});
+    if(m==='outro'){if(!T.k2)return{L,err:'Escolhe o dia em que te fazem o turno'};if(T.k2===k)return{L,err:'Escolhe outro dia'};if(!D.length)return{L,err:'Escolhe o turno que te fazem'};const m2=meC(T.k2);L.push({dia:T.k2,de:m2,para:normDay(m2.filter(c=>!D.includes(c)))})}}
+  return{L,A,D}}
+function drawS(){const el=$('#tS');if(!el)return;const{L,err,A,D}=tPlan(),n=T.col||'o colega';
+  if(err||!L.length){el.innerHTML='';return}
+  let f='';const m=T.modo;
+  if(!T.folga){f=`<b>${esc(n)}</b> faz ${lst(A.map(cName))} de ${dW(T.k)}`;if(m==='mesmo')f+=` e tu fazes ${lst(D.map(cName))} no mesmo dia`;if(m==='outro')f+=`. Tu fazes ${lst(D.map(cName))} a ${dW(T.k2)}`;if(m==='deve')f+=`. Fica a dever-te um turno`}
+  else{f=`Fazes ${lst(A.map(cName))} de <b>${esc(n)}</b> a ${dW(T.k)}`;if(m==='outro')f+=`. Em troca, faz ${lst(D.map(cName))} teu a ${dW(T.k2)}`;if(m==='devo')f+=`. Ficas a dever-lhe um turno`}
+  el.innerHTML=`<div class="tsum"><p style="margin:0 0 6px">${f}.</p>${L.map(t=>`<div class="sm">${dW(t.dia)}: ${t.de.join(' + ')||'livre'} → <b>${t.para.join(' + ')||'livre'}</b></div>`).join('')}</div>`}
+function trocaOk(){const col=$('#tcol').value.trim(),{L,err}=tPlan();if(err)return toast(err);if(!col)return toast('Escreve com quem trocas');
+  const g=uid(),at=Date.now(),ac=T.modo==='deve'?'devem':T.modo==='devo'?'devo':'troca';
+  const E=L.map(t=>({id:uid(),g,dia:t.dia,colega:col,de:t.de,para:t.para,acordo:ac,at}));S.trocas.push(...E);save();close();render();
+  const bad=E.filter(t=>{const[y2,m2,d2]=pIso(t.dia);const A=avisos(y2,m2).R;return A[d2]||A[d2+1]}).map(t=>dShort(t.dia));toast(bad.length?'Troca guardada · ⚠ falha a regra de descanso ('+bad.join(', ')+')':'Troca guardada')}
 const desc=t=>`${t.de.join(' + ')||'livre'} → <b>${t.para.join(' + ')||'livre'}</b>`;
 function renderTrocas(){const G={};S.trocas.forEach(t=>(G[t.g]=G[t.g]||[]).push(t));
   const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),gs=Object.values(G).map(a=>a.sort((x,y)=>x.dia.localeCompare(y.dia))).sort((a,b)=>b[0].dia.localeCompare(a[0].dia));
@@ -441,7 +470,7 @@ async function lerPdf(f){const st=$('#pst');st.textContent='A ler o PDF…';rows
     if(!rows.length){st.textContent='Não encontrei uma grelha com os dias do mês neste PDF. Se for uma digitalização (imagem), não dá para ler. Podes escrever os turnos tocando em cada dia.';return}
     const y=ty||vy,m=tm??vm,codes=[...new Set(rows.flatMap(r=>Object.values(r.dias).flat()))];
     rowsRead={y,m,rows,leg:readLegend(pages,codes)};
-    S.equipa=rows.map(r=>r.esq).filter(Boolean).slice(0,200);save();
+    S.equipa=rows.map(r=>r.esq).filter(Boolean).slice(0,200);S.team=S.team||{};S.team[mk(y,m)]=Object.fromEntries(rows.filter(r=>r.esq).map(r=>[r.esq,r.dias]));Object.keys(S.team).sort().slice(0,-4).forEach(x=>delete S.team[x]);save();
     const me=(S.nome||'').toLowerCase().trim();let idx=-1;
     if(me){idx=rows.findIndex(r=>r.esq.toLowerCase()===me);if(idx<0){const c=rows.map((r,i)=>[i,r.esq.toLowerCase()]).filter(([,n])=>n.includes(me)||me.includes(n)&&n.length>3);if(c.length===1)idx=c[0][0]}}
     st.textContent='';if(idx>=0)useRow(idx);else pickRow();
@@ -472,12 +501,14 @@ document.addEventListener('click',async e=>{
   const dy=e.target.closest('[data-day]');if(dy){daySheet(+dy.dataset.day);return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=b.dataset;
   if(a==='close')return close();
-  if(a==='chip'){const box=b.closest('.chips');if(!ds.c){box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))}else{b.classList.toggle('on');const fr=box.querySelector('.chip.free');if(fr)fr.classList.toggle('on',!box.querySelector('.chip.on:not(.free)'))}return}
+  if(a==='chip'){const box=b.closest('.chips');setTimeout(()=>{if(T&&$('#tS'))drawS()},0);if(!ds.c){box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))}else{b.classList.toggle('on');const fr=box.querySelector('.chip.free');if(fr)fr.classList.toggle('on',!box.querySelector('.chip.on:not(.free)'))}return}
   if(a==='addchip'){const inp=sh.querySelector(`[data-new="${ds.g}"]`),c=cleanA(inp.value)[0];if(!c)return;addCode(c);save();const box=sh.querySelector(`[data-grp="${ds.g}"]`);let ch=[...box.querySelectorAll('.chip')].find(x=>x.dataset.c===c);if(!ch){box.insertAdjacentHTML('beforeend',chipB(c,true))}else ch.classList.add('on');const fr=box.querySelector('.chip.free');if(fr)fr.classList.remove('on');inp.value='';return}
   if(a==='edit')return editSheet(+ds.d);
   if(a==='editok'){normMsg='';const d=+ds.d,k=iso(vy,vm,d),sel=normN(chipSel('e')),tr=trDe(k);if(tr.length)tr[tr.length-1].para=sel;else{const M=S.meses[mk(vy,vm)]=S.meses[mk(vy,vm)]||{};if(sel.length)M[d]=sel;else delete M[d]}save();close();render();if(normMsg)toast('Ajustei: '+normMsg);return}
   if(a==='troca')return trocaSheet(ds.d);
   if(a==='trocaok')return trocaOk();
+  if(a==='tday'){T.k2=ds.k;drawD();drawS();return}
+  if(a==='tmodo'){T.modo=ds.v;drawC();drawD();drawS();return}
   if(a==='trdel'){if(await ask('Apagar esta troca?','Apagar',1)){S.trocas=S.trocas.filter(t=>t.g!==ds.g);save();render()}return}
   if(a==='pago'){if(await ask('Marcar as contas com '+esc(ds.n)+' como saldadas?','Saldar')){S.trocas.forEach(t=>{if(t.colega===ds.n)t.pago=true});save();render()}return}
   if(a==='comp')return compSheet(ds.d);
