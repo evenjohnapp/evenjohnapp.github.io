@@ -86,6 +86,79 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 .pill{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;background:#e6f2f1;color:var(--pri)}
 .pill.w{background:#fff1dc;color:#8a4b00}
 #inst[hidden]{display:none}
+
+/* ===== polimento visual ===== */
+:root{--bg:#f3f5f7;--card:#fff;--ink:#16202a;--mut:#667380;--line:#e3e8ec;--pri:#0b5d5b;--pri2:#e5f1f0;--r:14px}
+body{font-feature-settings:"tnum" 1}
+.wrap{padding:12px 14px 96px}
+header{padding:4px 2px 0}
+h1{font-size:24px}
+h2{font-size:18px;font-weight:750;letter-spacing:-.2px}
+h3{font-size:15px;font-weight:750;text-transform:none}
+.card{border:0;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(16,32,42,.05),0 4px 14px rgba(16,32,42,.04);margin-bottom:12px}
+.tabs{position:sticky;top:0;z-index:5;border:0;box-shadow:0 1px 2px rgba(16,32,42,.06);border-radius:14px;padding:4px;margin:10px 0 12px;background:#fff}
+.tabs button{min-height:42px;font-size:14px;font-weight:700;border-radius:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px;align-items:end}
+.row>*{min-width:0}
+.btn{width:100%;min-height:46px;border-radius:12px;font-size:15px;padding:0 12px;border:1px solid var(--line);box-shadow:none}
+.btn.pri{box-shadow:0 2px 8px rgba(11,93,91,.22)}
+.btn.s{min-height:40px;font-size:14px;border-radius:10px}
+.btn:active{transform:scale(.98)}
+label.btn{margin:0}
+input[type=text],input[type=date],input[type=time],select,textarea{border-radius:12px;border:1px solid var(--line);background:#fafbfc;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;background:#fff}
+.mnav{margin:2px 0 10px}.mnav h2{font-size:21px}
+.ib{width:42px;height:42px;border-radius:12px;border:0;background:#fff;box-shadow:0 1px 2px rgba(16,32,42,.08)}
+/* calendário: quadrados iguais */
+.grid{gap:4px;grid-auto-rows:76px}
+.day{height:76px;min-height:0;border-radius:12px;border:1px solid var(--line);padding:4px 3px;gap:2px;box-shadow:none}
+.day.we{border-top:3px solid var(--weA)}
+.day .dn{font-size:12px;line-height:1.25}
+.br{font-size:10px;line-height:15px;border-radius:5px;text-align:center}
+.wm{right:5px;bottom:5px;font-size:11px}
+.tx{left:5px;bottom:4px}
+.sum{display:flex;justify-content:space-between;font-weight:600;color:var(--mut);margin:10px 2px 0}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:10px 2px 0;font-size:12.5px}
+.legs span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{min-width:30px;height:18px;line-height:18px;border-radius:5px;font-size:10px}
+/* listas */
+.li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:11px 0}
+.li .btn{width:auto;min-width:84px}
+.li>i.sw{min-width:38px}
+/* rendimento */
+.rl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:8px 0;font-size:14.5px}
+.rl span small{display:block;font-size:12px;line-height:1.3}
+.rl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl.tot{border-bottom:0;border-top:1.5px solid var(--ink);margin-top:2px;font-weight:700}
+.rbig{font-size:30px;letter-spacing:-.5px;line-height:1.1;margin:4px 0 10px}
+.rbig small{display:block;margin-top:2px}
+.tsum{border-radius:14px;background:var(--pri2);padding:12px 14px}
+/* agenda mini calendário */
+.mg{gap:4px;grid-auto-rows:48px}
+.mc{height:48px;min-height:0;border-radius:10px}
+.mc .h{font-size:10px}
+/* chips */
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.chip{min-width:0;width:100%;border-radius:10px;min-height:40px}
+.wdchips{grid-template-columns:repeat(7,1fr)}
+.wdchips .chip{padding:0;font-size:13px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts .opt{border-radius:12px}
+/* sheet */
+.sheet{border-radius:22px 22px 0 0;padding-top:12px}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#d5dbe0;margin:0 auto 12px}
+.sheet h2{font-size:19px;margin-bottom:6px}
+.pill{border-radius:999px;padding:2px 8px}
+.empty{border-radius:16px}
+details summary{font-size:15px}
+
+.grid{grid-auto-rows:auto}.grid .day{height:76px}
+.mg{grid-auto-rows:auto}.mg .mc{height:48px}
+.wd{padding:2px 0 4px}
+div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:84px}
+.li{display:flex}
+.li .grow{flex:1;min-width:0}
+.btn{line-height:1.15}
 </style>
 </head>
 <body>
@@ -240,7 +313,7 @@ function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),fi
     const nc=Object.keys(conf).length,msg=calMsg(c,vy,vm),nx=Object.keys(X).filter(d=>conf[d]==null&&slots(c,vy,vm,+d).length).length;
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
     <p class="mut sm" style="margin:4px 0 0">${isTu(c)?c.tu.map(t=>`${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
-    ${isTu(c)?(()=>{const a=acuMonth(c,vy,vm);return a?`<div class="tsum" style="margin-top:8px"><b>€ ${eur(a.liq)}</b> <span class="mut sm">líquido · ${a.n} turno${a.n===1?'':'s'} confirmado${a.n===1?'':'s'} · bruto ${eur(a.bruto)}</span></div>`:(!c.pay||!c.pay.t||!c.pay.v)?`<div class="row" style="margin-top:8px"><button class="btn s" data-a="caledit" data-id="${c.id}">€ Definir quanto recebes</button></div>`:''})():''}
+    ${isTu(c)?(()=>{const a=acuMonth(c,vy,vm);return a?`<div class="tsum" style="margin-top:8px"><b>${eur(a.liq)}</b> <span class="mut sm">líquido · ${a.n} turno${a.n===1?'':'s'} confirmado${a.n===1?'':'s'} · bruto ${eur(a.bruto)}</span></div>`:(!c.pay||!c.pay.t||!c.pay.v)?`<div class="row" style="margin-top:8px"><button class="btn s" data-a="caledit" data-id="${c.id}">€ Definir quanto recebes</button></div>`:''})():''}
     <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:#fff;border:1.5px solid var(--line)"></i>possível</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>a sugerir (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div><p class="mut sm" style="margin:4px 0 0">Toca num dia livre para sugerir. Toca num dia sugerido ou confirmado para mudar a hora, confirmar ou tirar.</p>
     ${msg?`<h3>Mensagem</h3><textarea id="xm-${c.id}">${esc(msg)}</textarea><div class="row"><button class="btn pri" data-a="xcopy" data-id="${c.id}">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>${nx?`<button class="btn" data-a="xall" data-id="${c.id}">Confirmar sugeridos</button>`:''}</div>`:''}<div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir automaticamente</button><button class="btn s" data-a="xclr" data-id="${c.id}">Limpar sugestões</button></div></div>`}).join(''):'<div class="empty">Cria um calendário para a tua acumulação, o ginásio ou outra atividade.</div>'}
 function calSheet(id,t){const c=id?S.cals.find(x=>x.id===id):JSON.parse(JSON.stringify(TPL[t||''])),w2=c.j[1];
@@ -464,7 +537,7 @@ function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${(()=>{const e=ent(o.c,o.h);return e?(isTu(o.c)?esc(e[2])+' · ':'')+xHrs(e):''})()}</span></div>`).join('')}
   ${cp.map(x=>`<p class="sm" style="margin:6px 0"><b style="color:var(--star)">★</b> ${esc(x.txt)}</p>`).join('')}
   ${(()=>{const r=RD();if(!r.base)return'';const o=dayMoney(vy,vm,d),X=(S.hx2||{})[k]||{},tot=o.h*vHora()+o.q+o.ex+o.pv+o.at+o.ref;if(!tot&&!(X.ex||[]).length&&!(X.pv||[]).length&&!(X.at||[]).length)return`<div class="row"><button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Horas extra</button><button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`;
-    return`<div class="tsum"><b>€ ${eur(tot)}</b> <span class="mut sm">neste dia</span>${o.h?`<div class="sm">${String(o.h).replace('.',',')}h × ${eur(vHora())}${o.q?` + horas de qualidade ${eur(o.q)}`:''}</div>`:''}${(X.ex||[]).map((w,i)=>`<div class="sm">Extra ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="ex" data-i="${i}">✕</button></div>`).join('')}${o.ex?`<div class="sm">Horas extra: ${eur(o.ex)}</div>`:''}${(X.pv||[]).map((w,i)=>`<div class="sm">Prevenção ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="pv" data-i="${i}">✕</button></div>`).join('')}${o.pv?`<div class="sm">Prevenção: ${eur(o.pv)}</div>`:''}${(X.at||[]).map((t,i)=>`<div class="sm">${t.q}× ${esc(t.n)} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="at" data-i="${i}">✕</button></div>`).join('')}${o.at?`<div class="sm">Atos: ${eur(o.at)}</div>`:''}${o.ref?`<div class="sm">Subsídio de refeição: ${eur(o.ref)}</div>`:''}</div>
+    return`<div class="tsum"><b>${eur(tot)}</b> <span class="mut sm">neste dia</span>${o.h?`<div class="sm">${String(o.h).replace('.',',')}h × ${eur(vHora())}${o.q?` + horas de qualidade ${eur(o.q)}`:''}</div>`:''}${(X.ex||[]).map((w,i)=>`<div class="sm">Extra ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="ex" data-i="${i}">✕</button></div>`).join('')}${o.ex?`<div class="sm">Horas extra: ${eur(o.ex)}</div>`:''}${(X.pv||[]).map((w,i)=>`<div class="sm">Prevenção ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="pv" data-i="${i}">✕</button></div>`).join('')}${o.pv?`<div class="sm">Prevenção: ${eur(o.pv)}</div>`:''}${(X.at||[]).map((t,i)=>`<div class="sm">${t.q}× ${esc(t.n)} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="at" data-i="${i}">✕</button></div>`).join('')}${o.at?`<div class="sm">Atos: ${eur(o.at)}</div>`:''}${o.ref?`<div class="sm">Subsídio de refeição: ${eur(o.ref)}</div>`:''}</div>
     <div class="row"><button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Horas extra</button><button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`})()}
   <div class="row"><button class="btn pri" data-a="troca" data-d="${k}">Trocar turno</button><button class="btn" data-a="edit" data-d="${d}">Mudar turnos</button><button class="btn" data-a="comp" data-d="${k}">+ Compromisso</button></div>
   <div class="row"><button class="btn" data-a="close">Fechar</button></div>`)}
