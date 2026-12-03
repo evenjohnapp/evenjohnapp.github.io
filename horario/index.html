@@ -171,6 +171,10 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .day.hasc .slots{right:14px}.day.hasc{padding-left:3px}.day.hasc .dn{padding-left:3px}
 .day.hasc .wm{right:17px}.cwrap{position:absolute;right:0;top:0;bottom:0;width:11px}.cwrap.p{top:19px;bottom:3px;right:2px}
 .cwrap .cbar{position:absolute;left:0;right:0;top:0;bottom:0;width:auto;border-radius:0 11px 11px 0;font-size:8px}.cwrap.p .cbar{border-radius:4px}
+.day.we{border-top:1px solid var(--line)!important;box-shadow:inset 0 5px 0 #4f6fd1}.day.we.today{box-shadow:inset 0 5px 0 #4f6fd1}
+.day.we .dn{padding-top:3px}.day.we .slots{top:21px}
+.day.fer .dn{color:#d32f2f;font-weight:800}
+.wd.we{background:#4f6fd1;color:#fff;border-radius:8px}
 </style>
 </head>
 <body>
@@ -811,7 +815,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=35,NOVO='Cores do PDF · feriado municipal · tolerâncias de ponto';
+const APPV=36,NOVO='Cores do PDF · feriado municipal · tolerâncias de ponto';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
