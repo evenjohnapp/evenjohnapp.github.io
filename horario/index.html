@@ -251,6 +251,10 @@ function calSheet(id,t){const c=id?S.cals.find(x=>x.id===id):JSON.parse(JSON.str
   <label>Segundo horário (opcional)</label><div class="hrs"><input type="time" id="xa2" value="${w2?toT(w2[0]):''}"><span>–</span><input type="time" id="xb2" value="${w2?toT(w2[1]):''}"></div>
   </div><div class="row" style="margin-top:0"><div class="grow" ${isTu(c)?'hidden':''}><label for="xdu">Duração</label><select id="xdu"><option value="">O horário todo</option>${[.5,.75,1,1.5,2,3].map(v=>`<option value="${v}"${c.dur===v?' selected':''}>${hShort(v)}</option>`).join('')}</select></div>
   <div class="grow"><label for="xse">Quantas vezes</label><select id="xse"><option value="">Todos os dias possíveis</option>${[1,2,3,4,5].map(v=>`<option value="${v}"${c.sem===v?' selected':''}>${v}x por semana</option>`).join('')}</select></div></div>
+  ${isTu(c)?(()=>{const P=c.pay||{};return`<h3>Pagamento</h3><div class="row" style="margin-top:0"><div class="grow"><label for="xpt">Como recebes</label><select id="xpt"><option value="">Não contar no rendimento</option><option value="rv"${P.t==='rv'?' selected':''}>Recibos verdes</option><option value="ct"${P.t==='ct'?' selected':''}>Contrato (recibo de vencimento)</option></select></div></div>
+  <div id="xpw" ${P.t?'':'hidden'}><div class="row" style="margin-top:0"><div class="grow"><label for="xpv">Valor (€)</label><input type="text" inputmode="decimal" id="xpv" value="${P.v?String(P.v).replace('.',','):''}"></div><div class="grow"><label for="xpm">Por</label><select id="xpm"><option value="h">hora</option><option value="t"${P.m==='t'?' selected':''}>turno</option></select></div></div>
+  <div id="xprv" ${P.t==='rv'?'':'hidden'}><label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:12px"><input type="checkbox" id="xpret" ${P.ret!==false?'checked':''} style="width:20px;height:20px"> Retenção de IRS (23%)</label><label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:8px"><input type="checkbox" id="xpss" ${P.ssI?'checked':''} style="width:20px;height:20px"> Isento de Segurança Social (1.º ano de atividade)</label></div>
+  <div id="xpct" ${P.t==='ct'?'':'hidden'}><label for="xpirs">Taxa de IRS aproximada (%)</label><input type="text" inputmode="decimal" id="xpirs" value="${P.irs!=null?String(P.irs).replace('.',','):'20'}"></div></div>`})():''}
   <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="xf" ${c.fer?'checked':''} style="width:20px;height:20px"> Não propor em feriados</label>
   <div class="row"><button class="btn pri" data-a="calok" data-id="${id||''}">Guardar</button>${id?`<button class="btn dan" data-a="caldel" data-id="${id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 function tuRow(t){return`<div class="tur hrs" style="margin-bottom:10px;flex-wrap:wrap"><input type="text" data-f="n" value="${esc(t.n)}" placeholder="Nome do turno" style="flex:1 1 100%;min-width:0"><input type="time" data-f="a" value="${t.a!=null?toT(t.a):''}"><input type="time" data-f="b" value="${t.b!=null?toT(t.b):''}"><button type="button" class="btn s" data-a="turm" aria-label="Tirar turno">✕</button></div>`}
@@ -258,7 +262,7 @@ function calOk(id){const nome=$('#xn').value.trim(),a=fromT($('#xa').value),b=fr
   const tu=[...sh.querySelectorAll('.tur')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),a:fromT(r.querySelector('[data-f=a]').value),b:fromT(r.querySelector('[data-f=b]').value)})).filter(t=>t.n&&t.a!=null&&t.b!=null).map(t=>({...t,b:t.b===0?24:t.b}));
   if(!nome)return toast('Escreve o nome');if(sh.querySelector('.tur')&&!tu.length)return toast('Preenche o nome e as horas do turno');if(!tu.length&&(a==null||b==null||b<=a&&b!==0))return toast('Confirma o horário');if(!dias.length)return toast('Escolhe pelo menos um dia');
   const j=tu.length?[[tu[0].a,tu[0].b]]:[[a,b===0?24:b]];if(!tu.length&&a2!=null&&b2!=null)j.push([a2,b2===0?24:b2]);
-  const o={nome,sig:($('#xs').value.trim()||nome.split(/\s+/).map(w=>w[0]).join('').slice(0,3)||nome.slice(0,3)),cor:$('#xc').value,dias,j,dur:$('#xdu').value?+$('#xdu').value:null,sem:$('#xse').value?+$('#xse').value:null,fer:$('#xf').checked,gap:tu.length?.5:$('#xdu').value?.5:.25,tu};if(tu.length)o.dur=null;
+  const o={nome,sig:($('#xs').value.trim()||nome.split(/\s+/).map(w=>w[0]).join('').slice(0,3)||nome.slice(0,3)),cor:$('#xc').value,dias,j,dur:$('#xdu').value?+$('#xdu').value:null,sem:$('#xse').value?+$('#xse').value:null,fer:$('#xf').checked,gap:tu.length?.5:$('#xdu').value?.5:.25,tu};if($('#xpt'))o.pay={t:$('#xpt').value,v:num('xpv'),m:$('#xpm').value,ret:$('#xpret').checked,ssI:$('#xpss').checked,irs:num('xpirs')};if(tu.length)o.dur=null;
   if(o.dur&&o.dur>Math.max(...j.map(w=>w[1]-w[0])))return toast('A duração não cabe no horário');
   const c=id&&S.cals.find(x=>x.id===id);if(c){Object.assign(c,o);const cur=mk(now.getFullYear(),now.getMonth());if(S.xs&&S.xs[id])Object.keys(S.xs[id]).forEach(k=>{if(k>=cur)delete S.xs[id][k]})}else S.cals.push({id:uid(),...o});save();close();render()}
 function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm);
@@ -319,7 +323,7 @@ function prefOk(){const t={};['M','T','S','N'].forEach(k=>{const b=sh.querySelec
   S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
 
 /* rendimento */
-const RDEF={base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
+const RDEF={sind:false,sindV:0,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
 const RD=()=>({...RDEF,...(S.rend||{}),outros:(S.rend&&S.rend.outros)||RDEF.outros});
 const IRS={I:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,893.75],[1e12,.4717,1272.31]],
  II:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,823.40],[1e12,.4717,1272.31]],
@@ -356,37 +360,37 @@ function monthMoney(y,m){const r=RD(),n=dim(y,m),T={h:0,hq:{NU:0,FD:0,FN:0},q:0,
   T.bruto=r.base+T.q+T.ex+T.pv+T.ref;
   const sujeito=r.base+T.q+T.pv+refTax;T.ssv=(sujeito+T.ex)*r.ss/100;T.adsev=r.adse?r.base*r.adsePct/100:0;
   const irsN=irsRet(sujeito,r.irsT,r.dep,y);T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
-  T.outros=r.outros.filter(o=>o.v>0);T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
+  T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindV>0)T.outros=[{n:'Sindicato',v:r.sindV},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
   T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;return T}
+function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
+  const bruto=P.m==='t'?n*P.v:h*P.v;let irs=0,ss=0;if(P.t==='rv'){irs=P.ret!==false?bruto*.23:0;ss=P.ssI?0:bruto*.7*.214}else{ss=bruto*.11;irs=bruto*(P.irs||0)/100}
+  return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
 function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Escreve o teu vencimento base em Definições → Rendimento para ver quanto ganhas em cada turno e no mês.</p>`;return}
-  const T=monthMoney(vy,vm),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
-  el.innerHTML=`<h2>€ Rendimento de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq)} <small>líquido estimado</small></div>
-  ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)})</small>`,eur(T.q))}${T.hex?L(`Horas extra <small>(${hh(T.hex)})</small>`,eur(T.ex)):''}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${L(`Subsídio de refeição <small>(${T.dref} dias)</small>`,eur(T.ref))}
+  const T=monthMoney(vy,vm),AC=S.cals.filter(isTu).map(c=>({c,a:acuMonth(c,vy,vm)})).filter(x=>x.a&&x.a.n),acL=AC.reduce((s2,x)=>s2+x.a.liq,0),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
+  el.innerHTML=`<h2>€ Rendimento de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido estimado${AC.length?' (com acumulação)':''}</small></div>
+  ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)})</small>`,eur(T.q))}${L(`Horas extra <small>(${T.hex?hh(T.hex):'toca num dia → + Horas extra'})</small>`,eur(T.ex))}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${L(`Subsídio de refeição <small>(${T.dref} dias)</small>`,eur(T.ref))}
   ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${r.irsT}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
-  ${L('Líquido',eur(T.liq),'tot')}
+  ${L(AC.length?'Líquido do hospital':'Líquido',eur(T.liq),'tot')}
+  ${AC.map(({c,a})=>`<h3 style="margin-top:14px">${esc(c.nome)} <small class="mut">· ${c.pay.t==='rv'?'recibos verdes':'contrato'}</small></h3>${L(`${a.n} turno${a.n>1?'s':''} · ${String(Math.round(a.h*100)/100).replace('.',',')}h`,eur(a.bruto))}${a.irs?L(c.pay.t==='rv'?'Retenção IRS 23%':'IRS','− '+eur(a.irs)):''}${a.ss?L(c.pay.t==='rv'?'Seg. Social 21,4% (sobre 70%)':'Seg. Social 11%','− '+eur(a.ss)):''}${L('Líquido',eur(a.liq),'tot')}`).join('')}
   <details><summary>Horas</summary>${L('Horas de turno',hh(T.h))}${L('Noturnas em dias úteis (+'+r.qNU+'%)',hh(T.hq.NU))}${L('Diurnas sáb. tarde, dom. e feriados (+'+r.qFD+'%)',hh(T.hq.FD))}${L('Noturnas sáb. noite, dom. e feriados (+'+r.qFN+'%)',hh(T.hq.FN))}${T.ferH?L('Férias',hh(T.ferH)):''}${L('Total com férias',hh(T.h+T.ferH+T.hex))}</details>
   <p class="mut sm" style="margin:8px 0 0">Estimativa com as regras de ${regAno(vy).ano} (IRS e subsídio de refeição). As horas de qualidade e extra costumam ser pagas no mês seguinte.</p>`}
-function rendSheet(){const r=RD(),f=(id,l,v,st,mn)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${String(v).replace('.',',')}"></div>`;
-  open(`<h2>Rendimento</h2>
-  <div class="row" style="margin-top:0">${f('rb','Vencimento base (€)',r.base||'')}${f('rhs','Horas por semana',r.hs)}</div>
-  <div class="row" style="margin-top:0">${f('rref','Subsídio de refeição/dia (€)',r.refAuto!==false?regAno(vy).ref:r.ref)}<div class="grow"><label for="rcar">Pago em</label><select id="rcar"><option value="0">Dinheiro</option><option value="1"${r.cartao?' selected':''}>Cartão</option></select></div></div>
-  <h3>Horas de qualidade (acréscimo)</h3>
-  <div class="row" style="margin-top:0">${f('rq1','Noite, dias úteis (%)',r.qNU)}${f('rq2','Dia, sáb. tarde/dom./feriado (%)',r.qFD)}</div>
-  <div class="row" style="margin-top:0">${f('rq3','Noite, sáb./dom./feriado (%)',r.qFN)}${f('rpv','Prevenção (% da hora)',r.prev)}</div>
-  <p class="mut sm" style="margin:4px 0 0">Noite = 20h às 7h. Sábado conta a partir das 13h (dia) e das 20h (noite).</p>
-  <h3>Descontos</h3>
-  <div class="row" style="margin-top:0"><div class="grow"><label for="rirs">Tabela de IRS</label><select id="rirs"><option value="I">I · não casado sem dependentes / casado 2 titulares</option><option value="II"${r.irsT==='II'?' selected':''}>II · não casado com dependentes</option><option value="III"${r.irsT==='III'?' selected':''}>III · casado, único titular</option></select></div></div>
-  <div class="row" style="margin-top:0">${f('rdep','Dependentes',r.dep)}${f('rss','CGA / Seg. Social (%)',r.ss)}</div>
-  <div class="row" style="margin-top:0"><label style="display:flex;align-items:center;gap:8px;font-weight:400;flex:1"><input type="checkbox" id="radse" ${r.adse?'checked':''} style="width:20px;height:20px"> Desconto para a ADSE</label>${f('radp','ADSE (%)',r.adsePct)}</div>
-  <label>Outros descontos fixos por mês</label><div id="rol">${r.outros.map(o=>outRow(o)).join('')}</div><button type="button" class="btn s" data-a="routadd">+ Desconto</button>
-  <h3>Outros</h3><div class="row" style="margin-top:0">${f('rfer','Horas por dia de férias',r.ferH)}${f('rmin','Mínimo de horas para subsídio de refeição',r.minRef)}</div>
-  <div class="row"><button class="btn pri" data-a="rendok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
+function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v===''||v==null?'':String(v).replace('.',',')}"></div>`;
+  const ck=(id,l,on)=>`<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin:12px 0 0"><input type="checkbox" id="${id}" ${on?'checked':''} style="width:20px;height:20px"> ${l}</label>`;
+  open(`<h2>Rendimento</h2><p class="mut sm" style="margin:0">Função pública: as horas de qualidade, horas extra e subsídio de refeição são calculados sozinhos.</p>
+  <div class="row" style="margin-top:0">${f('rb','Vencimento base (€)',r.base||'')}</div>
+  <div class="row" style="margin-top:0"><div class="grow"><label for="rirs">IRS</label><select id="rirs"><option value="I">Não casado / casado 2 titulares</option><option value="II"${r.irsT==='II'?' selected':''}>Não casado com dependentes</option><option value="III"${r.irsT==='III'?' selected':''}>Casado, único titular</option></select></div><div style="width:110px">${f('rdep','Dependentes',r.dep)}</div></div>
+  ${ck('radse','ADSE (3,5%)',r.adse)}
+  ${ck('rsin','Sindicato',r.sind)}<div id="rsinv" ${r.sind?'':'hidden'}>${f('rsv','Quota do sindicato (€/mês)',r.sindV||'')}</div>
+  <details style="margin-top:8px"><summary>Outros descontos (ex.: parque)</summary><div id="rol">${r.outros.map(o=>outRow(o)).join('')}</div><button type="button" class="btn s" data-a="routadd">+ Desconto</button></details>
+  <div class="row"><button class="btn pri" data-a="rendok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`);
+  $('#rsin').onchange=()=>{$('#rsinv').hidden=!$('#rsin').checked}}
 const outRow=o=>`<div class="hrs rout" style="margin-bottom:6px"><input type="text" data-f="n" value="${esc(o.n)}" placeholder="Ex.: Parque, sindicato" style="flex:2;min-width:0"><input type="text" inputmode="decimal" data-f="v" value="${o.v?String(o.v).replace('.',','):''}" placeholder="€" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="routrm">✕</button></div>`;
 const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));return isNaN(v)?0:v};
-function rendOk(){S.rend={base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy).ref)<.001,cartao:$('#rcar').value==='1',qNU:num('rq1'),qFD:num('rq2'),qFN:num('rq3'),prev:num('rpv'),irsT:$('#rirs').value,dep:Math.round(num('rdep')),ss:num('rss'),adse:$('#radse').checked,adsePct:num('radp'),ferH:num('rfer'),minRef:num('rmin'),
+function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),irsT:$('#rirs').value,dep:Math.round(num('rdep')),adse:$('#radse').checked,sind:$('#rsin').checked,sindV:num('rsv'),
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).map(info).filter(i=>i.h),end=c.length?Math.max(...c.map(i=>i.h[1]))%24:null;
   open(`<h2>${kind==='ex'?'Horas extra':'Prevenção'} · ${cap(dLong(vy,vm,d))}</h2><p class="mut sm" style="margin:0">${kind==='ex'?'Prolongamento de turno ou turno extra.':'Horas em que ficaste de prevenção.'}</p>
+  ${kind==='ex'?`<label>Turno extra inteiro</label><div class="chips">${allCodes().filter(x=>WK.has(S.cod[x].t)&&S.cod[x].h).map(x=>`<button type="button" class="chip" style="--cc:${color(x)};--ci:${ink(color(x))}" onclick="$('#hxa').value='${toT(S.cod[x].h[0])}';$('#hxb').value='${toT(S.cod[x].h[1])}'">${esc(x)}</button>`).join('')}</div><label>Ou de que horas a que horas</label>`:''}
   <div class="hrs" style="margin-top:12px"><input type="time" id="hxa" value="${kind==='ex'&&end!=null?toT(end):''}"><span>–</span><input type="time" id="hxb"></div>
   <div class="row"><button class="btn pri" data-a="hxok" data-d="${d}" data-k="${kind}">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
 
@@ -522,7 +526,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())} · IRS tabela ${r.irsT} · ${r.adse?'ADSE · ':''}${r.outros.filter(o=>o.v>0).map(o=>o.n).join(', ')||'sem outros descontos'}`:'Mete o vencimento base para veres quanto ganhas.'}$('#prs').textContent=prefSum();const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Mete o vencimento base para veres quanto ganhas.'}$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Os turnos aparecem aqui quando importas a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
@@ -657,6 +661,7 @@ document.addEventListener('click',async e=>{
   if(a==='wipe'){if(await ask('Apagar tudo? Horários, trocas e turnos deste telemóvel.','Apagar tudo',1)){S=blank();save();render();toast('Dados apagados')}return}
   if(a==='install'&&inst){inst.prompt();inst=null;$('#inst').hidden=true;return}
 });
+document.addEventListener('change',e=>{if(e.target.id==='xpt'){const v=e.target.value;$('#xpw').hidden=!v;$('#xprv').hidden=v!=='rv';$('#xpct').hidden=v!=='ct'}});
 $('#pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lerPdf(f)});
 $('#bk').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)repor(f)});
 $('#nome').addEventListener('change',e=>{S.nome=e.target.value.trim();save()});
