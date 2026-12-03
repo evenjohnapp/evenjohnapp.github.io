@@ -323,7 +323,7 @@ function prefOk(){const t={};['M','T','S','N'].forEach(k=>{const b=sh.querySelec
   S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
 
 /* rendimento */
-const RDEF={sind:false,sindV:0,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
+const RDEF={sind:false,sindP:1,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
 const RD=()=>({...RDEF,...(S.rend||{}),outros:(S.rend&&S.rend.outros)||RDEF.outros});
 const IRS={I:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,893.75],[1e12,.4717,1272.31]],
  II:[[920,0,0],[1042,.125,'f1'],[1108,.157,'f2'],[1154,.157,94.71],[1212,.212,158.18],[1819,.241,193.33],[2119,.311,320.66],[2499,.349,401.19],[3305,.3836,487.66],[5547,.3969,531.62],[20221,.4495,823.40],[1e12,.4717,1272.31]],
@@ -360,7 +360,7 @@ function monthMoney(y,m){const r=RD(),n=dim(y,m),T={h:0,hq:{NU:0,FD:0,FN:0},q:0,
   T.bruto=r.base+T.q+T.ex+T.pv+T.ref;
   const sujeito=r.base+T.q+T.pv+refTax;T.ssv=(sujeito+T.ex)*r.ss/100;T.adsev=r.adse?r.base*r.adsePct/100:0;
   const irsN=irsRet(sujeito,r.irsT,r.dep,y);T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
-  T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindV>0)T.outros=[{n:'Sindicato',v:r.sindV},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
+  T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindP>0)T.outros=[{n:`Sindicato ${String(r.sindP).replace('.',',')}%`,v:r.base*r.sindP/100},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
   T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;return T}
 function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
   const bruto=P.m==='t'?n*P.v:h*P.v;let irs=0,ss=0;if(P.t==='rv'){irs=P.ret!==false?bruto*.23:0;ss=P.ssI?0:bruto*.7*.214}else{ss=bruto*.11;irs=bruto*(P.irs||0)/100}
@@ -380,13 +380,13 @@ function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${i
   <div class="row" style="margin-top:0">${f('rb','Vencimento base (€)',r.base||'')}</div>
   <div class="row" style="margin-top:0"><div class="grow"><label for="rirs">IRS</label><select id="rirs"><option value="I">Não casado / casado 2 titulares</option><option value="II"${r.irsT==='II'?' selected':''}>Não casado com dependentes</option><option value="III"${r.irsT==='III'?' selected':''}>Casado, único titular</option></select></div><div style="width:110px">${f('rdep','Dependentes',r.dep)}</div></div>
   ${ck('radse','ADSE (3,5%)',r.adse)}
-  ${ck('rsin','Sindicato',r.sind)}<div id="rsinv" ${r.sind?'':'hidden'}>${f('rsv','Quota do sindicato (€/mês)',r.sindV||'')}</div>
+  ${ck('rsin','Sindicato',r.sind)}<div id="rsinv" ${r.sind?'':'hidden'}>${f('rsv','Quota do sindicato (% do vencimento base)',r.sindP!=null?r.sindP:1)}</div>
   <details style="margin-top:8px"><summary>Outros descontos (ex.: parque)</summary><div id="rol">${r.outros.map(o=>outRow(o)).join('')}</div><button type="button" class="btn s" data-a="routadd">+ Desconto</button></details>
   <div class="row"><button class="btn pri" data-a="rendok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`);
   $('#rsin').onchange=()=>{$('#rsinv').hidden=!$('#rsin').checked}}
 const outRow=o=>`<div class="hrs rout" style="margin-bottom:6px"><input type="text" data-f="n" value="${esc(o.n)}" placeholder="Ex.: Parque, sindicato" style="flex:2;min-width:0"><input type="text" inputmode="decimal" data-f="v" value="${o.v?String(o.v).replace('.',','):''}" placeholder="€" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="routrm">✕</button></div>`;
 const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));return isNaN(v)?0:v};
-function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),irsT:$('#rirs').value,dep:Math.round(num('rdep')),adse:$('#radse').checked,sind:$('#rsin').checked,sindV:num('rsv'),
+function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),irsT:$('#rirs').value,dep:Math.round(num('rdep')),adse:$('#radse').checked,sind:$('#rsin').checked,sindP:num('rsv'),
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).map(info).filter(i=>i.h),end=c.length?Math.max(...c.map(i=>i.h[1]))%24:null;
   open(`<h2>${kind==='ex'?'Horas extra':'Prevenção'} · ${cap(dLong(vy,vm,d))}</h2><p class="mut sm" style="margin:0">${kind==='ex'?'Prolongamento de turno ou turno extra.':'Horas em que ficaste de prevenção.'}</p>
