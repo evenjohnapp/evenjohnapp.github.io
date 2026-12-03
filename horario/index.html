@@ -160,6 +160,7 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .li .grow{flex:1;min-width:0}
 .btn{line-height:1.15}
 .br.bx{background:repeating-linear-gradient(135deg,var(--bc) 0 5px,color-mix(in srgb,var(--bc) 70%,#fff) 5px 9px)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 70%,#000);font-weight:900}
+.legd{margin:6px 2px 0}.legd summary{min-height:36px;font-size:13px;color:var(--mut);font-weight:600}.legd .legs{margin-top:2px}
 </style>
 </head>
 <body>
@@ -172,7 +173,7 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
     <div id="empty"></div>
     <div class="grid" id="grid"></div>
     <div class="sum" id="sum"></div><div id="avs"></div>
-    <div class="legs" id="legs"></div>
+    <details class="legd"><summary>Legenda</summary><div class="legs" id="legs"></div></details>
     <div class="row"><label class="btn pri grow" for="pdf" style="margin:0">Importar escala (PDF)</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"></div>
     <p class="mut sm" id="pst" aria-live="polite"></p>
     <div class="card" id="rend"></div>
