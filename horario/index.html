@@ -161,11 +161,12 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .btn{line-height:1.15}
 .br.bx{background:repeating-linear-gradient(135deg,var(--bc) 0 5px,color-mix(in srgb,var(--bc) 70%,#fff) 5px 9px)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bc) 70%,#000);font-weight:900}
 .legd{margin:6px 2px 0}.legd summary{min-height:36px;font-size:13px;color:var(--mut);font-weight:600}.legd .legs{margin-top:2px}
+.hpdf{width:auto!important;min-height:36px;padding:0 14px}.rdet{margin-top:8px}.rdet>summary{min-height:38px;font-size:14px;color:var(--pri);font-weight:700}header h1{font-size:22px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Horário</h1><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
+  <header><h1>Horário</h1><label class="btn s hpdf" for="pdf">＋ PDF</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
   <nav class="tabs" aria-label="Secções"><button data-tab="cal" class="on">Calendário</button><button data-tab="tro">Trocas</button><button data-tab="ag">Agenda</button><button data-tab="def">Definições</button></nav>
 
   <section id="v-cal">
@@ -174,10 +175,9 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
     <div class="grid" id="grid"></div>
     <div class="sum" id="sum"></div><div id="avs"></div>
     <details class="legd"><summary>Legenda</summary><div class="legs" id="legs"></div></details>
-    <div class="row"><label class="btn pri grow" for="pdf" style="margin:0">Importar escala (PDF)</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"></div>
     <p class="mut sm" id="pst" aria-live="polite"></p>
     <div class="card" id="rend"></div>
-    <div class="card" id="compc"><h2>★ Compromissos</h2><div id="compl"></div><div class="row"><button class="btn" data-a="comp">+ Compromisso</button></div></div>
+    <div class="card" id="compc" hidden><h2>★ Compromissos</h2><div id="compl"></div></div>
   </section>
 
   <section id="v-tro" hidden>
@@ -316,8 +316,8 @@ function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),fi
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
     <p class="mut sm" style="margin:4px 0 0">${isTu(c)?c.tu.map(t=>`${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
     ${isTu(c)?(()=>{const a=acuMonth(c,vy,vm);return a?`<div class="tsum" style="margin-top:8px"><b>${eur(a.liq)}</b> <span class="mut sm">líquido · ${a.n} turno${a.n===1?'':'s'} confirmado${a.n===1?'':'s'} · bruto ${eur(a.bruto)}</span></div>`:(!c.pay||!c.pay.t||!c.pay.v)?`<div class="row" style="margin-top:8px"><button class="btn s" data-a="caledit" data-id="${c.id}">€ Definir quanto recebes</button></div>`:''})():''}
-    <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:#fff;border:1.5px solid var(--line)"></i>possível</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>a sugerir (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div><p class="mut sm" style="margin:4px 0 0">Toca num dia para mudar.</p>
-    ${msg?`<h3>Mensagem</h3><textarea id="xm-${c.id}">${esc(msg)}</textarea><div class="row"><button class="btn pri" data-a="xcopy" data-id="${c.id}">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>${nx?`<button class="btn" data-a="xall" data-id="${c.id}">Confirmar sugeridos</button>`:''}</div>`:''}<div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir automaticamente</button><button class="btn s" data-a="xclr" data-id="${c.id}">Limpar sugestões</button></div></div>`}).join(''):'<div class="empty">Cria um calendário para a tua acumulação, o ginásio ou outra atividade.</div>'}
+    <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:#fff;border:1.5px solid var(--line)"></i>possível</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>a sugerir (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div>
+    ${nx?`<div class="row"><button class="btn pri" data-a="xall" data-id="${c.id}">Confirmar sugeridos (${nx})</button></div>`:''}${msg?`<details class="rdet"><summary>Mensagem</summary><textarea id="xm-${c.id}">${esc(msg)}</textarea><div class="row"><button class="btn pri" data-a="xcopy" data-id="${c.id}">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir de novo</button><button class="btn s" data-a="xclr" data-id="${c.id}">Limpar</button></div></details>`:`<div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir dias</button></div>`}</div>`}).join(''):'<div class="empty">Cria um calendário para a tua acumulação, o ginásio ou outra atividade.</div>'}
 function calSheet(id,t){const c=id?S.cals.find(x=>x.id===id):JSON.parse(JSON.stringify(TPL[t||''])),w2=c.j[1];
   open(`<h2>${id?'Editar calendário':'Novo calendário'}</h2>
   <div class="row" style="margin-top:0"><div class="grow"><label for="xn">Nome</label><input type="text" id="xn" maxlength="30" value="${esc(c.nome)}" placeholder="Ex.: Centro de dia"></div><div style="width:84px"><label for="xs">Sigla</label><input type="text" id="xs" maxlength="4" value="${esc(c.sig)}"></div><div><label for="xc">Cor</label><input type="color" id="xc" value="${c.cor}"></div></div>
@@ -450,7 +450,7 @@ function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=
   return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
 function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base&&!S.cals.some(c=>isTu(c)&&acuMonth(c,vy,vm))){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Mete o salário em Definições → Rendimento.</p>`;return}
   const T=monthMoney(vy,vm),AC=S.cals.filter(isTu).map(c=>({c,a:acuMonth(c,vy,vm)})).filter(x=>x.a&&x.a.n),acL=AC.reduce((s2,x)=>s2+x.a.liq,0),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
-  el.innerHTML=`<h2>€ Recibo de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido${AC.length?' (com acumulação)':''}</small></div>
+  el.innerHTML=`<h2>€ Recibo de ${MESES[vm].toLowerCase()}</h2><div class="rbig">${eur(T.liq+acL)} <small>líquido${AC.length?' (com acumulação)':''}</small></div><details class="rdet"><summary>Ver recibo</summary>
   ${L('Vencimento base',eur(r.base))}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)}${T.mesVar!==vm?' de '+MESES[T.mesVar].toLowerCase():''})</small>`,eur(T.q))}${T.hex?L(`Horas extra <small>(${hh(T.hex)})</small>`,eur(T.ex)):''}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${T.nat?L(`Atos / produção adicional <small>(${T.nat})</small>`,eur(T.at)):''}${L(`Subsídio de refeição <small>(${T.dref} dias${T.mesRef!==vm?' de '+MESES[T.mesRef].toLowerCase():''})</small>`,eur(T.ref))}
   ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${T.tab}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
   ${T.sub?`<h3 style="margin-top:14px">${T.sub.n}</h3>${L('Valor',eur(T.sub.v))}${L('IRS (retenção autónoma)','− '+eur(T.sub.irs))}${L('CGA / Seg. Social','− '+eur(T.sub.ss))}${T.sub.adse?L('ADSE','− '+eur(T.sub.adse)):''}`:''}
@@ -458,7 +458,7 @@ function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base&
   ${L(AC.length?'Líquido do hospital':'Líquido',eur(T.liq),'tot')}
   ${AC.map(({c,a})=>`<h3 class="ach" style="margin-top:14px">${esc(c.nome)} <small class="mut">· ${c.pay.t==='rv'?'recibos verdes':'contrato'}</small></h3>${L(`${a.n} turno${a.n>1?'s':''} · ${String(Math.round(a.h*100)/100).replace('.',',')}h`,eur(a.bruto))}${a.irs?L(c.pay.t==='rv'?`Retenção IRS ${c.pay.ret===false?0:(c.pay.ret===true||c.pay.ret==null?23:c.pay.ret)}%`:'IRS','− '+eur(a.irs)):''}${a.ss?L(c.pay.t==='rv'?'Seg. Social 21,4% (sobre 70%)':'Seg. Social 11%','− '+eur(a.ss)):''}${L('Líquido',eur(a.liq),'tot')}`).join('')}
   <details><summary>Horas</summary>${L('Turnos',hh(T.h))}${L('Noturnas em dias úteis (+'+r.qNU+'%)',hh(T.hq.NU))}${L('Diurnas sáb. tarde, dom. e feriados (+'+r.qFD+'%)',hh(T.hq.FD))}${L('Noturnas sáb. noite, dom. e feriados (+'+r.qFN+'%)',hh(T.hq.FN))}${T.ferH?L('Férias',hh(T.ferH)):''}${L('Total com férias',hh(T.h+T.ferH+T.hex))}</details>
-  <p class="mut sm rfoot" style="margin:8px 0 0">Estimativa · ${(()=>{const d=String(regAno(vy,vm).desde);return d.length===4?d:MESES[+d.slice(5)-1].slice(0,3).toLowerCase()+' '+d.slice(0,4)})()}</p>`;if(!r.base){let n=el.querySelector('h2').nextElementSibling;const stop=el.querySelector('.ach');while(n&&n!==stop){const x=n.nextElementSibling;if(!n.classList.contains('rbig'))n.remove();n=x}const dt=el.querySelector('details');if(dt)dt.remove()}}
+  <p class="mut sm rfoot" style="margin:8px 0 0">Estimativa · ${(()=>{const d=String(regAno(vy,vm).desde);return d.length===4?d:MESES[+d.slice(5)-1].slice(0,3).toLowerCase()+' '+d.slice(0,4)})()}</p></details>`;if(!r.base){let n=el.querySelector('h2').nextElementSibling;const stop=el.querySelector('.ach');while(n&&n!==stop){const x=n.nextElementSibling;if(!n.classList.contains('rbig'))n.remove();n=x}const dt=el.querySelector('details');if(dt)dt.remove()}}
 function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v===''||v==null?'':String(v).replace('.',',')}"></div>`,
   sel=(id,l,v,O)=>`<div class="grow"><label for="${id}">${l}</label><select id="${id}">${O.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${t}</option>`).join('')}</select></div>`;
   open(`<h2>Rendimento</h2>
@@ -515,7 +515,7 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
   $('#empty').innerHTML=any?'':'<div class="empty">Importa a escala em PDF ou toca num dia.</div>';
   renderComp()}
 function renderComp(){const a=iso(vy,vm,1),b=iso(vy,vm,dim(vy,vm)),L=S.comp.filter(c=>c.ini<=b&&(c.fim||c.ini)>=a).sort((x,y)=>x.ini.localeCompare(y.ini));
-  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${c.txt?esc(c.txt):'★ Compromisso'}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'<p class="mut sm" style="margin:0">Nada este mês.</p>'}
+  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${c.txt?esc(c.txt):'★ Compromisso'}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'';$('#compc').hidden=!L.length}
 
 /* sheet */
 const ov=$('#ov'),sh=$('#sh');
@@ -697,7 +697,7 @@ function useRow(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;
   novos.forEach(c=>{const l=leg[c];addCode(c,null,l&&l.h,null,l&&l.d)});
   save();close();vy=y;vm=m;render();
   const tr=S.trocas.filter(t=>t.dia.startsWith(mk(y,m))).length;
-  $('#pst').textContent=`✓ ${MESES[m]} ${y} importado.${tr?` As tuas ${tr} trocas deste mês mantêm-se.`:''}`;
+  toast(`${MESES[m]} importado${tr?' · trocas mantidas':''}`);
   if(novos.length)codesSheet(sortC(novos),'Confirma os turnos','Ajusta o tipo, as horas e a cor. Só precisas de fazer isto uma vez.')}
 
 /* cópia */
