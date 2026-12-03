@@ -173,6 +173,15 @@ const fromT=s=>{if(!s)return null;const[a,b]=s.split(':').map(Number);return a+b
 const sortC=a=>a.slice().sort((x,y)=>{const X=info(x),Y=info(y);if(isWork(x)!==isWork(y))return isWork(x)?-1:1;const hx=X.h?(X.h[1]<=X.h[0]&&X.h[0]>=12?X.h[0]:X.h[0]):99,hy=Y.h?Y.h[0]:99;return hx-hy||ORD.indexOf(X.t)-ORD.indexOf(Y.t)});
 const allCodes=()=>Object.keys(S.cod).sort((a,b)=>ORD.indexOf(S.cod[a].t)-ORD.indexOf(S.cod[b].t)||((S.cod[a].h||[99])[0]-(S.cod[b].h||[99])[0])||a.localeCompare(b));
 
+/* continuação automática: ex. M5 + T9 → M5 + T9c; T9 + S1 → T9 + S3 */
+function normDay(a){const W=a.filter(c=>info(c).h),R=a.filter(c=>!info(c).h);if(W.length<1)return a;
+  const fam=c=>{const i=info(c);return Object.keys(S.cod).filter(x=>{const j=S.cod[x];return j.t===i.t&&j.h&&Math.abs(j.h[1]-i.h[1])<1e-6})};
+  const st=W.slice().sort((x,y)=>info(x).h[0]-info(y).h[0]),out=[];
+  st.forEach((c,k)=>{const F=fam(c);if(F.length<2){out.push(c);return}const prev=out[k-1],pe=prev&&info(prev).h[1];
+    const cont=pe!=null&&F.find(x=>Math.abs(S.cod[x].h[0]-pe)<1e-6),baseC=F.slice().sort((x,y)=>S.cod[x].h[0]-S.cod[y].h[0])[0];
+    out.push(cont||baseC)});
+  return[...new Set([...out,...R])]}
+let normMsg='';function normN(a){const b=normDay(a),ch=a.filter(x=>!b.includes(x)).map((x,i)=>x+' → '+b.filter(y=>!a.includes(y))[i]).filter(x=>!x.endsWith('undefined'));if(ch.length)normMsg=ch.join(', ');return b}
 /* dias */
 function base(y,m,d){const t=new Date(y,m,d),M=S.meses[mk(t.getFullYear(),t.getMonth())];return(M&&M[t.getDate()])||[]}
 const trDe=k=>S.trocas.filter(t=>t.dia===k);
@@ -305,16 +314,16 @@ function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));const[
   const upd1=()=>{const v=$('#td1').value;if(!v)return;const[a,b,c]=pIso(v);$('#tor1').textContent='Tens: '+(get(a,b,c).join(' + ')||'nada');setChips('t1',get(a,b,c))};
   const upd2=()=>{const v=$('#td2').value;$('#t2w').hidden=!v;if(!v)return;const[a,b,c]=pIso(v);$('#tor2').textContent='Tens: '+(get(a,b,c).join(' + ')||'nada');$('#t2c').innerHTML=chips('t2',get(a,b,c),true)};
   $('#td1').onchange=upd1;$('#td2').onchange=upd2;$('#tac').onchange=()=>{$('#tret').hidden=$('#tac').value!=='troca'};upd1()}
-function trocaOk(){const d1=$('#td1').value,col=$('#tcol').value.trim(),ac=$('#tac').value,p1=chipSel('t1');
+function trocaOk(){normMsg='';const d1=$('#td1').value,col=$('#tcol').value.trim(),ac=$('#tac').value,p1=normN(chipSel('t1'));
   if(!d1)return toast('Escolhe o dia');if(!col)return toast('Escreve com quem trocas');
   const[a,b,c]=pIso(d1),de1=get(a,b,c),g=uid(),at=Date.now(),L=[];
   const same=(x,y)=>x.length===y.length&&x.every(z=>y.includes(z));
   if(same(p1,de1)&&ac!=='troca')return toast('Não mudaste nenhum turno');
   L.push({id:uid(),g,dia:d1,colega:col,de:de1,para:p1,acordo:ac,at});
   if(ac==='troca'){const d2=$('#td2').value;if(!d2)return toast('Escolhe o dia em que fazes o turno');if(d2===d1)return toast('Escolhe outro dia');
-    const p2=chipSel('t2'),[x,y,z]=pIso(d2),de2=get(x,y,z);if(same(p1,de1)&&same(p2,de2))return toast('Não mudaste nenhum turno');
+    const p2=normN(chipSel('t2')),[x,y,z]=pIso(d2),de2=get(x,y,z);if(same(p1,de1)&&same(p2,de2))return toast('Não mudaste nenhum turno');
     L.push({id:uid(),g,dia:d2,colega:col,de:de2,para:p2,acordo:ac,at})}
-  S.trocas.push(...L);save();close();render();toast('Troca guardada')}
+  S.trocas.push(...L);save();close();render();toast(normMsg?'Troca guardada · ajustei '+normMsg:'Troca guardada')}
 const desc=t=>`${t.de.join(' + ')||'livre'} → <b>${t.para.join(' + ')||'livre'}</b>`;
 function renderTrocas(){const G={};S.trocas.forEach(t=>(G[t.g]=G[t.g]||[]).push(t));
   const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),gs=Object.values(G).map(a=>a.sort((x,y)=>x.dia.localeCompare(y.dia))).sort((a,b)=>b[0].dia.localeCompare(a[0].dia));
@@ -421,7 +430,7 @@ document.addEventListener('click',async e=>{
   if(a==='chip'){const box=b.closest('.chips');if(!ds.c){box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))}else{b.classList.toggle('on');const fr=box.querySelector('.chip.free');if(fr)fr.classList.toggle('on',!box.querySelector('.chip.on:not(.free)'))}return}
   if(a==='addchip'){const inp=sh.querySelector(`[data-new="${ds.g}"]`),c=cleanA(inp.value)[0];if(!c)return;addCode(c);save();const box=sh.querySelector(`[data-grp="${ds.g}"]`);let ch=[...box.querySelectorAll('.chip')].find(x=>x.dataset.c===c);if(!ch){box.insertAdjacentHTML('beforeend',chipB(c,true))}else ch.classList.add('on');const fr=box.querySelector('.chip.free');if(fr)fr.classList.remove('on');inp.value='';return}
   if(a==='edit')return editSheet(+ds.d);
-  if(a==='editok'){const d=+ds.d,k=iso(vy,vm,d),sel=chipSel('e'),tr=trDe(k);if(tr.length)tr[tr.length-1].para=sel;else{const M=S.meses[mk(vy,vm)]=S.meses[mk(vy,vm)]||{};if(sel.length)M[d]=sel;else delete M[d]}save();close();render();return}
+  if(a==='editok'){normMsg='';const d=+ds.d,k=iso(vy,vm,d),sel=normN(chipSel('e')),tr=trDe(k);if(tr.length)tr[tr.length-1].para=sel;else{const M=S.meses[mk(vy,vm)]=S.meses[mk(vy,vm)]||{};if(sel.length)M[d]=sel;else delete M[d]}save();close();render();if(normMsg)toast('Ajustei: '+normMsg);return}
   if(a==='troca')return trocaSheet(ds.d);
   if(a==='trocaok')return trocaOk();
   if(a==='trdel'){if(await ask('Apagar esta troca?','Apagar',1)){S.trocas=S.trocas.filter(t=>t.g!==ds.g);save();render()}return}
