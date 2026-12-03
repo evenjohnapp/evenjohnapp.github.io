@@ -332,8 +332,8 @@ const DEPV0={I:21.43,II:34.29,III:42.86};
 let REGRAS={'2026':{ref:6.15,cartao:10.455,irs:IRS,dep:DEPV0}};
 try{const c=JSON.parse(localStorage.getItem('horario.regras'));if(c&&typeof c==='object')REGRAS={...REGRAS,...c}}catch(e){}
 fetch('regras.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==='object'){REGRAS={...REGRAS,...j};try{localStorage.setItem('horario.regras',JSON.stringify(j))}catch(e){}render()}}).catch(()=>{});
-const regAno=y=>{const ks=Object.keys(REGRAS).map(Number).sort((a,b)=>a-b);let k=ks[0];ks.forEach(x=>{if(x<=y)k=x});return{...REGRAS[k],ano:k}};
-function irsRet(Rm,t,dep,y){const G=regAno(y),T=(G.irs&&G.irs[t])||IRS[t]||IRS.I,DEPV=G.dep||DEPV0,row=T.find(r=>Rm<=r[0]);const tx=row[1];let pa=row[2];
+const regAno=(y,m)=>{const key=y+'-'+pad((m==null?11:m)+1),nk=k=>/^\d{4}$/.test(k)?k+'-01':k,ks=Object.keys(REGRAS).sort((a,b)=>nk(a).localeCompare(nk(b)));let k=ks[0];ks.forEach(x=>{if(nk(x)<=key)k=x});return{...REGRAS[k],ano:String(k).slice(0,4),desde:k}};
+function irsRet(Rm,t,dep,y,m){const G=regAno(y,m),T=(G.irs&&G.irs[t])||IRS[t]||IRS.I,DEPV=G.dep||DEPV0,row=T.find(r=>Rm<=r[0]);const tx=row[1];let pa=row[2];
   if(pa==='f1')pa=.125*2.6*(1273.85-Rm);else if(pa==='f2')pa=.157*1.35*(1554.83-Rm);else if(pa==='g1')pa=.125*2.6*(1372.15-Rm);else if(pa==='g2')pa=.125*1.35*(1677.85-Rm);
   return Math.max(0,Rm*tx-pa-(tx>0?DEPV[t]*dep:0))}
 const eur=v=>(Math.round(v*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -354,20 +354,20 @@ function dayMoney(y,m,d,part){part=part||'all';const keep=x=>part==='all'||(part
       const h1=Math.min(h,first),h2=h-h1;first-=h1;if(!keep(x0))return;o.ex+=R*(h1*base[0]+h2*base[1]);o.hex+=h});worked+=b-a});
   (X.pv||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;o.hpv+=b-a;o.pv+=(b-a)*R*r.prev/100});
   if(part!=='after')(X.at||[]).forEach(t=>{const A=(r.atos||[]).find(z=>z.n===t.n);if(A){o.at+=A.v*t.q;o.nat+=t.q}});
-  if(part==='after')return o;if(worked>=r.minRef)o.ref=r.refAuto!==false?regAno(y).ref:r.ref;return o}
+  if(part==='after')return o;if(worked>=r.minRef)o.ref=r.refAuto!==false?regAno(y,m).ref:r.ref;return o}
 function monthVars(y,m){const r=RD(),n=dim(y,m),T={h:0,hq:{NU:0,FD:0,FN:0},q:0,ex:0,hex:0,pv:0,hpv:0,ref:0,dref:0,ferH:0,at:0,nat:0},div=r.noite!=='inicio';
   const L=[];for(let d=1;d<=n;d++)L.push([d,div&&d===n?'before':'all']);if(div)L.push([0,'after']);
   for(const[d,pt] of L){const o=dayMoney(y,m,d,pt);T.h+=o.h;['NU','FD','FN'].forEach(k=>T.hq[k]+=o.hq[k]);T.q+=o.q;T.ex+=o.ex;T.hex+=o.hex;T.pv+=o.pv;T.at+=o.at;T.nat+=o.nat;T.hpv+=o.hpv;T.ref+=o.ref;if(o.ref)T.dref++;T.ferH+=o.ferH}
   return T}
 function monthMoney(y,m){const r=RD(),pm=m===0?[y-1,11]:[y,m-1],V=r.extraAtraso!==false?monthVars(...pm):monthVars(y,m),RF=r.refAtraso!==false?monthVars(...pm):monthVars(y,m);
   const T={...V,ref:RF.ref,dref:RF.dref,mesVar:r.extraAtraso!==false?pm[1]:m,mesRef:r.refAtraso!==false?pm[1]:m};
-  const G=regAno(y),refTax=r.cartao?Math.max(0,T.ref-T.dref*G.cartao):Math.max(0,T.ref-T.dref*G.ref);
+  const G=regAno(y,m),refTax=r.cartao?Math.max(0,T.ref-T.dref*G.cartao):Math.max(0,T.ref-T.dref*G.ref);
   T.bruto=r.base+T.q+T.ex+T.pv+T.at+T.ref;
   const sujeito=r.base+T.q+T.pv+T.at+refTax;T.ssv=(sujeito+T.ex)*r.ss/100;T.adsev=r.adse?r.base*r.adsePct/100:0;
-  const tb=r.sit==='c1'?'III':(r.sit==='c2'?'I':(r.dep>0?'II':'I'));T.tab=tb;const MX=(G.mes||{})[mk(y,m)]||{},fx=MX.irsFator!=null?MX.irsFator:1;T.mesNota=MX.nota||'';const irsN=irsRet(sujeito,tb,r.dep,y)*fx;T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
+  const tb=r.sit==='c1'?'III':(r.sit==='c2'?'I':(r.dep>0?'II':'I'));T.tab=tb;const MX=(G.mes||{})[mk(y,m)]||{},fx=MX.irsFator!=null?MX.irsFator:1;T.mesNota=MX.nota||'';const irsN=irsRet(sujeito,tb,r.dep,y,m)*fx;T.irs=irsN+(sujeito?T.ex*irsN/sujeito:0);
   T.outros=r.outros.filter(o=>o.v>0);if(r.sind&&r.sindP>0)T.outros=[{n:`Sindicato ${String(r.sindP).replace('.',',')}%`,v:r.base*r.sindP/100},...T.outros];T.out=T.outros.reduce((a,o)=>a+(+o.v||0),0);
   T.liq=T.bruto-T.ssv-T.adsev-T.irs-T.out;
-  const sm=(G.subsidios||{ferias:5,natal:10});if(r.base&&(m===sm.ferias||m===sm.natal)){const v=r.base,o={n:m===sm.ferias?'Subsídio de férias':'Subsídio de Natal',v,irs:irsRet(v,tb,r.dep,y)*fx,ss:v*r.ss/100,adse:r.adse?v*r.adsePct/100:0};o.liq=v-o.irs-o.ss-o.adse;T.sub=o;T.liq+=o.liq}
+  const sm=(G.subsidios||{ferias:5,natal:10});if(r.base&&(m===sm.ferias||m===sm.natal)){const v=r.base,o={n:m===sm.ferias?'Subsídio de férias':'Subsídio de Natal',v,irs:irsRet(v,tb,r.dep,y,m)*fx,ss:v*r.ss/100,adse:r.adse?v*r.adsePct/100:0};o.liq=v-o.irs-o.ss-o.adse;T.sub=o;T.liq+=o.liq}
   return T}
 function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
   const bruto=P.m==='t'?n*P.v:h*P.v;let irs=0,ss=0;if(P.t==='rv'){irs=P.ret!==false?bruto*.23:0;ss=P.ssI?0:bruto*.7*.214}else{ss=bruto*.11;irs=bruto*(P.irs||0)/100}
@@ -382,13 +382,13 @@ function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base)
   ${L(AC.length?'Líquido do hospital':'Líquido',eur(T.liq),'tot')}
   ${AC.map(({c,a})=>`<h3 style="margin-top:14px">${esc(c.nome)} <small class="mut">· ${c.pay.t==='rv'?'recibos verdes':'contrato'}</small></h3>${L(`${a.n} turno${a.n>1?'s':''} · ${String(Math.round(a.h*100)/100).replace('.',',')}h`,eur(a.bruto))}${a.irs?L(c.pay.t==='rv'?'Retenção IRS 23%':'IRS','− '+eur(a.irs)):''}${a.ss?L(c.pay.t==='rv'?'Seg. Social 21,4% (sobre 70%)':'Seg. Social 11%','− '+eur(a.ss)):''}${L('Líquido',eur(a.liq),'tot')}`).join('')}
   <details><summary>Horas</summary>${L('Horas de turno',hh(T.h))}${L('Noturnas em dias úteis (+'+r.qNU+'%)',hh(T.hq.NU))}${L('Diurnas sáb. tarde, dom. e feriados (+'+r.qFD+'%)',hh(T.hq.FD))}${L('Noturnas sáb. noite, dom. e feriados (+'+r.qFN+'%)',hh(T.hq.FN))}${T.ferH?L('Férias',hh(T.ferH)):''}${L('Total com férias',hh(T.h+T.ferH+T.hex))}</details>
-  <p class="mut sm" style="margin:8px 0 0">Estimativa com as regras de ${regAno(vy).ano} (IRS e subsídio de refeição). As horas de qualidade e extra costumam ser pagas no mês seguinte.</p>`}
+  <p class="mut sm" style="margin:8px 0 0">Estimativa com as regras em vigor desde ${(()=>{const d=String(regAno(vy,vm).desde);return d.length===4?'janeiro de '+d:MESES[+d.slice(5)-1].toLowerCase()+' de '+d.slice(0,4)})()} (IRS e subsídio de refeição). As horas de qualidade e extra costumam ser pagas no mês seguinte.</p>`}
 function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${id}">${l}</label><input type="text" inputmode="decimal" id="${id}" value="${v===''||v==null?'':String(v).replace('.',',')}"></div>`,
   sel=(id,l,v,O)=>`<div class="grow"><label for="${id}">${l}</label><select id="${id}">${O.map(([k,t])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${t}</option>`).join('')}</select></div>`;
   open(`<h2>Rendimento</h2>
   <h3 style="margin-top:6px">Configurações base</h3>
   <div class="row" style="margin-top:0">${f('rb','Salário mensal bruto (€)',r.base||'')}</div>
-  <div class="row" style="margin-top:0">${f('rhs','Horas semanais',r.hs)}${f('rref','Subsídio de refeição (€/dia)',r.refAuto!==false?regAno(vy).ref:r.ref)}</div>
+  <div class="row" style="margin-top:0">${f('rhs','Horas semanais',r.hs)}${f('rref','Subsídio de refeição (€/dia)',r.refAuto!==false?regAno(vy,vm).ref:r.ref)}</div>
   <p class="sm" style="margin:8px 0 0">Remuneração hora: <b id="rvh">${eur(vHora())}</b></p>
   <h3>Condições IRS</h3>
   <div class="row" style="margin-top:0">${sel('rsit','Situação',r.sit,[['s','Solteiro'],['c2','Casado, dois titulares'],['c1','Casado, único titular']])}<div style="width:110px">${sel('rdep','Dependentes',r.dep,[0,1,2,3,4,5].map(n=>[n,n]))}</div></div>
@@ -406,7 +406,7 @@ function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${i
 const atRow=o=>`<div class="hrs rat" style="margin-bottom:6px"><input type="text" data-f="n" value="${esc(o.n)}" placeholder="Ex.: cirurgia SIGIC" style="flex:2;min-width:0"><input type="text" inputmode="decimal" data-f="v" value="${o.v?String(o.v).replace('.',','):''}" placeholder="€ por ato" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="ratrm">✕</button></div>`;
 const outRow=o=>`<div class="hrs rout" style="margin-bottom:6px"><input type="text" data-f="n" value="${esc(o.n)}" placeholder="Ex.: Parque, sindicato" style="flex:2;min-width:0"><input type="text" inputmode="decimal" data-f="v" value="${o.v?String(o.v).replace('.',','):''}" placeholder="€" style="flex:1;min-width:0"><button type="button" class="btn s" data-a="routrm">✕</button></div>`;
 const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));return isNaN(v)?0:v};
-function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy).ref)<.001,sit:$('#rsit').value,dep:+$('#rdep').value,adse:$('#radse').value==='1',sind:$('#rsin').value==='1',sindP:num('rsv'),
+function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy,vm).ref)<.001,sit:$('#rsit').value,dep:+$('#rdep').value,adse:$('#radse').value==='1',sind:$('#rsin').value==='1',sindP:num('rsv'),
   atos:[...sh.querySelectorAll('.rat')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n),
   extraAtraso:$('#rex').value==='1',refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
