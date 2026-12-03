@@ -266,6 +266,13 @@ function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm);
   if(isTu(c)&&X[d]==null&&sl.length>1){open(`<h2>${esc(c.nome)} · ${cap(dLong(vy,vm,d))}</h2><label>Que turno</label><div class="opts">${sl.map(v=>`<button type="button" class="opt" data-a="xtu" data-id="${id}" data-d="${d}" data-v="${v}">${esc(c.tu[v-100].n)} · ${xHrs(ent(c,v))}</button>`).join('')}</div><p class="mut sm">Fica a sugerir. Toca outra vez no dia para confirmar.</p><div class="row"><button class="btn" data-a="close">Cancelar</button></div>`);return}
   if(X[d]!=null){conf[d]=xsH(c,vy,vm,d,X[d]);delete X[d]}else X[d]=pickSlot(sl);save();render()}
 
+/* folga de troca: DS ou DC conforme a semana */
+function fKind(){const F=Object.keys(S.cod).filter(c=>S.cod[c].t==='F'),by=re=>F.find(c=>re.test((S.cod[c].d||'')))||null;
+  return{ds:by(/semanal/i)||F.find(c=>/^DS$/i.test(c))||null,dc:by(/complementar/i)||F.find(c=>/^DC$/i.test(c))||null}}
+function autoF(y,m,d){if(get(y,m,d).length||!trDe(iso(y,m,d)).length)return null;const{ds,dc}=fKind();if(!ds&&!dc)return null;
+  const t=new Date(y,m,d),off=(t.getDay()+6)%7,wk=[];for(let i=0;i<7;i++)wk.push(get(y,m,d-off+i));
+  const has=c=>c&&wk.some(a=>a.includes(c));if(ds&&!has(ds))return ds;if(dc&&!has(dc))return dc;return null}
+
 /* preferências e regras */
 const P=()=>{const o=S.pref||{};return{...PDEF,...o,t:{...PDEF.t,...(o.t||{})}}};
 const WK=new Set(['M','T','S','N']);
@@ -313,11 +320,11 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
   for(let i=0;i<first;i++)h+='<div class="day out"></div>';
   const used=new Set();let hrs=0,nt=0;const WR=new Set(renderAvs());
   for(let d=1;d<=n;d++){const c=get(vy,vm,d),k=iso(vy,vm,d),wd=new Date(vy,vm,d).getDay(),f=fer(vy,vm,d);c.forEach(x=>used.add(x));
-    const w=sortC(c.filter(isWork)),fol=c.length&&!w.length;let st='';
-    if(fol){const cc=color(c[0]);st=`background:${tint(cc,.38)};border-color:${tint(cc,.75)}`}
+    const af=autoF(vy,vm,d),cv=af?[af]:c,w=sortC(c.filter(isWork)),fol=cv.length&&!w.length;let st='';
+    if(fol){const cc=color(cv[0]);st=`background:${tint(cc,.38)};border-color:${tint(cc,.75)}`}
     else if(w.length){const t=w.map(x=>tint(color(x),.2));st=`background:${t.length>1?`linear-gradient(180deg,${t.join(',')})`:t[0]}`}
     w.forEach(x=>{const i=info(x);if(i.t!=='A'&&i.t!=='O'||i.h){hrs+=dur(i.h)}if('MTSN'.includes(i.t))nt++});
-    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(c[0]),1)};filter:brightness(.55)">${esc(c[0])}</span>`:''}${compDe(k).length?'<span class="star">★</span>':''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
+    h+=`<button class="day${wd===0||wd===6?' we':''}${f?' fer':''}${k===tk?' today':''}${WR.has(d)?' warn':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...w.map(x=>{const h=info(x).h;return{l:x,c:color(x),s:h?(h[1]<=h[0]&&h[0]>=12?h[0]:h[0]):50}}),...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).map(o=>`<span class="br" style="background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`).join('')}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?'<span class="star">★</span>':''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
   $('#grid').innerHTML=h;
   $('#sum').textContent=nt?`${nt} turnos · ${Math.round(hrs*10)/10}h`.replace('.',','):'';
   const L=sortC([...used]);
@@ -346,7 +353,7 @@ function addCode(c,t,h,col,desc){if(!S.cod[c]){const tp=t||guessT(c,h,desc),used
 
 /* dia */
 function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe(k),f=fer(vy,vm,d),cp=compDe(k);
-  const lines=sortC(c).map(x=>{const i=info(x),cc=color(x);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.d?' · '+esc(i.d):''}</div><span class="mut sm">${hTxt(i.h)}</span></div>`}).join('')||'<p class="mut">Sem turnos.</p>';
+  const af=autoF(vy,vm,d),lines=af?`<div class="li"><i class="sw" style="background:${color(af)};color:${ink(color(af))}">${esc(af)}</i><div class="grow">Folga por troca<div class="mut sm">${esc(info(af).d||'')} · conforme a tua semana</div></div></div>`:sortC(c).map(x=>{const i=info(x),cc=color(x);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.d?' · '+esc(i.d):''}</div><span class="mut sm">${hTxt(i.h)}</span></div>`}).join('')||'<p class="mut">Sem turnos.</p>';
   open(`<h2>${cap(dLong(vy,vm,d))}</h2>${f?`<p style="color:var(--fer);margin:0;font-weight:700">${f}</p>`:''}
   ${lines}
   ${tr.length?`<p class="sm"><span class="pill">Troca</span> com ${esc(tr[tr.length-1].colega)} · na escala: ${b.length?esc(b.join(' + ')):'nada'}</p>`:''}
