@@ -6,6 +6,6 @@ export const firebaseConfig = {
   storageBucket: "contas-de-grupo.firebasestorage.app",
   messagingSenderId: "218772926881",
   // 🔔 chave pública das notificações: Firebase → Definições do projeto → Cloud Messaging → Certificados web push
-  vapidKey: "COLA_AQUI_A_CHAVE",
+  vapidKey: "BK54XY1aB4yk6yd-WT1m-YS6xoQxcPWMh52Dr3pFZBEMQsSBXp-3zvGRkpOFO5SsK6nSOqtxgc8Pcaqlg7GeylQ",
   appId: "1:218772926881:web:be5b99243e87af5173dbe0"
 };
