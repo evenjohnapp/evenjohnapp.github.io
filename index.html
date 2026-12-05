@@ -521,7 +521,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-04c';
+const APPV='2026-12-05a';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -578,7 +578,7 @@ async function save(g){if(updBlk){showUpd();return}g.upd=Date.now();stampG(g,srv
   if(!fs)return;pendSet(g.id,1);sub(g.id);flush(g.id)}
 var pend=lsGet('ej-pend',{})||{},flushing={};
 function pendSet(id,v){if(v)pend[id]=1;else delete pend[id];lsSet('ej-pend',pend)}
-async function flush(id){if(!fs||!groups[id]||!pend[id])return;if(flushing[id]){flushing[id]=2;return}flushing[id]=1;busy[id]=(busy[id]||0)+1;
+async function flush(id){if(!fs||!groups[id]||!pend[id]||!mine.includes(id))return;if(flushing[id]){flushing[id]=2;return}flushing[id]=1;busy[id]=(busy[id]||0)+1;
   let vL=null,vB=null;try{do{flushing[id]=1;const L=clean(groups[id]),B=srvC[id]?clean(srvC[id]):null;vL=L;vB=B;
       const M=await runTransaction(fs,async tx=>{const ref=doc(fs,'grupos',id);const sn=await tx.get(ref);const S=sn.exists()?{...sn.data(),id}:null;const M=clean(mergeG(S,L,B));delete M.id;if(!(M.minV>APPV))M.minV=APPV;delete M.wt;tx.set(ref,{...M,wt:serverTimestamp()});return M});
       const out={...M,id};srvC[id]=clean(out);const cur2=groups[id];groups[id]=cur2&&JSON.stringify(cur2)!==JSON.stringify(L)?mergeG(out,cur2,L):out}while(flushing[id]===2);
@@ -1488,7 +1488,16 @@ function profMerge(d){const saiu=new Set(d.saiu||[]);let add=0;
   Object.entries(d.eus||{}).forEach(([g,m])=>{if(!meMap[g])meMap[g]=m});try{localStorage.setItem(MEK,JSON.stringify(meMap))}catch(e){}
   return add}
 let profUnsub=null;
-if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}prof=null;
+const OWN='ej-dono';
+/* cada conta tem os seus grupos e o seu "eu": ao trocar de conta neste aparelho, guarda os da conta anterior e carrega os da nova */
+function acctSwitch(u){const own=lsGet(OWN,null);
+  if(own&&own!==u.uid){const c={};mine.forEach(id=>{if(groups[id])c[id]=groups[id]});lsSet(LS+':'+own,c);lsSet(MY+':'+own,mine);lsSet(MEK+':'+own,meMap);
+    mine.forEach(id=>{if(subs[id]){subs[id]();delete subs[id]}delete groups[id]});
+    mine=lsGet(MY+':'+u.uid,[])||[];meMap=lsGet(MEK+':'+u.uid,{})||{};cur=null;tab='desp';
+    const c2=lsGet(LS+':'+u.uid,{})||{};mine.forEach(id=>{if(c2[id])groups[id]=c2[id]});lsSet(MY,mine);lsSet(MEK,meMap);cache();mine.forEach(id=>{sub(id);if(pend[id])flush(id)});
+    setTimeout(()=>note('Conta trocada: estes são os grupos de '+(u.email||'esta conta')+'.',4000),300)}
+  lsSet(OWN,u.uid)}
+if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}prof=null;clearTimeout(profT);if(u)acctSwitch(u);
   if(!u){render();return}render();let first=true;
   profUnsub=onSnapshot(doc(fs,'perfis',u.uid),sn=>{const d=sn.exists()?sn.data():null;
     if(first){first=false;prof=d?{...d}:{nome:(u.displayName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
@@ -1513,7 +1522,7 @@ app.addEventListener('click',ev=>{if(ev.target.classList&&ev.target.classList.co
     else prof.banco.limite=!!t.dataset.pflim;
     profSave();propagate();render()}
   else if(t.id==='opennew'){navPush('new');newOpen=true;render();setTimeout(()=>{const n=$('#ng-n');if(n)n.focus()},50)}
-  else if(t.id==='logout'){profOpen=false;signOut(auth).then(()=>note('Saíste da conta. Os grupos continuam neste telemóvel.',4000))}});
+  else if(t.id==='logout'){profOpen=false;signOut(auth).then(()=>note('Saíste da conta. Os teus grupos voltam quando entrares outra vez.',4000))}});
 app.addEventListener('change',ev=>{const t=ev.target;if(!prof)return;
   if(t.id==='pf-nome'){const n=t.value.trim().slice(0,40);if(n){prof.nome=n;profSave();const sk=propagate(null,true);if(sk.length)note('Noutros grupos já há alguém chamado “'+n+'”: aí mantive o teu nome antigo ('+sk.join(', ')+').',6000);else note('Nome mudado em todos os teus grupos.',3000)}else t.value=prof.nome||''}
   else if(t.id==='pf-bm'&&prof.banco){prof.banco.moeda=t.value;profSave();propagate()}});
@@ -2032,7 +2041,7 @@ const myKey=()=>(typeof user!=='undefined'&&user&&user.uid)||DEVK;
 function takenBy(g,mid){const c=(g.claims||{})[mid];return c&&c!==myKey()?c:null}
 /* garante que o grupo sabe quem és (para as regras de segurança do Firebase) */
 function ensureIds(g){if(!g||typeof user==='undefined'||!user||!user.uid)return;const me=meOf(g);let ch=false;
-  if(me&&(g.claims||{})[me]!==user.uid){const c={...(g.claims||{})};for(const m in c)if(c[m]===user.uid&&m!==me)delete c[m];c[me]=user.uid;g.claims=c;ch=true}
+  if(me&&(g.claims||{})[me]!==user.uid){const o=(g.claims||{})[me];if(o&&String(o).length===28){setMe(g.id,null);note('“'+((g.membros.find(p=>p.id===me)||{}).nome||'Esse nome')+'” já está ligado a outra conta neste grupo. Escolhe quem és.',5000);setTimeout(render,0);return}const c={...(g.claims||{})};for(const m in c)if(c[m]===user.uid&&m!==me)delete c[m];c[me]=user.uid;g.claims=c;ch=true}
   if(isOwner(g)&&String(g.criador||'').length!==28){g.criador=user.uid;ch=true}if(ch)save(g)}
 function claim(g,mid){const k=myKey();const c={...(g.claims||{})};for(const m in c)if(c[m]===k)delete c[m];if(mid)c[mid]=k;g.claims=c;save(g)}
 
