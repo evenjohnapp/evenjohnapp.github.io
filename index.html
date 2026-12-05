@@ -68,7 +68,11 @@ label input,label select{margin-top:6px;color:var(--ink)}
 .pf-row .pf-e{font-size:28px}.pf-row .pf-t{display:flex;flex-direction:column;color:var(--ink);min-width:0}.pf-row .pf-t small{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-row .pf-go{color:var(--mut);font-size:24px}
 .sw{position:relative;border-radius:22px;overflow:hidden}
-.sw-act{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:stretch;background:#f3d3c4;border-radius:22px}
+.sw-act{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:stretch;background:linear-gradient(90deg,#d7ecf0 50%,#f3d3c4 50%);border-radius:22px}
+.sw-arc{color:var(--teal,#18788c)}
+.arqtog{display:block;margin:4px auto 10px;color:var(--mut)!important;font-weight:600;text-decoration:none!important}
+.arqlist{opacity:.85}
+.nbin{position:static;display:inline-block;min-width:0;padding:0 5px;margin-left:2px}
 .sw-del{background:transparent;color:var(--peachd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:110px;font-size:22px;border-radius:0}.sw-del span{font-size:14px;font-weight:600}
 .sw-fg{position:relative;width:100%;margin:0;touch-action:pan-y;transition:transform .2s ease}.sw-fg.drag{transition:none}
 .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
@@ -521,7 +525,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-05a';
+const APPV='2026-12-05b';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -946,9 +950,10 @@ function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}cat
     if(!$('#title').querySelector('.hlogo'))$('#title').innerHTML='<span class="hlogo'+(window.__hlDone?'':' spin')+'" aria-hidden="true"><svg class="hl-coin" viewBox="0 0 100 100"><path d="M43.5 35.5V17.65A33 33 0 0 0 43.5 82.35V64.5M56.5 35.5V17.65A33 33 0 0 1 56.5 82.35V64.5" fill="none" stroke="#162d50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="hl-eqs" viewBox="0 0 100 100"><rect x="35" y="41" width="30" height="5.6" rx="2.8" fill="#18788c"/><rect x="35" y="52.4" width="30" height="5.6" rx="2.8" fill="#18788c"/></svg></span><span>Even<span class="tj">John</span></span>';
     window.__hlDone=1;$('#sub').textContent='';
     $('#hero').innerHTML='';
-    const ids=mine.filter(id=>groups[id]).sort((a,b)=>(gStat(groups[a]).done-gStat(groups[b]).done)||(groups[b].upd||0)-(groups[a].upd||0));
-    const showNew=!ids.length||newOpen||!!newName||newPeople.length>0;
-    app.innerHTML=`<div class="list">${ids.length?ids.map((id,ix)=>{const g=groups[id];return `<div class="sw" data-sw="${esc(id)}"><div class="sw-act"><button class="sw-del" data-gmenu="${esc(id)}">🗑️<span>Apagar</span></button><button class="sw-del" data-gmenu="${esc(id)}">🗑️<span>Apagar</span></button></div><button class="item card sw-fg ${gStat(g).done?'gfin':''}" data-open="${esc(id)}"><span class="ic gtile${ix%4}">${esc(g.emoji||'💸')}</span>${(()=>{seenInit(g);const n=newCount(g);return n?`<span class="nbadge" aria-label="${n} despesas novas">${n}</span>`:''})()}<h3>${esc(g.nome)}</h3>${(()=>{const st=gStat(g);return `<small>${st.done?'<span class="gdone">✓ Contas saldadas</span>':st.me==null?g.membros.length+' pessoas':st.me<-0.5?'<span class="gdev">deves '+fmt(toCur(g,-st.me,g.base),g.base)+'</span>':st.me>0.5?'<span class="grec">recebes '+fmt(toCur(g,st.me,g.base),g.base)+'</span>':'estás em dia'}</small>`})()}<span class="amt">${fmt(toCur(g,gasto(g),g.base),g.base)}</span></button></div>${gMenu===id?gMenuHTML(g):''}`}).join(''):'<p class="empty">Ainda não há grupos. Cria o primeiro abaixo.</p>'}</div>
+    const arq=ARQ(),all=mine.filter(id=>groups[id]).sort((a,b)=>(gStat(groups[a]).done-gStat(groups[b]).done)||(groups[b].upd||0)-(groups[a].upd||0));const ids=all.filter(id=>!arq.includes(id)),arqIds=all.filter(id=>arq.includes(id));
+    const row=(id,ix,ar)=>{const g=groups[id];return `<div class="sw" data-sw="${esc(id)}"><div class="sw-act"><button class="sw-del sw-arc" data-garch="${esc(id)}">${ar?'📤':'📦'}<span>${ar?'Desarquivar':'Arquivar'}</span></button><button class="sw-del" data-gmenu="${esc(id)}">🗑️<span>Apagar</span></button></div><button class="item card sw-fg ${gStat(g).done?'gfin':''}" data-open="${esc(id)}"><span class="ic gtile${ix%4}">${esc(g.emoji||'💸')}</span>${(()=>{seenInit(g);const n=newCount(g);return n?`<span class="nbadge" aria-label="${n} despesas novas">${n}</span>`:''})()}<h3>${esc(g.nome)}</h3>${(()=>{const st=gStat(g);return `<small>${st.done?'<span class="gdone">✓ Contas saldadas</span>':st.me==null?g.membros.length+' pessoas':st.me<-0.5?'<span class="gdev">deves '+fmt(toCur(g,-st.me,g.base),g.base)+'</span>':st.me>0.5?'<span class="grec">recebes '+fmt(toCur(g,st.me,g.base),g.base)+'</span>':'estás em dia'}</small>`})()}<span class="amt">${fmt(toCur(g,gasto(g),g.base),g.base)}</span></button></div>${gMenu===id?gMenuHTML(g):''}`};
+    const showNew=!all.length||newOpen||!!newName||newPeople.length>0;
+    app.innerHTML=`<div class="list">${ids.length?ids.map((id,ix)=>row(id,ix,false)).join(''):(arqIds.length?'':'<p class="empty">Ainda não há grupos. Cria o primeiro abaixo.</p>')}</div>${arqIds.length?`<button type="button" class="linkbtn arqtog" id="arqtog">📦 Arquivados (${arqIds.length})${arqIds.some(id=>newCount(groups[id]))?' <span class="nbadge nbin">•</span>':''} ${arqOpen?'▾':'▸'}</button>${arqOpen?`<div class="list arqlist">${arqIds.map((id,ix)=>row(id,ix,true)).join('')}</div>`:''}`:''}
     ${showNew?'<h2 class="sec">Novo grupo</h2>':''}
     ${showNew?'':'<button class="primary newbtn" id="opennew">＋ Novo grupo</button>'}
     <form id="newg" class="card" ${showNew?'':'hidden'}>
@@ -1021,10 +1026,13 @@ function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}cat
     <h2 class="sec">📷 Leitura de recibos${ii('Cria uma chave grátis do Gemini em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (Create API key) e cola-a aqui. Fica ativa para toda a gente. No plano grátis a Google pode usar as fotos.')}</h2><div class="card">${(appKey||g.iaKey)?`<p class="small" style="margin-top:0">✅ Ativa para todos.</p><div class="actions" style="margin-top:6px"><button id="gkey-rm" type="button">Desligar a leitura de recibos</button></div>`:`
     <div class="inline" style="margin:0"><input id="gkey" type="password" autocomplete="off" placeholder="Colar chave (AIza… ou AQ.…)" aria-label="Chave do Gemini"><button id="gkey-ok" type="button">Guardar</button></div>`}</div>
     ${bkHTML(g)}
-    <div class="actions"><button id="expg">📤 Exportar grupo</button><button id="leaveg">Sair do grupo</button><button class="danger" id="delg">${confirmDel===g.id?'Confirmar: apagar para todos':'Apagar grupo para todos'}</button></div><p class="small"></p>`}
+    <div class="actions"><button id="expg">📤 Exportar grupo</button><button id="arqg">${ARQ().includes(g.id)?'📤 Desarquivar':'📦 Arquivar grupo'}</button><button id="leaveg">Sair do grupo</button><button class="danger" id="delg">${confirmDel===g.id?'Confirmar: apagar para todos':'Apagar grupo para todos'}</button></div><p class="small"></p>`}
   app.innerHTML=h;if(focusAdd){focusAdd=false;const a=$('#am');if(a)a.focus()}}
 
-let gMenu=null,gDelAsk=null;
+let gMenu=null,gDelAsk=null,arqOpen=false;
+/* grupos arquivados: ficam no perfil da conta (iguais em todos os aparelhos) */
+function ARQ(){return prof?(prof.arq||[]):(lsGet('ej-arq:'+((user&&user.uid)||''),[])||[])}
+function setArq(id,on){const a=ARQ().filter(x=>x!==id);if(on)a.push(id);if(prof){prof.arq=a;profSave()}lsSet('ej-arq:'+((user&&user.uid)||''),a)}
 function gMenuHTML(g){return `<div class="card gmenu"><p><b>Apagar “${esc(g.nome)}”?</b>${ii('Apaga o grupo e as despesas para toda a gente. Não dá para desfazer.')}</p><button class="danger" data-gdel="${esc(g.id)}" data-ok="1">🗑️ Sim, apagar para todos</button><button data-gleave="${esc(g.id)}">🚪 Só tirar do meu telemóvel</button><button class="linkbtn" data-gmenu="">Cancelar</button></div>`}
 /* ---------- editor ---------- */
 const order=(g,rows)=>g.membros.map(p=>p.id).filter(k=>rows[k]&&rows[k].on);
@@ -1370,6 +1378,8 @@ app.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)retu
   if(t.dataset.cpick){pickC=pickC===t.dataset.cpick?null:t.dataset.cpick;render();return}
   if(t.dataset.col&&t.dataset.colp){const g=G(),p=g.membros.find(x=>x.id===t.dataset.colp);{const tk=p&&colTaken(g,t.dataset.col,p.id);if(tk){note('Essa cor já é de '+tk.nome+'.',2500);return}}if(p&&canEdit(g,p.id)){p.cor=t.dataset.col;pickC=null;if(p.id===meOf(g)&&typeof prof!=='undefined'&&prof){prof.cor=p.cor;try{profSave()}catch(e){}}save(g)}return}
   if(t.dataset.pickm){pickM=pickM===t.dataset.pickm?null:t.dataset.pickm;render();return}
+  if(t.dataset.garch){const id=t.dataset.garch,on=!ARQ().includes(id),n=(groups[id]||{}).nome||'';setArq(id,on);swOpenEl=null;note(on?'“'+n+'” foi para os arquivados.':'“'+n+'” voltou à lista.',3000);render();return}
+  if(t.id==='arqtog'){arqOpen=!arqOpen;render();return}
   if(t.dataset.gmenu!=null){if(t.dataset.gmenu&&!gMenu)navPush('gm');else if(!t.dataset.gmenu&&gMenu)navPop('gm');gMenu=t.dataset.gmenu||null;gDelAsk=null;swOpenEl=null;render();return}
   if(t.dataset.gleave){const n=(groups[t.dataset.gleave]||{}).nome;navPop('gm');gMenu=null;forget(t.dataset.gleave);note('Saíste de “'+n+'”.',3000);return}
   if(t.dataset.gdel){const n=(groups[t.dataset.gdel]||{}).nome;navPop('gm');gMenu=null;gDelAsk=null;removeGroup(t.dataset.gdel);note('Grupo “'+n+'” apagado.',3000);return}
@@ -1397,6 +1407,7 @@ app.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)retu
     note('A testar a chave…');gemTest(v,false).then(ok=>{if(ok){appKey=v;setDoc(doc(fs,'grupos',CFG),{nome:'config',membros:[],despesas:[],iaKey:v}).catch(e=>note('Não consegui guardar: '+e.message,6000));samp=mkSamp();canPhoto=true;render();note('Leitura de recibos ativa para toda a gente ✅',4000)}else note('A chave não funcionou: '+(gErr||'confirma que a copiaste toda.'),7000)})}
   else if(t.id==='gkey-rm'){appKey='';deleteDoc(doc(fs,'grupos',CFG)).catch(()=>{});if(g.iaKey){delete g.iaKey;save(g)}else render();try{localStorage.removeItem('contas-gemini')}catch(e){}samp=null;canPhoto=false}
   else if(t.id==='expg'){const data=JSON.stringify({formato:'contas-do-grupo',...clean(g),id:undefined,iaKey:undefined},null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=(g.nome||'grupo').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.json';document.body.appendChild(a);a.click();a.remove()}
+  else if(t.id==='arqg'){const on=!ARQ().includes(g.id);setArq(g.id,on);note(on?'Grupo arquivado: fica em “📦 Arquivados”, no fim da lista de grupos.':'Grupo desarquivado.',3500);render()}
   else if(t.id==='leaveg'){forget(g.id);note('Saíste do grupo.',3000)}
   else if(t.id==='rates'){updateRates(g)}
   else if(t.id==='txlog'){txLogOpen=!txLogOpen;render()}
