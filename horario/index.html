@@ -545,7 +545,7 @@ function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
   const on=$('#onm');if(on)on.onchange=()=>{S.nome=on.value.trim();save()};
   renderComp()}
 function renderComp(){const a=iso(vy,vm,1),b=iso(vy,vm,dim(vy,vm)),L=S.comp.filter(c=>c.ini<=b&&(c.fim||c.ini)>=a).sort((x,y)=>x.ini.localeCompare(y.ini));
-  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${c.txt?esc(c.txt):'★ Compromisso'}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'';$('#compc').hidden=!L.length}
+  $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${c.txt?esc(c.txt):'★ Compromisso'}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'';$('#compc').hidden=true}
 
 /* sheet */
 const ov=$('#ov'),sh=$('#sh');
@@ -571,7 +571,7 @@ function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe
   ${(()=>{const cd=corDia(vy,vm,d);return cd?`<p class="sm" style="margin:6px 0"><i class="sw" style="background:${rgbC(cd.c)};display:inline-block;width:14px;min-width:14px;height:14px;vertical-align:-2px"></i> ${esc(cd.n)}</p>`:''})()}
   ${tr.length?`<p class="sm"><span class="pill">Troca</span> com ${esc(tr[tr.length-1].colega)} · na escala: ${b.length?esc(b.join(' + ')):'nada'}</p>`:''}
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${(()=>{const e=ent(o.c,o.h);return e?(isTu(o.c)?esc(e[2])+' · ':'')+xHrs(e):''})()}</span></div>`).join('')}
-  ${cp.map(x=>`<p class="sm" style="margin:6px 0"><b style="color:var(--star)">★</b> ${esc(x.txt||'Compromisso')}</p>`).join('')}
+  ${cp.map(x=>`<div class="li"><b style="color:var(--star)">★</b><div class="grow">${esc(x.txt||'Compromisso')}<div class="mut sm">${dShort(x.ini)}${x.fim&&x.fim!==x.ini?' – '+dShort(x.fim):''}</div></div><button class="btn s" data-a="compedit" data-id="${x.id}">Editar</button></div>`).join('')}
   ${(()=>{const r=RD();if(!r.base)return'';const o=dayMoney(vy,vm,d),X=(S.hx2||{})[k]||{},tot=o.q+o.ex+o.pv+o.at;if(!(X.ex||[]).length&&!(X.pv||[]).length&&!(X.at||[]).length)return`<div class="row"><button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Horas extra</button>${r.prevOn?`<button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>`:''}${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`;
     return`<div class="tsum"><b>+${eur(tot)}</b> <span class="mut sm">extra neste dia</span>${(X.ex||[]).map((w,i)=>`<div class="sm">Extra ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="ex" data-i="${i}">✕</button></div>`).join('')}${o.ex?`<div class="sm">Horas extra: ${eur(o.ex)}</div>`:''}${(X.pv||[]).map((w,i)=>`<div class="sm">Prevenção ${hTxt([w[0],w[1]])} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="pv" data-i="${i}">✕</button></div>`).join('')}${o.pv?`<div class="sm">Prevenção: ${eur(o.pv)}</div>`:''}${(X.at||[]).map((t,i)=>`<div class="sm">${t.q}× ${esc(t.n)} <button class="btn s" data-a="hxrm" data-d="${d}" data-k="at" data-i="${i}">✕</button></div>`).join('')}${o.at?`<div class="sm">Atos: ${eur(o.at)}</div>`:''}</div>
     <div class="row"><button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Horas extra</button>${r.prevOn?`<button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>`:''}${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`})()}
@@ -871,7 +871,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=43,NOVO='€ mostra o recibo do mês com descontos';
+const APPV=44,NOVO='Lista de compromissos escondida (edita no dia)';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
