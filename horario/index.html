@@ -257,7 +257,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
 .cbar{background:#cfd8dc;color:#11171b}
 .empty{background:var(--card)}
 .sal b.neg{color:#ff8a80}.sal b.pos{color:#81c784}
-}
+}.reg>summary{gap:8px}.rgm{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding-top:6px;border-top:1px solid var(--line)}.rg{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0}.rg b{font-size:12.5px;white-space:nowrap}.rg .g1{color:var(--pri)}.rg .g0{color:var(--mut);font-weight:600}.rg .g2{color:#d9822b}
 </style>
 </head>
 <body>
@@ -431,8 +431,14 @@ function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),fi
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
     <p class="mut sm" style="margin:4px 0 0">${isTu(c)&&c.livre?'Horário variável':isTu(c)?c.tu.map(t=>`${c.tu.length>1?'<b>'+esc((t.n||'?')[0].toUpperCase())+'</b> ':''}${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
     ${isTu(c)?(()=>{const a=acuMonth(c,vy,vm);return a?`<div class="tsum" style="margin-top:8px"><b>${eur(a.liq)}</b> <span class="mut sm">líquido · ${a.n} turno${a.n===1?'':'s'} confirmado${a.n===1?'':'s'} · bruto ${eur(a.bruto)}</span></div>`:(!c.pay||!c.pay.t||!c.pay.v)?`<div class="row" style="margin-top:8px"><button class="btn s" data-a="caledit" data-id="${c.id}">€ Definir quanto recebes</button></div>`:''})():''}
-    <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:var(--card);border:1.5px solid var(--cx)"></i>pode</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>disponível (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div>
+    <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:var(--card);border:1.5px solid var(--cx)"></i>pode</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>disponível (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div>${isTu(c)?regHtml(c):''}
     ${nx?`<div class="row"><button class="btn pri" data-a="xall" data-id="${c.id}">Confirmar todos os disponíveis (${nx})</button></div>`:''}${msg?`<details class="rdet"><summary>Mensagem</summary><textarea id="xm-${c.id}">${esc(msg)}</textarea><div class="row"><button class="btn pri" data-a="xcopy" data-id="${c.id}">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir de novo</button><button class="btn s" data-a="xclr" data-id="${c.id}">Limpar</button></div></details>`:`<div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir dias</button></div>`}</div>`}).join(''):'<div class="empty">Cria um calendário para a tua acumulação, o ginásio ou outra atividade.</div>'}
+function xName(c,v){if(v==null)return'';if(v>=10000)return xHrs(ent(c,v));if(isTu(c))return c.tu.length>1?((c.tu[v-100]||{n:''}).n):'';return c.dur?hShort(v):''}
+function regHtml(c){const A=(S.xs&&S.xs[c.id])||{},tk=iso(now.getFullYear(),now.getMonth(),now.getDate());const ms=Object.keys(A).filter(k=>Object.keys(A[k]).length).sort().reverse();if(!ms.length)return'';
+  let tg=0,tf=0;const body=ms.map(k=>{const[y,m]=k.split('-').map(Number),mm=m-1,X=A[k],C=xcGet(c.id,y,mm),ds=Object.keys(X).map(Number).sort((a,b)=>a-b);let f=0;
+    const rows=ds.map(d=>{const ok=C[d]!=null,pa=iso(y,mm,d)<tk;if(ok)f++;const nm=xName(c,ok?C[d]:X[d]);return`<div class="rg"><span>${WDS[isoWd(y,mm,d)-1]} ${d}${nm?` · <span class="mut">${esc(nm)}</span>`:''}</span><b class="${ok?'g1':pa?'g0':'g2'}">${ok?'✓ ficou':pa?'não ficou':'à espera'}</b></div>`}).join('');
+    tg+=ds.length;tf+=f;return`<div class="rgm"><b>${MESES[mm]} ${y}</b><span class="mut sm">${ds.length} dada${ds.length===1?'':'s'} · ${f} ficou</span></div>${rows}`}).join('');
+  return`<details class="rdet reg"><summary>Registo de disponibilidades <span class="mut sm" style="margin-left:auto;font-weight:600">${tg} dadas · ${tf} ${tf===1?'ficou':'ficaram'}</span></summary>${body}</details>`}
 function calSheet(id,t){const c=id?S.cals.find(x=>x.id===id):JSON.parse(JSON.stringify(TPL[t||''])),w2=c.j[1];
   open(`<h2>${id?'Editar calendário':'Novo calendário'}</h2>
   <div class="row" style="margin-top:0"><div class="grow"><label for="xn">Nome</label><input type="text" id="xn" maxlength="30" value="${esc(c.nome)}" placeholder="Ex.: Centro de dia"></div><div style="width:84px"><label for="xs">Sigla</label><input type="text" id="xs" maxlength="4" value="${esc(c.sig)}"></div><div><label for="xc">Cor</label><input type="color" id="xc" value="${c.cor}"></div></div>
@@ -461,7 +467,7 @@ function calOk(id){const nome=$('#xn').value.trim(),a=fromT($('#xa').value),b=fr
   const j=tu.length?[[tu[0].a,tu[0].b]]:[[a,b===0?24:b]];if(!tu.length&&a2!=null&&b2!=null)j.push([a2,b2===0?24:b2]);
   const o={nome,sig:($('#xs').value.trim()||nome.split(/\s+/).map(w=>w[0]).join('').slice(0,3)||nome.slice(0,3)),cor:$('#xc').value,dias,j,dur:$('#xdu').value?+$('#xdu').value:null,sem:$('#xse').value?+$('#xse').value:null,fer:$('#xf').checked,gap:tu.length?.5:$('#xdu').value?.5:.25,tu};if($('#xlv'))o.livre=$('#xlv').value==='1';if($('#lfol')){const lt=chipSel('ltu').map(Number);o.lim={tu:sh.querySelector('[data-grp=ltu]')&&lt.length<tu.length?lt:null,folga:$('#lfol').checked,posN:$('#lpn').checked,desc:+$('#ldes').value,maxDia:+$('#lmax').value,sem:+$('#lsem').value,mes:+$('#lmes').value}}if($('#xpt'))o.pay={t:$('#xpt').value,v:num('xpv'),m:$('#xpm').value,ret:+$('#xpret').value,ss:$('#xpss').value,irs:num('xpirs')};if(tu.length)o.dur=null;
   if(o.dur&&o.dur>Math.max(...j.map(w=>w[1]-w[0])))return toast('A duração não cabe no horário');
-  const c=id&&S.cals.find(x=>x.id===id);if(c){Object.assign(c,o);const cur=mk(now.getFullYear(),now.getMonth());if(S.xs&&S.xs[id])Object.keys(S.xs[id]).forEach(k=>{if(k>=cur)delete S.xs[id][k]})}else S.cals.push({id:uid(),...o});save();close();render()}
+  const c=id&&S.cals.find(x=>x.id===id);if(c){Object.assign(c,o);const cur=mk(now.getFullYear(),now.getMonth());if(S.xs&&S.xs[id]&&!isTu(c))Object.keys(S.xs[id]).forEach(k=>{if(k>=cur)delete S.xs[id][k]})}else S.cals.push({id:uid(),...o});save();close();render()}
 function limCount(c,y,m,d){const LM=c.lim||{};if(!LM.sem&&!LM.mes)return true;const conf=xcGet(c.id,y,m),X=(S.xs&&S.xs[c.id]&&S.xs[c.id][mk(y,m)])||{};if(conf[d]!=null||X[d]!=null)return true;
   const set=new Set([...Object.keys(conf),...Object.keys(X)].map(Number));if(LM.mes&&set.size>=LM.mes)return false;
   if(LM.sem){const t=new Date(y,m,d),mon=d-((t.getDay()+6)%7);let n=0;for(let i=mon;i<mon+7;i++)if(set.has(i))n++;if(n>=LM.sem)return false}return true}
@@ -475,7 +481,7 @@ function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm),X=xsF
   <div class="st3"><button class="s3 ${cur===''?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="">Nada</button><button class="s3 pr ${cur==='pr'?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="pr" style="--cx:${c.cor}">Disponível</button><button class="s3 ok ${cur==='ok'?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="ok" style="--cx:${c.cor};--cxi:${ink(c.cor)}">Confirmado</button></div>`)}
 function xSet(id,d,st){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm),X=xsFill(c,vy,vm),sel=$('#xh');const sl=slots(c,vy,vm,d);
   let v=sel?+sel.value:(conf[d]!=null?conf[d]:X[d]!=null?xsH(c,vy,vm,d,X[d]):pickSlot(sl));
-  if(isTu(c)&&$('#xa1')){const a=fromT($('#xa1').value),b=fromT($('#xb1').value);{const ti=c.tu.findIndex(t=>Math.abs(t.a-a)<.01&&Math.abs((t.b%24||24)-(b||24))<.01);if(ti>=0&&!c.livre)v=100+ti}const e=ent(c,v)||[];if(c.livre&&a!=null&&b!=null)c.last=[a,b||24];if(a!=null&&b!=null&&(c.livre||Math.abs(a-e[0])>.01||Math.abs((b||24)-(e[1]>24?e[1]-24:e[1]))>.01))v=10000+Math.round(a*4)*100+Math.round((b||24)*4)}delete conf[d];delete X[d];if(st==='ok')conf[d]=v;else if(st==='pr')X[d]=v;save();close();render()}
+  if(isTu(c)&&$('#xa1')){const a=fromT($('#xa1').value),b=fromT($('#xb1').value);{const ti=c.tu.findIndex(t=>Math.abs(t.a-a)<.01&&Math.abs((t.b%24||24)-(b||24))<.01);if(ti>=0&&!c.livre)v=100+ti}const e=ent(c,v)||[];if(c.livre&&a!=null&&b!=null)c.last=[a,b||24];if(a!=null&&b!=null&&(c.livre||Math.abs(a-e[0])>.01||Math.abs((b||24)-(e[1]>24?e[1]-24:e[1]))>.01))v=10000+Math.round(a*4)*100+Math.round((b||24)*4)}delete conf[d];delete X[d];if(st==='ok'){conf[d]=v;if(isTu(c))X[d]=v}else if(st==='pr')X[d]=v;save();close();render()}
 
 /* folga de troca: DS ou DC conforme a semana */
 function fKind(){const F=Object.keys(S.cod).filter(c=>S.cod[c].t==='F'),by=re=>F.find(c=>re.test((S.cod[c].d||'')))||null;
@@ -924,7 +930,7 @@ document.addEventListener('click',async e=>{
   if(a==='caldel'){if(await ask('Apagar este calendário e os dias confirmados?','Apagar',1)){S.cals=S.cals.filter(x=>x.id!==ds.id);delete S.xc[ds.id];if(S.xs)delete S.xs[ds.id];save();render()}return}
   if(a==='greve'){S.greve=S.greve||{};if(S.greve[ds.d])delete S.greve[ds.d];else S.greve[ds.d]=1;save();render();const[y2,m2,d2]=pIso(ds.d);daySheet(d2);return}
   if(a==='xbar'){const c=S.cals.find(x=>x.id===ds.id),conf=xcGet(c.id,vy,vm),X=xsFill(c,vy,vm),d=+ds.d,v=+ds.v;
-    if(conf[d]===v){delete conf[d];delete X[d]}else if(X[d]===v){conf[d]=v;delete X[d]}else{delete conf[d];X[d]=v}save();render();return}
+    if(conf[d]===v){delete conf[d];delete X[d]}else if(X[d]===v){conf[d]=v}else{delete conf[d];X[d]=v}save();render();return}
   if(a==='xtap')return xTap(ds.id,+ds.d);
   if(a==='xset')return xSet(ds.id,+ds.d,ds.s);
   if(a==='xtu'){const c=S.cals.find(x=>x.id===ds.id);xsFill(c,vy,vm)[ds.d]=+ds.v;save();close();render();return}
@@ -933,9 +939,9 @@ document.addEventListener('click',async e=>{
   if(a==='xsok'||a==='xsconf'||a==='xsrm'){const c=S.cals.find(x=>x.id===ds.id),X=xsFill(c,vy,vm);if(a==='xsrm')delete X[ds.d];else if(a==='xsok')X[ds.d]=+$('#xh').value;else{xcGet(c.id,vy,vm)[ds.d]=+$('#xh').value;delete X[ds.d]}save();close();render();return}
   if(a==='xhok'){xcGet(ds.id,vy,vm)[ds.d]=+$('#xh').value;save();close();render();return}
   if(a==='xrm'){delete xcGet(ds.id,vy,vm)[ds.d];const c0=S.cals.find(x=>x.id===ds.id);if(c0)delete xsFill(c0,vy,vm)[ds.d];save();close();render();return}
-  if(a==='xall'){const c=S.cals.find(x=>x.id===ds.id),X=xsFill(c,vy,vm),conf=xcGet(c.id,vy,vm);Object.entries(X).forEach(([d,h])=>{if(slots(c,vy,vm,+d).length){conf[d]=xsH(c,vy,vm,+d,h);delete X[d]}});save();render();toast('Sugeridos confirmados');return}
-  if(a==='xauto'){const c=S.cals.find(x=>x.id===ds.id);S.xs[c.id][mk(vy,vm)]={...proposals(c,vy,vm)};save();render();return}
-  if(a==='xclr'){const c=S.cals.find(x=>x.id===ds.id);S.xs[c.id][mk(vy,vm)]={};save();render();return}
+  if(a==='xall'){const c=S.cals.find(x=>x.id===ds.id),X=xsFill(c,vy,vm),conf=xcGet(c.id,vy,vm);Object.entries(X).forEach(([d,h])=>{if(slots(c,vy,vm,+d).length){conf[d]=xsH(c,vy,vm,+d,h);if(!isTu(c))delete X[d]}});save();render();toast('Sugeridos confirmados');return}
+  if(a==='xauto'){const c=S.cals.find(x=>x.id===ds.id),C=xcGet(c.id,vy,vm),O=S.xs[c.id][mk(vy,vm)]||{},K={};if(isTu(c))Object.keys(O).forEach(d=>{if(C[d]!=null)K[d]=O[d]});S.xs[c.id][mk(vy,vm)]={...proposals(c,vy,vm),...K};save();render();return}
+  if(a==='xclr'){const c=S.cals.find(x=>x.id===ds.id),C=xcGet(c.id,vy,vm),O=S.xs[c.id][mk(vy,vm)]||{},K={};if(isTu(c))Object.keys(O).forEach(d=>{if(C[d]!=null)K[d]=O[d]});S.xs[c.id][mk(vy,vm)]=K;save();render();return}
   if(a==='xcopy'){const t=$('#xm-'+ds.id);try{await navigator.clipboard.writeText(t.value);toast('Mensagem copiada')}catch(e){t.select();document.execCommand('copy');toast('Mensagem copiada')}return}
   if(a==='pref')return prefSheet();
   if(a==='prefok')return prefOk();
@@ -969,7 +975,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=59,NOVO='Novo visual: menu em baixo, modo escuro, deslizar o mês';
+const APPV=60,NOVO='Agenda: registo das disponibilidades que deste';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
