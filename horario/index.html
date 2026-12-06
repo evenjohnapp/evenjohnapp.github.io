@@ -183,15 +183,16 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 .wrap{padding-bottom:24px}
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.s3{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font:700 15px system-ui;color:var(--ink);cursor:pointer}.s3.pr{border:2px dashed var(--cx)}.s3.ok{background:var(--cx);border-color:var(--cx);color:var(--cxi)}.s3.on{outline:3px solid var(--ink);outline-offset:2px}
 .btn.gron{background:#fdecea;border-color:#f5c2bd;color:#b3261e}
+.mtw{display:flex;flex-direction:column;align-items:center;gap:2px}.mpill{border:0;background:var(--pri2);color:var(--pri);font:700 13px system-ui;border-radius:999px;padding:3px 10px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Horário</h1><span style="display:flex;gap:8px"><button class="btn s hpdf" data-a="rendv" aria-label="Rendimento">€</button><label class="btn s hpdf" for="pdf">＋ PDF</label></span><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
+  <header><h1>Horário</h1><label class="btn s hpdf" for="pdf">＋ PDF</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
   <nav class="tabs" aria-label="Secções"><button data-tab="cal" class="on">Calendário</button><button data-tab="tro">Trocas</button><button data-tab="ag">Agenda</button><button data-tab="def">Definições</button></nav>
 
   <section id="v-cal">
-    <div class="mnav"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2 id="mt"></h2><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
+    <div class="mnav"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><div class="mtw"><h2 id="mt"></h2><button class="mpill" id="mpill" data-a="rendv" hidden></button></div><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
     <div id="empty"></div>
     <div class="grid" id="grid"></div>
     <div class="sum" id="sum"></div><div id="avs"></div>
@@ -481,9 +482,9 @@ function monthMoney(y,m){const r=RD(),pm=m===0?[y-1,11]:[y,m-1],V=r.extraAtraso!
 function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=(S.xc[c.id]||{})[mk(y,m)]||{};let n=0,h=0;Object.values(conf).forEach(v=>{const e=ent(c,v);if(e){n++;h+=e[1]-e[0]}});
   const bruto=P.m==='t'?n*P.v:h*P.v;let irs=0,ss=0;if(P.t==='rv'){const rt=P.ret===false?0:(P.ret===true||P.ret==null?23:P.ret);irs=bruto*rt/100;{const md=P.ss||(P.ssI?'ano1':'acu'),IAS=(regAno(y,m).ias||537.13);ss=md==='ano1'?0:md==='acu'?Math.max(0,bruto*.7-4*IAS)*.214:bruto*.7*.214}}else{ss=bruto*.11;irs=bruto*(P.irs||0)/100}
   return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
-function renderRend(){const el=$('#rend');if(!el)return;const r=RD();if(!r.base&&!S.cals.some(c=>isTu(c)&&acuMonth(c,vy,vm))){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Mete o salário em Definições → Rendimento.</p>`;return}
+function renderRend(){const el=$('#rend');if(!el)return;const r=RD();{const mp=$('#mpill');if(mp)mp.hidden=true}if(!r.base&&!S.cals.some(c=>isTu(c)&&acuMonth(c,vy,vm))){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Mete o salário em Definições → Rendimento.</p>`;return}
   const T=monthMoney(vy,vm),AC=S.cals.filter(isTu).map(c=>({c,a:acuMonth(c,vy,vm)})).filter(x=>x.a&&x.a.n),acL=AC.reduce((s2,x)=>s2+x.a.liq,0),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
-  const EX=T.q+T.ex+T.pv+T.at+AC.reduce((s2,x)=>s2+x.a.bruto,0);el.innerHTML=`<details class="rdet rx"><summary><span>Recibo de ${MESES[vm].toLowerCase()} <small class="mut">· líquido</small></span><b>${eur(T.liq+acL)}</b></summary><details class="rdet" open><summary>Recibo com descontos</summary>
+  const EX=T.q+T.ex+T.pv+T.at+AC.reduce((s2,x)=>s2+x.a.bruto,0);{const mp=$('#mpill');if(mp){mp.hidden=false;mp.textContent=eur(T.liq+acL)+' ›'}}el.innerHTML=`<details class="rdet rx"><summary><span>Recibo de ${MESES[vm].toLowerCase()} <small class="mut">· líquido</small></span><b>${eur(T.liq+acL)}</b></summary><details class="rdet" open><summary>Recibo com descontos</summary>
   ${L('Vencimento base',eur(r.base))}${T.hgr?L(`Greve <small>(${String(Math.round(T.hgr*100)/100).replace('.',',')}h)</small>`,'− '+eur(T.gr)):''}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)}${T.mesVar!==vm?' de '+MESES[T.mesVar].toLowerCase():''})</small>`,eur(T.q))}${T.hex?L(`Horas extra <small>(${hh(T.hex)})</small>`,eur(T.ex)):''}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${T.nat?L(`Atos / produção adicional <small>(${T.nat})</small>`,eur(T.at)):''}${L(`Subsídio de refeição <small>(${T.dref} dias${T.mesRef!==vm?' de '+MESES[T.mesRef].toLowerCase():''})</small>`,eur(T.ref))}
   ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${T.tab}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
   ${T.sub?`<h3 style="margin-top:14px">${T.sub.n}</h3>${L('Valor',eur(T.sub.v))}${L('IRS (retenção autónoma)','− '+eur(T.sub.irs))}${L('CGA / Seg. Social','− '+eur(T.sub.ss))}${T.sub.adse?L('ADSE','− '+eur(T.sub.adse)):''}`:''}
@@ -886,7 +887,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=51,NOVO='Marcar dia de greve (desconta no recibo)';
+const APPV=52,NOVO='Rendimento do mês por baixo do nome do mês';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
