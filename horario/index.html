@@ -314,6 +314,7 @@ function xcAt(y,m,d){const t=new Date(y,m,d),k=mk(t.getFullYear(),t.getMonth()),
 function busy(y,m,d,except){const B=[];get(y,m,d).forEach(x=>{const h=info(x).h;if(h)B.push(h[1]<=h[0]?[h[0],24]:h)});get(y,m,d-1).forEach(x=>{const h=info(x).h;if(h&&h[1]<=h[0])B.push([0,h[1]])});
   xcAt(y,m,d).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e)B.push([e[0],Math.min(e[1],24)])}});xcAt(y,m,d-1).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e&&e[1]>24)B.push([0,e[1]-24])}});return B}
 function slots(c,y,m,d){if(!c.dias.includes(isoWd(y,m,d)))return[];if(c.fer&&fer(y,m,d))return[];const B=busy(y,m,d,c.id),g=c.gap||0,L=calLen(c),ok=s=>!B.some(([a,b])=>s-g<b&&s+L+g>a);
+  if(isTu(c)&&c.livre){const free=B.reduce((s2,[a,b])=>s2+(Math.min(b,24)-Math.max(a,0)),0);return free<20?[100]:[]}
   if(isTu(c))return c.tu.map((t,i)=>100+i).filter(v=>{const[a,b]=ent(c,v);return!B.some(([x,y])=>a-g<y&&b+g>x)});
   if(!c.dur){const s=c.j[0][0];return ok(s)?[s]:[]}
   const out=new Set();c.j.forEach(([a,b])=>{for(let s=a;s+L<=b+1e-9;s+=.5)out.add(s);B.forEach(([,e])=>{const s=e+g;if(s>=a&&s+L<=b)out.add(Math.round(s*4)/4)})});
@@ -341,7 +342,7 @@ function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),fi
       g+=`<button class="mc ${cl}${past?' past':''}" data-a="xtap" data-id="${c.id}" data-d="${d}" ${cl==='no'?'disabled':''}><span class="n">${d}</span><span class="h">${lab}</span>${wmk?`<span class="wmk">${esc(wmk)}</span>`:''}</button>`}
     const nc=Object.keys(conf).length,msg=calMsg(c,vy,vm),nx=Object.keys(X).filter(d=>conf[d]==null&&slots(c,vy,vm,+d).length).length;
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
-    <p class="mut sm" style="margin:4px 0 0">${isTu(c)?c.tu.map(t=>`${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
+    <p class="mut sm" style="margin:4px 0 0">${isTu(c)&&c.livre?'Horário variável':isTu(c)?c.tu.map(t=>`${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
     ${isTu(c)?(()=>{const a=acuMonth(c,vy,vm);return a?`<div class="tsum" style="margin-top:8px"><b>${eur(a.liq)}</b> <span class="mut sm">líquido · ${a.n} turno${a.n===1?'':'s'} confirmado${a.n===1?'':'s'} · bruto ${eur(a.bruto)}</span></div>`:(!c.pay||!c.pay.t||!c.pay.v)?`<div class="row" style="margin-top:8px"><button class="btn s" data-a="caledit" data-id="${c.id}">€ Definir quanto recebes</button></div>`:''})():''}
     <div class="mg">${g}</div><div class="legs" style="margin:0"><span><i class="sw" style="background:#fff;border:1.5px solid var(--line)"></i>pode</span><span><i class="sw" style="border:2px dashed var(--cx)"></i>disponível (${nx})</span><span><i class="sw" style="background:var(--cx)"></i>confirmado (${nc})</span></div>
     ${nx?`<div class="row"><button class="btn pri" data-a="xall" data-id="${c.id}">Confirmar todos os disponíveis (${nx})</button></div>`:''}${msg?`<details class="rdet"><summary>Mensagem</summary><textarea id="xm-${c.id}">${esc(msg)}</textarea><div class="row"><button class="btn pri" data-a="xcopy" data-id="${c.id}">Copiar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir de novo</button><button class="btn s" data-a="xclr" data-id="${c.id}">Limpar</button></div></details>`:`<div class="row"><button class="btn s" data-a="xauto" data-id="${c.id}">Sugerir dias</button></div>`}</div>`}).join(''):'<div class="empty">Cria um calendário para a tua acumulação, o ginásio ou outra atividade.</div>'}
@@ -349,6 +350,7 @@ function calSheet(id,t){const c=id?S.cals.find(x=>x.id===id):JSON.parse(JSON.str
   open(`<h2>${id?'Editar calendário':'Novo calendário'}</h2>
   <div class="row" style="margin-top:0"><div class="grow"><label for="xn">Nome</label><input type="text" id="xn" maxlength="30" value="${esc(c.nome)}" placeholder="Ex.: Centro de dia"></div><div style="width:84px"><label for="xs">Sigla</label><input type="text" id="xs" maxlength="4" value="${esc(c.sig)}"></div><div><label for="xc">Cor</label><input type="color" id="xc" value="${c.cor}"></div></div>
   <label>Dias da semana</label><div class="chips wdchips" data-grp="xd">${WDS.map((w,i)=>`<button type="button" class="chip${c.dias.includes(i+1)?' on':''}" data-a="chip" data-c="${i+1}" style="--cc:${c.cor};--ci:${ink(c.cor)}">${w}</button>`).join('')}</div>
+  ${isTu(c)?`<label for="xlv">Horário</label><select id="xlv"><option value="">Fixo (os turnos abaixo)</option><option value="1"${c.livre?' selected':''}>Variável (escolho as horas em cada dia)</option></select>`:''}
   ${isTu(c)?`<label>Turnos</label><p class="mut sm" style="margin:0 0 6px">Os turnos da acumulação.</p><div id="tul">${c.tu.map(tuRow).join('')}</div><button type="button" class="btn s" data-a="tuadd">+ Turno</button>`:''}
   <div id="xhor" ${isTu(c)?'hidden':''}><label>Horário</label><div class="hrs"><input type="time" id="xa" value="${toT(c.j[0][0])}"><span>–</span><input type="time" id="xb" value="${toT(c.j[0][1])}"></div>
   <label>Segundo horário (opcional)</label><div class="hrs"><input type="time" id="xa2" value="${w2?toT(w2[0]):''}"><span>–</span><input type="time" id="xb2" value="${w2?toT(w2[1]):''}"></div>
@@ -365,7 +367,7 @@ function calOk(id){const nome=$('#xn').value.trim(),a=fromT($('#xa').value),b=fr
   const tu=[...sh.querySelectorAll('.tur')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),a:fromT(r.querySelector('[data-f=a]').value),b:fromT(r.querySelector('[data-f=b]').value)})).filter(t=>t.n&&t.a!=null&&t.b!=null).map(t=>({...t,b:t.b===0?24:t.b}));
   if(!nome)return toast('Escreve o nome');if(sh.querySelector('.tur')&&!tu.length)return toast('Preenche o nome e as horas do turno');if(!tu.length&&(a==null||b==null||b<=a&&b!==0))return toast('Confirma o horário');if(!dias.length)return toast('Escolhe pelo menos um dia');
   const j=tu.length?[[tu[0].a,tu[0].b]]:[[a,b===0?24:b]];if(!tu.length&&a2!=null&&b2!=null)j.push([a2,b2===0?24:b2]);
-  const o={nome,sig:($('#xs').value.trim()||nome.split(/\s+/).map(w=>w[0]).join('').slice(0,3)||nome.slice(0,3)),cor:$('#xc').value,dias,j,dur:$('#xdu').value?+$('#xdu').value:null,sem:$('#xse').value?+$('#xse').value:null,fer:$('#xf').checked,gap:tu.length?.5:$('#xdu').value?.5:.25,tu};if($('#xpt'))o.pay={t:$('#xpt').value,v:num('xpv'),m:$('#xpm').value,ret:+$('#xpret').value,ss:$('#xpss').value,irs:num('xpirs')};if(tu.length)o.dur=null;
+  const o={nome,sig:($('#xs').value.trim()||nome.split(/\s+/).map(w=>w[0]).join('').slice(0,3)||nome.slice(0,3)),cor:$('#xc').value,dias,j,dur:$('#xdu').value?+$('#xdu').value:null,sem:$('#xse').value?+$('#xse').value:null,fer:$('#xf').checked,gap:tu.length?.5:$('#xdu').value?.5:.25,tu};if($('#xlv'))o.livre=$('#xlv').value==='1';if($('#xpt'))o.pay={t:$('#xpt').value,v:num('xpv'),m:$('#xpm').value,ret:+$('#xpret').value,ss:$('#xpss').value,irs:num('xpirs')};if(tu.length)o.dur=null;
   if(o.dur&&o.dur>Math.max(...j.map(w=>w[1]-w[0])))return toast('A duração não cabe no horário');
   const c=id&&S.cals.find(x=>x.id===id);if(c){Object.assign(c,o);const cur=mk(now.getFullYear(),now.getMonth());if(S.xs&&S.xs[id])Object.keys(S.xs[id]).forEach(k=>{if(k>=cur)delete S.xs[id][k]})}else S.cals.push({id:uid(),...o});save();close();render()}
 function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm),X=xsFill(c,vy,vm);
@@ -373,12 +375,12 @@ function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm),X=xsF
   const val=conf[d]!=null?conf[d]:X[d]!=null?xsH(c,vy,vm,d,X[d]):pickSlot(sl),pick=c.dur||(isTu(c)&&c.tu.length>1);
   const lab=v=>v>=10000?xHrs(ent(c,v)):isTu(c)?esc(c.tu[v-100].n)+' · '+xHrs(ent(c,v)):hShort(v);
   open(`<h2>${esc(c.nome)} · ${cap(dLong(vy,vm,d))}</h2>
-  ${isTu(c)?(()=>{const e=ent(c,val)||[0,0];return`<label>Horas deste dia</label><div class="hrs"><input type="time" id="xa1" value="${toT(e[0])}"><span>–</span><input type="time" id="xb1" value="${toT(e[1]%24)}"></div>`})():''}
+  ${isTu(c)?(()=>{const e=(c.livre&&val<10000&&c.last)?[c.last[0],c.last[1]]:(ent(c,val)||[0,0]);return`<label>Horas deste dia</label><div class="hrs"><input type="time" id="xa1" value="${toT(e[0])}"><span>–</span><input type="time" id="xb1" value="${toT(e[1]%24)}"></div>`})():''}
   ${pick?`<label for="xh">${isTu(c)?'Turno':'Hora'}</label><select id="xh">${sl.map(v=>`<option value="${v}"${Math.abs(v-val)<1e-6?' selected':''}>${lab(v)}</option>`).join('')}</select>`:''}
   <div class="st3"><button class="s3 ${cur===''?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="">Nada</button><button class="s3 pr ${cur==='pr'?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="pr" style="--cx:${c.cor}">Disponível</button><button class="s3 ok ${cur==='ok'?'on':''}" data-a="xset" data-id="${id}" data-d="${d}" data-s="ok" style="--cx:${c.cor};--cxi:${ink(c.cor)}">Confirmado</button></div>`)}
 function xSet(id,d,st){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm),X=xsFill(c,vy,vm),sel=$('#xh');const sl=slots(c,vy,vm,d);
   let v=sel?+sel.value:(conf[d]!=null?conf[d]:X[d]!=null?xsH(c,vy,vm,d,X[d]):pickSlot(sl));
-  if(isTu(c)&&$('#xa1')){const a=fromT($('#xa1').value),b=fromT($('#xb1').value),e=ent(c,v)||[];if(a!=null&&b!=null&&(Math.abs(a-e[0])>.01||Math.abs((b||24)-(e[1]>24?e[1]-24:e[1]))>.01))v=10000+Math.round(a*4)*100+Math.round((b||24)*4)}delete conf[d];delete X[d];if(st==='ok')conf[d]=v;else if(st==='pr')X[d]=v;save();close();render()}
+  if(isTu(c)&&$('#xa1')){const a=fromT($('#xa1').value),b=fromT($('#xb1').value),e=ent(c,v)||[];if(c.livre&&a!=null&&b!=null)c.last=[a,b||24];if(a!=null&&b!=null&&(c.livre||Math.abs(a-e[0])>.01||Math.abs((b||24)-(e[1]>24?e[1]-24:e[1]))>.01))v=10000+Math.round(a*4)*100+Math.round((b||24)*4)}delete conf[d];delete X[d];if(st==='ok')conf[d]=v;else if(st==='pr')X[d]=v;save();close();render()}
 
 /* folga de troca: DS ou DC conforme a semana */
 function fKind(){const F=Object.keys(S.cod).filter(c=>S.cod[c].t==='F'),by=re=>F.find(c=>re.test((S.cod[c].d||'')))||null;
@@ -881,7 +883,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=49,NOVO='Agenda: horas de cada dia podem ser mudadas';
+const APPV=50,NOVO='Acumulação com horário fixo ou variável';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
