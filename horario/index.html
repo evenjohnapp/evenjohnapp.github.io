@@ -368,7 +368,7 @@ function calOk(id){const nome=$('#xn').value.trim(),a=fromT($('#xa').value),b=fr
   if(o.dur&&o.dur>Math.max(...j.map(w=>w[1]-w[0])))return toast('A duração não cabe no horário');
   const c=id&&S.cals.find(x=>x.id===id);if(c){Object.assign(c,o);const cur=mk(now.getFullYear(),now.getMonth());if(S.xs&&S.xs[id])Object.keys(S.xs[id]).forEach(k=>{if(k>=cur)delete S.xs[id][k]})}else S.cals.push({id:uid(),...o});save();close();render()}
 function xTap(id,d){const c=S.cals.find(x=>x.id===id),conf=xcGet(id,vy,vm);
-  if(conf[d]!=null){if(!c.dur&&!isTu(c)){delete conf[d];delete xsFill(c,vy,vm)[d];save();render();return}
+  if(conf[d]!=null){if(!c.dur&&!(isTu(c)&&c.tu.length>1)){delete conf[d];delete xsFill(c,vy,vm)[d];save();render();return}
     const sl=[...new Set([...slots(c,vy,vm,d),conf[d]])].sort((a,b)=>a-b);
     open(`<h2>${esc(c.nome)} · ${cap(dLong(vy,vm,d))}</h2><label for="xh">${isTu(c)?'Turno':'Hora'}</label><select id="xh">${sl.map(s=>`<option value="${s}"${s===conf[d]?' selected':''}>${isTu(c)?esc(c.tu[s-100].n)+' · '+xHrs(ent(c,s)):hShort(s)}</option>`).join('')}</select><div class="row"><button class="btn pri" data-a="xhok" data-id="${id}" data-d="${d}">Guardar</button><button class="btn dan" data-a="xrm" data-id="${id}" data-d="${d}">Tirar</button><button class="btn" data-a="close">Cancelar</button></div>`);return}
   const X=xsFill(c,vy,vm),sl=slots(c,vy,vm,d);if(!sl.length)return;
@@ -877,7 +877,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=46,NOVO='Recibos verdes: isenção de Segurança Social por acumulação';
+const APPV=47,NOVO='Agenda: toca no dia para mudar possível → sugerido → confirmado';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
