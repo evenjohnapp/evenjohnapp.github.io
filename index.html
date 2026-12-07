@@ -527,7 +527,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-05e';
+const APPV='2026-12-07b';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -944,18 +944,18 @@ new MutationObserver(()=>enhanceCur(document.body)).observe(document.body,{child
 const allOpts=sel=>`<optgroup label="Mais usadas">${TOPC.map(m=>`<option value="${m}" ${m===sel?'selected':''}>${esc(curLabel(m))}</option>`).join('')}</optgroup><optgroup label="Todas as moedas">${ALLC.filter(m=>!TOPC.includes(m)).sort(byName).map(m=>`<option value="${m}">${esc(curLabel(m))}</option>`).join('')}</optgroup>`;
 
 function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}catch(e){}if(typeof cur!=='undefined'&&cur&&groups[cur]&&rStale(groups[cur])){const rk='r'+cur+Math.floor(Date.now()/36e5);if(!autoTried[rk]){autoTried[rk]=1;setTimeout(()=>autoRates(groups[cur]),1500)}}if(typeof cur!=='undefined'&&cur&&!autoTried[cur+today()]&&groups[cur]){autoTried[cur+today()]=1;setTimeout(()=>ensureIds(groups[cur]),800);setTimeout(()=>backupDay(cur),4000)}gateUpd();
-  if(cur&&!groups[cur]){if(pendingOpen===cur){$('#back').hidden=false;$('#title').textContent='A abrir o grupo…';$('#sub').textContent='';$('#hero').innerHTML='';app.innerHTML='<p class="empty">A carregar…</p>';return}cur=null}
+  if(cur&&!groups[cur]){if(pendingOpen===cur){$('#back').hidden=false;$('#title').textContent='A abrir o grupo…';$('#sub').textContent='';($('#hero').dataset.h='',$('#hero').innerHTML='');app.innerHTML='<p class="empty">A carregar…</p>';return}cur=null}
   $('#back').hidden=!cur;{const av=$('#avatar');const sh=!cur&&!!user;av.hidden=!sh;if(sh){av.textContent=avL();av.style.background=(prof&&prof.cor)||''}}$('#more').hidden=!cur||(!!G()&&!meOf(G())&&G().membros.length>0);$('#more').classList.toggle('on',tab==='conf');if(tab==='conf')$('#more').hidden=true;$('#sync').hidden=$('#more').hidden;$('#conv').hidden=$('#more').hidden;$('#back').textContent=cur&&tab==='conf'?'‹ Voltar ao grupo':'‹ Todos os grupos';
   if(cur)document.querySelector('.top').classList.remove('home');
   if(!cur){
     document.querySelector('.top').classList.add('home');
     if(!$('#title').querySelector('.hlogo'))$('#title').innerHTML='<span class="hlogo'+(window.__hlDone?'':' spin')+'" aria-hidden="true"><svg class="hl-coin" viewBox="0 0 100 100"><path d="M43.5 35.5V17.65A33 33 0 0 0 43.5 82.35V64.5M56.5 35.5V17.65A33 33 0 0 1 56.5 82.35V64.5" fill="none" stroke="#162d50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="hl-eqs" viewBox="0 0 100 100"><rect x="35" y="41" width="30" height="5.6" rx="2.8" fill="#18788c"/><rect x="35" y="52.4" width="30" height="5.6" rx="2.8" fill="#18788c"/></svg></span><span>Even<span class="tj">John</span></span>';
     window.__hlDone=1;$('#sub').textContent='';
-    $('#hero').innerHTML='';
+    ($('#hero').dataset.h='',$('#hero').innerHTML='');
     const arq=ARQ(),all=mine.filter(id=>groups[id]).sort((a,b)=>(gStat(groups[a]).done-gStat(groups[b]).done)||(groups[b].upd||0)-(groups[a].upd||0));const isA=id=>arq.includes(id)&&isFech(groups[id]);const ids=all.filter(id=>!isA(id)),arqIds=all.filter(isA);
     const row=(id,ix,ar)=>{const g=groups[id];return `<div class="sw" data-sw="${esc(id)}"><div class="sw-act${isFech(g)?'':' noarc'}">${isFech(g)?`<button class="sw-del sw-arc" data-garch="${esc(id)}">${ar?'📤':'📦'}<span>${ar?'Desarquivar':'Arquivar'}</span></button>`:`<button class="sw-del" data-gmenu="${esc(id)}">🗑️<span>Apagar</span></button>`}<button class="sw-del" data-gmenu="${esc(id)}">🗑️<span>Apagar</span></button></div><button class="item card sw-fg ${gStat(g).done?'gfin':''}" data-open="${esc(id)}"><span class="ic gtile${ix%4}">${esc(g.emoji||'💸')}</span>${(()=>{seenInit(g);const n=newCount(g);return n?`<span class="nbadge" aria-label="${n} despesas novas">${n}</span>`:''})()}<h3>${esc(g.nome)}</h3>${(()=>{const st=gStat(g);return `<small>${st.done?'<span class="gdone">✓ Contas saldadas</span>':st.me==null?g.membros.length+' pessoas':st.me<-0.5?'<span class="gdev">deves '+fmt(toCur(g,-st.me,g.base),g.base)+'</span>':st.me>0.5?'<span class="grec">recebes '+fmt(toCur(g,st.me,g.base),g.base)+'</span>':'estás em dia'}</small>`})()}<span class="amt">${fmt(toCur(g,gasto(g),g.base),g.base)}</span></button></div>${gMenu===id?gMenuHTML(g):''}`};
     const showNew=!all.length||newOpen||!!newName||newPeople.length>0;
-    app.innerHTML=`<div class="list">${ids.length?ids.map((id,ix)=>row(id,ix,false)).join(''):(arqIds.length?'':'<p class="empty">Ainda não há grupos. Cria o primeiro abaixo.</p>')}</div>${arqIds.length?`<button type="button" class="linkbtn arqtog" id="arqtog">📦 Arquivados (${arqIds.length})${arqIds.some(id=>newCount(groups[id]))?' <span class="nbadge nbin">•</span>':''} ${arqOpen?'▾':'▸'}</button>${arqOpen?`<div class="list arqlist">${arqIds.map((id,ix)=>row(id,ix,true)).join('')}</div>`:''}`:''}
+    {const _hh=`<div class="list" data-hv="1">${ids.length?ids.map((id,ix)=>row(id,ix,false)).join(''):(arqIds.length?'':'<p class="empty">Ainda não há grupos. Cria o primeiro abaixo.</p>')}</div>${arqIds.length?`<button type="button" class="linkbtn arqtog" id="arqtog">📦 Arquivados (${arqIds.length})${arqIds.some(id=>newCount(groups[id]))?' <span class="nbadge nbin">•</span>':''} ${arqOpen?'▾':'▸'}</button>${arqOpen?`<div class="list arqlist">${arqIds.map((id,ix)=>row(id,ix,true)).join('')}</div>`:''}`:''}
     ${showNew?'<h2 class="sec">Novo grupo</h2>':''}
     ${showNew?'':'<button class="primary newbtn" id="opennew">＋ Novo grupo</button>'}
     <form id="newg" class="card" ${showNew?'':'hidden'}>
@@ -974,14 +974,14 @@ function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}cat
       <div class="inline" style="margin:0"><input id="jl" placeholder="https://…/contas/#g=…" autocomplete="off" enterkeyhint="go" aria-label="Link do grupo"><button class="primary">Entrar</button></div></form>
         <label class="scan alt" style="margin:10px 0 0"><input type="file" accept=".json,application/json" id="impfile" hidden>📥 Importar grupo de ficheiro</label>
     </details>
-    <p class="small">${fs?'':'Modo local: a app ainda não está ligada ao Firebase, por isso os grupos ficam só neste dispositivo.'}</p>`;
+    <p class="small">${fs?'':'Modo local: a app ainda não está ligada ao Firebase, por isso os grupos ficam só neste dispositivo.'}</p>`;if(app.dataset.h!==_hh||!app.querySelector('[data-hv]')){app.innerHTML=_hh;app.dataset.h=_hh}};
     return}
   const g=G(),b=saldos(g),sc=showCur&&g.taxas[showCur]?showCur:g.base;
   $('#title').textContent=(g.emoji?g.emoji+' ':'')+g.nome;
   {const ow=typeof ownerOf==='function'?ownerOf(g):null,me=meOf(g),mk=iiK(g.membros.map(p=>`<div class="mrw">${avP(g,p,'sm')} ${esc(p.nome)}${p.id===me?' <span class="tg">tu</span>':''}${p.id===ow?' <span class="tg">criou</span>':''}</div>`).join(''));$('#sub').innerHTML=`<button type="button" class="mems" data-ii="${mk}" aria-label="Ver pessoas do grupo"><span class="avs">${g.membros.slice(0,6).map(p=>`<span class="av" style="background:${colOf(p)}">${esc(iniMap(g)[p.id])}</span>`).join('')}${g.membros.length>6?`<span class="av more">+${g.membros.length-6}</span>`:''}</span></button>`}
-  $('#hero').innerHTML=`<button class="shr" id="share">👥 Convidar</button>${meBox(g,b)}`;
+  {const hh=`<button class="shr" id="share">👥 Convidar</button>${meBox(g,b)}`,he=$('#hero');if(he.dataset.h!==hh||!he.innerHTML){he.innerHTML=hh;he.dataset.h=hh}}
   if(!meOf(g)&&g.membros.length){app.innerHTML='';return}
-  if(tab==='conf'){$('#title').textContent='⚙️ Definições';$('#sub').textContent=(g.emoji?g.emoji+' ':'')+g.nome;$('#hero').innerHTML=''}
+  if(tab==='conf'){$('#title').textContent='⚙️ Definições';$('#sub').textContent=(g.emoji?g.emoji+' ':'')+g.nome;($('#hero').dataset.h='',$('#hero').innerHTML='')}
   const tabs=[['desp','Despesas'],['res','Resumo'],['sald','Saldos']];
   let h=tab==='conf'?'':`<div class="tabs" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${t}</button>`).join('')}</div>`;
   if(tab==='desp'){
