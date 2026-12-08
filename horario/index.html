@@ -304,7 +304,6 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
     <div class="card"><h2>O teu nome na escala</h2><input type="text" id="nome" autocomplete="name" placeholder="Como aparece no PDF"><p class="mut sm">Para encontrar a tua linha no PDF.</p></div>
     <div class="card"><h2>Como gosto de trabalhar</h2><p class="mut sm" style="margin-top:0" id="prs"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="pref">Responder / mudar</button></div></div>
     <div class="card"><h2>€ Rendimento</h2><p class="mut sm" style="margin-top:0" id="rds"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="rend">Configurar</button></div></div>
-    <div class="card"><h2>Turno no DS</h2><p class="mut sm" style="margin:0">Horas de folga a mais quando fazes um turno extra no teu descanso semanal.</p><div class="row" style="margin-top:6px"><div class="grow"><label for="dsh">Horas de folga</label><input type="number" id="dsh" min="0" step="0.5" placeholder="0"></div><div class="grow"><label for="dsd">A partir de</label><input type="date" id="dsd"></div></div></div>
     <div class="card"><h2>Feriado municipal</h2><div class="row" style="margin-top:0"><div class="grow"><label for="fmd">Dia</label><input type="date" id="fmd"></div><div class="grow"><label for="fmn">Nome</label><input type="text" id="fmn" placeholder="Ex.: São João"></div></div></div>
     <div class="card"><h2>Cores do PDF</h2><div class="row" style="margin-top:0"><button class="btn" data-a="coredit">Ver / mudar</button></div></div>
     <div class="card"><h2>Turnos</h2><div id="codl"></div><div class="row"><button class="btn" data-a="newcode">+ Turno</button></div></div>
@@ -406,8 +405,8 @@ function busy(y,m,d,except){const B=[];get(y,m,d).forEach(x=>{const h=info(x).h;
   xcAt(y,m,d).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e)B.push([e[0],Math.min(e[1],24)])}});xcAt(y,m,d-1).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e&&e[1]>24)B.push([0,e[1]-24])}});return B}
 /* turno feito num DS: regra do serviço (ex.: +7h de folga) */
 const isDS=(y,m,d)=>base(y,m,d).includes('DS')||autoF(y,m,d)==='DS';
-const dsOn=(y,m,d)=>{const B=S.dsB;if(!B||!B.h)return false;const X=(S.hx2||{})[iso(y,m,d)]||{};return iso(y,m,d)>=(B.de||'0')&&(X.ex||[]).length>0&&isDS(y,m,d)};
-const exMode=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{},mo=(S.rend&&S.rend.exModo)||'pago';if(X.ds&&(dsOn(y,m,d)||mo==='escolho'||mo==='saldo'))return X.ds;if(mo==='saldo'){const sv=(S.saldo||{})[mk(y,m)];return sv&&sv.DMA<0?'p':'h'}return mo==='horas'?'h':'p'};
+const dsOn=(y,m,d)=>{return false;const B=S.dsB;if(!B||!B.h)return false;const X=(S.hx2||{})[iso(y,m,d)]||{};return iso(y,m,d)>=(B.de||'0')&&(X.ex||[]).length>0&&isDS(y,m,d)};
+const exMode=(y,m,d)=>{return'p';const X=(S.hx2||{})[iso(y,m,d)]||{},mo=(S.rend&&S.rend.exModo)||'pago';if(X.ds&&(dsOn(y,m,d)||mo==='escolho'||mo==='saldo'))return X.ds;if(mo==='saldo'){const sv=(S.saldo||{})[mk(y,m)];return sv&&sv.DMA<0?'p':'h'}return mo==='horas'?'h':'p'};
 const dsH=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{};if(!(X.ex||[]).length)return 0;return(dsOn(y,m,d)?S.dsB.h:0)+(exMode(y,m,d)==='h'?X.ex.reduce((a,w)=>a+((w[1]<=w[0]?w[1]+24:w[1])-w[0]),0):0)};
 const tpH=(y,m,d)=>tolDia(y,m,d)&&!fer(y,m,d)?Math.min(hospH(y,m,d),((S.rend&&S.rend.hs)||35)/5):0;
 function hospH(y,m,d){let t=0;get(y,m,d).forEach(x=>{const i=info(x);if(i.h&&(WK.has(i.t)||i.t==='O'))t+=dur(i.h)});return t}
@@ -625,7 +624,6 @@ function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${i
   <div class="row" style="margin-top:0">${sel('rpvo','Fazes prevenção?',r.prevOn?1:0,[[0,'Não'],[1,'Sim']])}</div>
   <details style="margin-top:12px"><summary>Atos / produção adicional (ex.: SIGIC)</summary><p class="mut sm" style="margin:0 0 6px">Valor por ato.</p><div id="ral">${(r.atos||[]).map(atRow).join('')}</div><button type="button" class="btn s" data-a="ratadd">+ Tipo de ato</button></details>
   <h3>Configurações</h3>
-  <div class="row" style="margin-top:0">${sel('rexm','Horas extra',r.exModo||'pago',[['pago','Pagas em dinheiro'],['horas','Vão para o banco de horas'],['saldo','Pagas só se o saldo for negativo (DMA)'],['escolho','Escolho em cada dia']])}</div>
   <div class="row" style="margin-top:0">${sel('rex','Horas de qualidade, extra e prevenção são pagas',r.extraAtraso!==false?1:0,[[1,'Após 1 mês'],[0,'No mesmo mês']])}</div>
   <div class="row" style="margin-top:0">${sel('rrf','Subsídio de refeição conta os dias',r.refAtraso!==false?1:0,[[1,'Do mês anterior'],[0,'Do próprio mês']])}</div>
   <div class="row" style="margin-top:0">${sel('rnt','Noite que passa para o mês seguinte',r.noite||'div',[['div','Dividida entre os dois meses'],['inicio','Toda no mês em que começa']])}</div>
@@ -638,7 +636,7 @@ const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));retu
 function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy,vm).ref)<.001,sit:$('#rsit').value,dep:+$('#rdep').value,adse:$('#radse').value==='1',sind:$('#rsin').value==='1',sindP:num('rsv'),
   atos:[...sh.querySelectorAll('.rat')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n),
   prevOn:$('#rpvo').value==='1',
-  extraAtraso:$('#rex').value==='1',exModo:$('#rexm').value,refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
+  extraAtraso:$('#rex').value==='1',refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxW(d){return get(vy,vm,d).filter(x=>{const i=info(x);return i.h&&(WK.has(i.t)||i.t==='O')})}
 function hxBtn(d){const X=(S.hx2||{})[iso(vy,vm,d)]||{},on=(X.ex||[]).length>0,dso=dsOn(vy,vm,d),em=exMode(vy,vm,d),dsx=on&&(dso||['escolho','saldo'].includes((S.rend&&S.rend.exModo)))?`<div class="dsc"><span class="mut sm">${dso?'No DS · +'+String(S.dsB.h).replace('.',',')+'h folga':'Horas extra'}</span><div class="seg"><button class="${em==='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="h">Em horas</button><button class="${em!=='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="p">Pago</button></div></div>`:'';if(dsx)return hxBtn0(d,X,on)+'</div>'+dsx+'<div class="row">';return hxBtn0(d,X,on)}
@@ -819,7 +817,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';$('#dsh').value=S.dsB&&S.dsB.h?S.dsB.h:'';$('#dsd').value=S.dsB&&S.dsB.de||'';if(S.ferMun){const[mm,dd]=S.ferMun.d.split('-');$('#fmd').value=vy+'-'+pad(mm)+'-'+pad(dd);$('#fmn').value=S.ferMun.n||''}{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';if(S.ferMun){const[mm,dd]=S.ferMun.d.split('-');$('#fmd').value=vy+'-'+pad(mm)+'-'+pad(dd);$('#fmn').value=S.ferMun.n||''}{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Aparecem ao importar a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
@@ -1018,7 +1016,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='xpt'){const v=e.target.value;$('#xpw').hidden=!v;$('#xprv').hidden=v!=='rv';$('#xpct').hidden=v!=='ct'}});
 $('#pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lerPdf(f)});
 $('#bk').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)repor(f)});
-const dsSave=()=>{const h=parseFloat(($('#dsh').value||'').replace(',','.'))||0;S.dsB=h?{h,de:$('#dsd').value||''}:null;save();render()};$('#dsh').addEventListener('change',dsSave);$('#dsd').addEventListener('change',dsSave);
+const dsSave=()=>{const h=parseFloat(($('#dsh').value||'').replace(',','.'))||0;S.dsB=h?{h,de:$('#dsd').value||''}:null;save();render()};
 const fmSave=()=>{const v=$('#fmd').value;if(!v){S.ferMun=null}else{const[,mm,dd]=v.split('-').map(Number);S.ferMun={d:mm+'-'+dd,n:$('#fmn').value.trim()}}for(const k in _hc)delete _hc[k];save();render()};$('#fmd').addEventListener('change',fmSave);$('#fmn').addEventListener('change',fmSave);
 $('#nome').addEventListener('change',e=>{S.nome=e.target.value.trim();save()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
@@ -1026,7 +1024,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=75,NOVO='Tolerância de ponto: máximo 7h';
+const APPV=76,NOVO='Horas extra mais simples';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
