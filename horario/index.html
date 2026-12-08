@@ -409,7 +409,7 @@ const isDS=(y,m,d)=>base(y,m,d).includes('DS')||autoF(y,m,d)==='DS';
 const dsOn=(y,m,d)=>{const B=S.dsB;if(!B||!B.h)return false;const X=(S.hx2||{})[iso(y,m,d)]||{};return iso(y,m,d)>=(B.de||'0')&&(X.ex||[]).length>0&&isDS(y,m,d)};
 const exMode=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{},mo=(S.rend&&S.rend.exModo)||'pago';if(X.ds&&(dsOn(y,m,d)||mo==='escolho'||mo==='saldo'))return X.ds;if(mo==='saldo'){const sv=(S.saldo||{})[mk(y,m)];return sv&&sv.DMA<0?'p':'h'}return mo==='horas'?'h':'p'};
 const dsH=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{};if(!(X.ex||[]).length)return 0;return(dsOn(y,m,d)?S.dsB.h:0)+(exMode(y,m,d)==='h'?X.ex.reduce((a,w)=>a+((w[1]<=w[0]?w[1]+24:w[1])-w[0]),0):0)};
-const tpH=(y,m,d)=>tolDia(y,m,d)&&!fer(y,m,d)?hospH(y,m,d):0;
+const tpH=(y,m,d)=>tolDia(y,m,d)&&!fer(y,m,d)?Math.min(hospH(y,m,d),((S.rend&&S.rend.hs)||35)/5):0;
 function hospH(y,m,d){let t=0;get(y,m,d).forEach(x=>{const i=info(x);if(i.h&&(WK.has(i.t)||i.t==='O'))t+=dur(i.h)});return t}
 function slots(c,y,m,d){if(!c.dias.includes(isoWd(y,m,d)))return[];if(c.fer&&fer(y,m,d))return[];const LM=c.lim||{};
   if(LM.folga&&get(y,m,d).some(x=>WK.has(info(x).t)))return[];if(LM.posN!==false&&isTu(c)&&get(y,m,d).some(x=>info(x).t==='N'))return[];
@@ -1026,7 +1026,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=74,NOVO='Horas extra pagas só com saldo negativo';
+const APPV=75,NOVO='Tolerância de ponto: máximo 7h';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
