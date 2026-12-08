@@ -257,16 +257,23 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
 .cbar{background:#b0bec5;color:#11171b}
 .empty{background:var(--card)}
 .sal b.neg{color:#ff8a80}.sal b.pos{color:#81c784}
-}.reg>summary{gap:8px}.rgm{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding-top:6px;border-top:1px solid var(--line)}.rg{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0}.rg b{font-size:12.5px;white-space:nowrap}.rg .g1{color:var(--pri)}.rg .g0{color:var(--mut);font-weight:600}.rg .g2{color:#d9822b}
+}.reg>summary{gap:8px}.rgm{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px;padding-top:6px;border-top:1px solid var(--line)}.rg{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0}.rg b{font-size:12.5px;white-space:nowrap}.rg .g1{color:var(--pri)}.rg .g0{color:var(--mut);font-weight:600}.rg .g2{color:#d9822b}.hd2{min-height:0!important;margin:0!important;justify-content:flex-end}.hd2:not(:has(#inst:not([hidden]))){display:none}
+.mnav.m2{display:flex;align-items:center;gap:6px;margin:4px 0 10px}
+.m2 .mtw{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
+.m2 h2{font-size:clamp(20px,6.2vw,26px);white-space:nowrap;font-weight:800;letter-spacing:-.3px;margin:0;text-align:left}
+.m2 .ib{width:40px;height:40px}.m2 .yr{color:var(--mut);font-weight:600}
+.hpdf{display:inline-flex;align-items:center;gap:6px;background:var(--pri);color:var(--onpri);border-color:var(--pri);margin-left:4px;font-weight:750}
+.hpdf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Horário</h1><label class="btn s hpdf" for="pdf">＋ PDF</label><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
+  <header class="hd2"><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
   <nav class="tabs" aria-label="Secções"><button data-tab="cal" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendário</span></button><button data-tab="tro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Trocas</span></button><button data-tab="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/><circle cx="16" cy="16" r="0.5"/></svg><span>Agenda</span></button><button data-tab="def"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Definições</span></button></nav>
 
   <section id="v-cal">
-    <div class="mnav"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><div class="mtw"><h2 id="mt"></h2><button class="mpill" id="mpill" data-a="rendv" hidden></button></div><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
+    <div class="mnav m2"><div class="mtw"><h2 id="mt"></h2><button class="mpill" id="mpill" data-a="rendv" hidden></button></div><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button><label class="btn s hpdf" for="pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9 14l3 3 3-3"/></svg>PDF</label></div>
     <div id="empty"></div>
     <div class="grid" id="grid"></div>
     <div class="sum" id="sum"></div><div id="avs"></div>
@@ -283,7 +290,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
   </section>
 
   <section id="v-ag" hidden>
-    <div class="mnav"><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><h2 id="amt"></h2><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
+    <div class="mnav m2"><div class="mtw"><h2 id="amt"></h2></div><button class="ib" data-nav="-1" aria-label="Mês anterior">‹</button><button class="ib" data-nav="1" aria-label="Mês seguinte">›</button></div>
     <div id="agl"></div>
     <div class="card"><h2>Novo calendário</h2><p class="mut sm" style="margin-top:0">Propõe dias livres conforme os teus turnos.</p><div class="row" style="margin-top:4px"><button class="btn" data-a="calnew" data-t="acu">Acumulação</button><button class="btn" data-a="calnew" data-t="gin">Ginásio</button><button class="btn" data-a="calnew" data-t="">Outro</button></div></div>
   </section>
@@ -418,7 +425,7 @@ function calMsg(c,y,m){const X=xsFill(c,y,m),conf=xcGet(c.id,y,m),A={};Object.en
   if(isTu(c)&&c.tu.length>1)return`Olá! Para ${mes} posso fazer: ${ds.map(d=>`${WDS[isoWd(y,m,d)-1]} ${d} (${(c.tu[A[d]-100]||{n:''}).n.toLowerCase()})`).join(', ')}. Diz-me quais te dão jeito. Obrigado!`;
   if(!c.dur)return`Olá! Em ${mes} posso nos dias ${ds.slice(0,-1).join(', ')}${ds.length>1?' e ':''}${ds[ds.length-1]}. Obrigado!`;
   return`Olá! Para ${mes} consigo: ${ds.map(d=>`${WDS[isoWd(y,m,d)-1]} ${d} às ${hShort(A[d])}`).join(', ')}. Diz-me quais te dão jeito. Obrigado!`}
-function renderAg(){$('#amt').textContent=MESES[vm]+' '+vy;const n=dim(vy,vm),first=(new Date(vy,vm,1).getDay()+6)%7,tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
+function renderAg(){$('#amt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</span>';const n=dim(vy,vm),first=(new Date(vy,vm,1).getDay()+6)%7,tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
   $('#agl').innerHTML=S.cals.length?S.cals.map(c=>{const conf=xcGet(c.id,vy,vm),X=xsFill(c,vy,vm),ci=ink(c.cor);let g=WDS.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first;i++)g+='<div class="mc blank"></div>';
     for(let d=1;d<=n;d++){const k=iso(vy,vm,d),past=k<tk;const can=slots(c,vy,vm,d).length>0&&limCount(c,vy,vm,d);let cl='no',lab='';if(conf[d]!=null){cl='ok';lab=xLab(c,conf[d])}else if(X[d]!=null&&can){cl='pr';lab=(c.dur||isTu(c)&&c.tu.length>1)?xLab(c,xsH(c,vy,vm,d,X[d])):''}else if(can){cl='';if(isTu(c)&&c.tu.length>1&&!c.livre){const sl2=slots(c,vy,vm,d);lab=sl2.map(v=>(c.tu[v-100].n||'?')[0].toUpperCase()).join(' ')}}
       const mc=get(vy,vm,d),mw=sortC(mc.filter(isWork)),wmk=(mw.length?mw:mc.slice(0,1)).join(' ');
@@ -635,7 +642,7 @@ function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).filter(x=>{const i=
   <div class="row"><button class="btn pri" data-a="hxok" data-d="${d}" data-k="${kind}">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* calendário */
-function renderCal(){$('#mt').textContent=MESES[vm]+' '+vy;
+function renderCal(){$('#mt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</span>';
   const n=dim(vy,vm),first=(new Date(vy,vm,1).getDay()+6)%7,tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
   let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((x,i)=>`<div class="wd${i>4?' we':''}">${x}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div class="day out"></div>';
@@ -984,7 +991,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=64,NOVO='Compromissos em cinza-azulado';
+const APPV=65,NOVO='Mês em destaque, PDF à mão';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
