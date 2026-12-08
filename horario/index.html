@@ -542,13 +542,14 @@ function prefSheet(){const p=P(),seg=(t)=>`<div class="seg3" data-grp="pt-${t}">
   ${['M','T','S','N'].map(t=>`<label>${TIPOS[t][0]}</label>${seg(t)}`).join('')}
   <label>Dias em que preferes não trabalhar</label><div class="chips wdchips" data-grp="pnao">${WDS.map((w,i)=>`<button type="button" class="chip${p.nao.includes(i+1)?' on':''}" data-a="chip" data-c="${i+1}" style="--cc:var(--pri);--ci:#fff">${w}</button>`).join('')}</div>
   <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:14px"><input type="checkbox" id="pfds" ${p.fds?'checked':''} style="width:20px;height:20px"> Gosto de ter os fins de semana livres</label>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:10px"><input type="checkbox" id="pjun" ${S.juntar?'checked':''} style="width:20px;height:20px"> Junto manhã e tarde no mesmo dia</label>
   <h3>Regras</h3>
   <div class="row" style="margin-top:0"><div class="grow"><label for="pdesc">Descanso mínimo entre turnos</label><select id="pdesc">${[8,9,10,11,12].map(v=>`<option value="${v}"${p.desc===v?' selected':''}>${v} horas</option>`).join('')}</select></div>
   <div class="grow"><label for="pmax">Máximo de dias seguidos</label><select id="pmax">${[3,4,5,6,7,8].map(v=>`<option value="${v}"${p.max===v?' selected':''}>${v} dias</option>`).join('')}</select></div></div>
   <p class="mut sm">Serão + noite = um bloco.</p>
   <div class="row"><button class="btn pri" data-a="prefok">Guardar</button><button class="btn" data-a="close">Cancelar</button></div>`)}
 function prefOk(){const t={};['M','T','S','N'].forEach(k=>{const b=sh.querySelector(`[data-grp="pt-${k}"] .chip.on`);t[k]=b?+b.dataset.v:0});
-  S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
+  S.juntar=$('#pjun').checked;S.pref={t,nao:chipSel('pnao').map(Number),fds:$('#pfds').checked,desc:+$('#pdesc').value,max:+$('#pmax').value};save();close();render();toast('Preferências guardadas')}
 
 /* rendimento */
 const RDEF={sit:'s',extraAtraso:true,refAtraso:true,noite:'div',sind:false,sindP:1,base:0,hs:35,ref:6.15,refAuto:true,cartao:false,ss:11,adse:true,adsePct:3.5,irsT:'I',dep:0,qNU:50,qFD:50,qFN:100,prev:50,ferH:7,minRef:3.5,outros:[{n:'Parque',v:0}]};
@@ -764,7 +765,7 @@ function drawD(){const m=T.modo;if(m==='deve'||m==='devo'){$('#tD').innerHTML=''
   if(k2){if(T.folga){const mine=meC(k2).filter(isWork);inner=`<label>Que turno teu o colega faz</label>${pickChips('dD',sortC([...new Set([...mine,...allCodes().filter(swp)])]),mine)}${mine.length?'':'<p class="mut sm" style="margin:4px 0 0">No registo estás livre · se mudou, escolhe o turno</p>'}`}
     else{const h=teamC(T.col,k2),w=h?h.filter(swp):null;inner=`<label>Que turno do colega fazes</label>${pickChips('dD',allCodes().filter(swp),w&&w.length===1?w:[])}${h&&!w.length?'<p class="mut sm" style="margin:4px 0 0">Na escala está livre · se mudou, escolhe o turno</p>':onScale(h)}`}}
   let q='';if(T.col&&S.team){const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),[y0,m0]=pIso(T.k),D=[];for(let i=-20;i<=40;i++){const k=iso(y0,m0,pIso(T.k)[2]+i);if(k<tk||k===T.k)continue;const h=teamC(T.col,k);if(!h)continue;const hw=h.filter(swp),mw=meC(k).filter(swp),hb=h.filter(isWork),mb=meC(k).filter(isWork);if(T.folga?(mw.length&&!hb.length):(hw.length&&!mb.length))D.push([k,T.folga?mw:hw]);else if(S.juntar&&(T.folga?compMT(hb,mw):compMT(mb,hw)))D.push([k,T.folga?mw:hw,1])}
-    q=`<div class="tsug"><span class="mut sm">${T.folga?'Tu trabalhas, o colega não':'O colega trabalha, tu não'}</span><button type="button" class="tg sm2${S.juntar?' on':''}" data-a="tjunt">${S.juntar?'✓ ':''}Juntar M+T</button></div>`+(D.length?`<div class="chips">${D.slice(0,16).map(([k,c,j])=>`<button type="button" class="chip${k===k2?' on':''}" data-a="tday" data-k="${k}" style="--cc:var(--pri);--ci:#fff">${pIso(k)[2]} <small>${j?'+':''}${esc(c.join('+'))}</small></button>`).join('')}</div>`:'<p class="mut sm" style="margin:4px 0">Sem dias.</p>')}
+    q=`<div class="tsug"><span class="mut sm">${T.folga?'Tu trabalhas, o colega não':'O colega trabalha, tu não'}</span></div>`+(D.length?`<div class="chips">${D.slice(0,16).map(([k,c,j])=>`<button type="button" class="chip${k===k2?' on':''}" data-a="tday" data-k="${k}" style="--cc:var(--pri);--ci:#fff">${pIso(k)[2]} <small>${j?'+':''}${esc(c.join('+'))}</small></button>`).join('')}</div>`:'<p class="mut sm" style="margin:4px 0">Sem dias.</p>')}
   $('#tD').innerHTML=`<label for="td2">Que dia</label>${q}<input type="date" id="td2" value="${k2}" style="margin-top:8px">${inner}`;$('#td2').onchange=()=>{T.k2=$('#td2').value;drawD();drawS()}}
 /* turnos que andam sempre juntos em dias seguidos (ex.: S1 e N no dia seguinte), aprendidos da escala */
 function pares(){if(pares.c&&pares.c.t===S.team)return pares.c.p;const oc={},nx={},pv={};Object.entries(S.team||{}).forEach(([k,M])=>Object.values(M).forEach(D=>Object.entries(D).forEach(([d,cs])=>{const n=D[+d+1]||[];cs.forEach(x=>{if(!isWork(x))return;oc[x]=(oc[x]||0)+1;n.forEach(y=>{if(!isWork(y))return;(nx[x]=nx[x]||{})[y]=(nx[x][y]||0)+1;(pv[y]=pv[y]||{})[x]=(pv[y][x]||0)+1})})})));
@@ -1031,7 +1032,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=79,NOVO='Trocas: juntar manhã e tarde e escolher qualquer turno';
+const APPV=80,NOVO='Juntar manhã e tarde passa para Como gosto de trabalhar';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
