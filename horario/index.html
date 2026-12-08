@@ -267,6 +267,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
 .trw{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.trw .sw{min-width:34px;height:22px;font-size:12px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-style:normal;font-weight:800}.trw .lv{background:var(--line);color:var(--mut);font-weight:600}.trw .ar{color:var(--mut);font-weight:800}.trd{min-width:50px;font-size:13px;color:var(--mut);font-weight:650}
 .trbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border-radius:12px;background:var(--pri2)}.trbox .trw{margin:0}.trc{font-weight:750;font-size:14px}.trbox .trl{flex:0 0 auto!important;width:auto!important;min-height:30px!important;padding:0 10px!important;font-size:13px;margin-left:auto}
 
+.legd summary{display:flex;align-items:center}.pdfd{margin-left:auto;font-weight:600}
 </style>
 </head>
 <body>
@@ -279,7 +280,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
     <div id="empty"></div>
     <div class="grid" id="grid"></div>
     <div class="sum" id="sum"></div><div id="avs"></div>
-    <details class="legd"><summary>Legenda</summary><div class="legs" id="legs"></div></details>
+    <details class="legd"><summary>Legenda<span class="mut sm pdfd" id="pdfd"></span></summary><div class="legs" id="legs"></div></details>
     <p class="mut sm" id="pst" aria-live="polite"></p>
     <div class="card" id="rend" hidden></div>
     <div class="card" id="compc" hidden><h2>★ Compromissos</h2><div id="compl"></div></div>
@@ -659,6 +660,7 @@ function renderCal(){$('#mt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</spa
   $('#grid').innerHTML=h;
   {const sv=(S.saldo||{})[mk(vy,vm)],fm=v=>(v>0?'+':'')+String(v).replace('.',',');let tph=0;for(let d=1;d<=dim(vy,vm);d++)tph+=tpH(vy,vm,d);$('#sum').innerHTML=(nt?`<span>${nt} turnos · ${String(Math.round(hrs*10)/10).replace('.',',')}h${tph?` · <b style="color:#d9822b">+${String(tph).replace('.',',')}h TP</b>`:''}</span>`:'<span></span>')+(sv?`<span class="sal" title="Valores do PDF">${Object.entries(sv).map(([k,v])=>`${k} <b class="${k!=='HE'&&v<0?'neg':k!=='HE'&&v>0?'pos':''}">${k==='HE'?String(v).replace('.',','):fm(v)}</b>`).join(' · ')}</span>`:'')}
   const L=sortC([...used]);
+  {const pd=(S.pdfD||{})[mk(vy,vm)];$('#pdfd').textContent=pd?'PDF de '+dShort(pd):''}
   $('#legs').innerHTML=L.map(x=>{const cc=color(x),i=info(x);return`<span><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i>${esc(i.h?hTxt(i.h):(i.d||TIPOS[i.t][0]).toLowerCase())}</span>`}).join('')+[...new Set(Object.values((S.cores||{})[mk(vy,vm)]||{}))].map(c=>(S.corMap||{})[c]&&S.corMap[c].n?`<span><i class="sw" style="background:${rgbC(c)}"></i>${esc(S.corMap[c].n)}</span>`:'').join('')+S.cals.filter(c=>Object.keys(xcGet(c.id,vy,vm)).length).map(c=>`<span><i class="sw" style="background:${c.cor};color:${ink(c.cor)}">${esc(c.sig||'')}</i>${esc(c.nome.toLowerCase())}</span>`).join('')+(L.length?'<span><b style="color:var(--fer)">1</b> feriado</span><span><b style="color:#d9822b">1 TP</b> tolerância</span><span><i class="sw" style="background:#78909c;color:#fff">★</i>compromisso</span><span><b style="color:var(--pri)">⇄</b> troca</span>'+(Object.keys(S.hx2||{}).some(k=>k.startsWith(mk(vy,vm))&&(S.hx2[k].ex||[]).length)?'<span><i class="sw br bx" style="--bc:#0b5d5b;background:#0b5d5b;color:#fff;display:inline-block;width:auto">+</i>horas extra</span>':'')+'':'');
   const any=Object.keys(S.meses).length||S.trocas.length;
   $('#empty').innerHTML=any?'':`<div class="card onb"><h2>Bem-vindo ao Horário</h2>
@@ -720,7 +722,8 @@ let T=null;
 const teamC0=(n,k)=>{if(!n||!S.team)return null;const[y,m,d]=pIso(k),M=S.team[mk(y,m)];if(!M)return null;const key=Object.keys(M).find(x=>x.toLowerCase()===n.toLowerCase());return key?(M[key][d]||[]):null};
 /* escala do colega com as trocas que fizeste com ele */
 const teamC=(n,k)=>{let h=teamC0(n,k);if(!h)return h;h=[...h];S.trocas.filter(t=>t.dia===k&&t.colega.toLowerCase()===n.toLowerCase()).forEach(t=>{const got=t.para.filter(c=>!t.de.includes(c)),gave=t.de.filter(c=>!t.para.includes(c));h=h.filter(c=>!got.includes(c)).concat(gave.filter(c=>!h.includes(c)))});return h};
-const onScale=(h)=>h&&h.filter(isWork).length?`<p class="mut sm" style="margin:4px 0 0">Na escala: <b>${esc(h.filter(isWork).join(' + '))}</b> · se mudou, escolhe outro</p>`:'';
+const pdfOf=k=>{const pd=(S.pdfD||{})[k.slice(0,7)];return pd?' (PDF '+dShort(pd)+')':''};
+const onScale=(h)=>h&&h.filter(isWork).length?`<p class="mut sm" style="margin:4px 0 0">Na escala${pdfOf(T.k2||T.k)}: <b>${esc(h.filter(isWork).join(' + '))}</b> · se mudou, escolhe outro</p>`:'';
 const meC=k=>{const[y,m,d]=pIso(k);return get(y,m,d)};
 const cName=c=>{const i=info(c);return`${TIPOS[i.t][0].toLowerCase()} (${c})`};
 const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
@@ -856,7 +859,9 @@ async function lerPdf(f){const st=$('#pst');st.textContent='A ler o PDF…';rows
     const{ty,tm,rows}=parsePdfItems(pages);
     if(!rows.length){st.textContent='Não encontrei uma grelha com os dias do mês neste PDF. Se for uma digitalização (imagem), não dá para ler. Podes escrever os turnos tocando em cada dia.';return}
     const y=ty||vy,m=tm??vm,codes=[...new Set(rows.flatMap(r=>Object.values(r.dias).flat()))];
-    rowsRead={y,m,rows,leg:readLegend(pages,codes)};
+    let pd=null;try{const md=await doc.getMetadata(),r0=(md.info&&(md.info.ModDate||md.info.CreationDate))||'',q=r0.match(/(\d{4})(\d{2})(\d{2})/);if(q)pd=q[1]+'-'+q[2]+'-'+q[3]}catch(e){}
+    if(!pd&&f.lastModified){const t=new Date(f.lastModified);pd=iso(t.getFullYear(),t.getMonth(),t.getDate())}
+    rowsRead={y,m,rows,leg:readLegend(pages,codes)};S.pdfD=S.pdfD||{};if(pd)S.pdfD[mk(y,m)]=pd;
     S.equipa=rows.map(r=>r.esq).filter(Boolean).slice(0,200);S.team=S.team||{};S.team[mk(y,m)]=Object.fromEntries(rows.filter(r=>r.esq).map(r=>[r.esq,r.dias]));Object.keys(S.team).sort().slice(0,-4).forEach(x=>delete S.team[x]);save();
     const me=(S.nome||'').toLowerCase().trim();let idx=-1;
     if(me){idx=rows.findIndex(r=>r.esq.toLowerCase()===me);if(idx<0){const c=rows.map((r,i)=>[i,r.esq.toLowerCase()]).filter(([,n])=>n.includes(me)||me.includes(n)&&n.length>3);if(c.length===1)idx=c[0][0]}}
@@ -999,7 +1004,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=67,NOVO='Trocas: escolhe o turno mesmo que a escala esteja desatualizada';
+const APPV=68,NOVO='Mostra a data do PDF';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
