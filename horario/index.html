@@ -702,9 +702,19 @@ function renderComp(){const a=iso(vy,vm,1),b=iso(vy,vm,dim(vy,vm)),L=S.comp.filt
 
 /* sheet */
 const ov=$('#ov'),sh=$('#sh');
-function open(h){sh.innerHTML=h;ov.classList.add('on');sh.scrollTop=0}
-function close(){ov.classList.remove('on');sh.innerHTML=''}
-ov.addEventListener('click',e=>{if(e.target===ov)close()});$('#ov2').addEventListener('click',e=>{if(e.target.id==='ov2')e.target.classList.remove('on')});
+/* gesto de voltar atrás do telemóvel */
+let HB=0,HIG=0,BL=0;
+const hPush=()=>{try{history.pushState({hb:++HB},'')}catch(e){}};
+const hDrop=n=>{n=Math.min(n,HB);if(n>0){HB-=n;HIG++;history.go(-n)}};
+function closeRaw(){ov.classList.remove('on');$('#ov2').classList.remove('on');sh.innerHTML='';BL=0}
+function open(h){if(!ov.classList.contains('on'))hPush();sh.innerHTML=h;ov.classList.add('on');sh.scrollTop=0}
+function close(){closeRaw();hDrop(HB)}
+function close2(){$('#ov2').classList.remove('on');hDrop(1);if(ov.classList.contains('on')&&$('#tW'))drawW()}
+addEventListener('popstate',()=>{if(HIG){HIG--;return}HB=Math.max(0,HB-1);
+  if($('#ov2').classList.contains('on')){$('#ov2').classList.remove('on');if($('#tW'))drawW();return}
+  if(BL&&ov.classList.contains('on')&&$('#tW')){BL=0;T.showW=1;return drawW()}
+  if(ov.classList.contains('on')){closeRaw();render()}});
+ov.addEventListener('click',e=>{if(e.target===ov)close()});$('#ov2').addEventListener('click',e=>{if(e.target.id==='ov2')close2()});
 function ask(msg,ok,dan){return new Promise(r=>{open(`<h2>${msg}</h2><div class="row"><button class="btn ${dan?'dan':'pri'}" id="aok">${ok}</button><button class="btn" id="ano">Cancelar</button></div>`);$('#aok').onclick=()=>{close();r(true)};$('#ano').onclick=()=>{close();r(false)}})}
 
 function chips(g,sel,withFree){const codes=[...new Set([...allCodes(),...sel])];
@@ -760,12 +770,12 @@ function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));T={k,c
   drawA();drawC();drawD();drawS();drawW()}
 /* quem pode trocar neste dia e o que o colega faz */
 function drawW(){const el=$('#tW');if(!el||!T.k)return;const tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
-  if(T.col&&!T.showW){const h=teamC(T.col,T.k),bk=S.team&&S.team[T.k.slice(0,7)]?`<button type="button" class="tg sm2" style="margin-top:8px" data-a="tshow">← Ver outros nomes</button>`:'';el.innerHTML=(h?`<div class="trw" style="margin:6px 0 0"><span class="trd">${esc(T.col.split(' ')[0])} a ${pIso(T.k)[2]}</span>${swc(h.filter(isWork).length?h:h)}${pdfOf(T.k)?`<span class="mut sm">${pdfOf(T.k).trim()}</span>`:''}</div>`:'')+bk;return}
+  if(T.col&&!T.showW){const h=teamC(T.col,T.k);el.innerHTML=(h?`<div class="trw" style="margin:6px 0 0"><span class="trd">${esc(T.col.split(' ')[0])} a ${pIso(T.k)[2]}</span>${swc(h.filter(isWork).length?h:h)}${pdfOf(T.k)?`<span class="mut sm">${pdfOf(T.k).trim()}</span>`:''}</div>`:'');return}
   if(!S.team)return el.innerHTML='';const M=S.team[T.k.slice(0,7)];if(!M)return el.innerHTML='';
   if(!T.col)el.innerHTML=`<button type="button" class="tg sm2" style="margin-top:8px" data-a="tshow">Com quem posso trocar?</button>`;if(!T.showW)return;T.showW=0;
   const GV=chipSel('dA');const L=Object.keys(M).filter(n=>n.toLowerCase()!==(S.nome||'').toLowerCase()).map(n=>{const h=teamC(n,T.k)||[];if(h.some(c=>AUS.test(c)||AUSD.test(info(c).d||'')))return null;const livre=T.folga?h.filter(swp).length>0:livreOf(h),junta=!T.folga&&!livre&&compMT(h.filter(swp),GV.length?GV:meC(T.k).filter(swp));if(!livre&&!junta)return null;const pn=(teamC(n,addDay(T.k,-1))||[]).some(c=>info(c).t==='N'),gv2=GV.length?GV:meC(T.k).filter(swp);
     let c=0;const[y0,m0,d0]=pIso(T.k);for(let i=-20;i<=40;i++){const k=iso(y0,m0,d0+i);if(k<tk||k===T.k)continue;const x=teamC(n,k);if(!x)continue;if(T.folga?(meC(k).filter(swp).length&&livreOf(x)):(x.filter(swp).length&&!meC(k).filter(isWork).length))c++}return[n,c,h,junta,pn]}).filter(Boolean).sort((a,b)=>(a[3]?1:0)-(b[3]?1:0)||b[1]-a[1]);
-  const o2=$('#ov2');$('#sh2').innerHTML=`<h2>Quem pode a ${dW(T.k)}</h2><p class="mut sm" style="margin:0 0 8px">${T.folga?'Podes fazer o turno deles':'Podem ficar com o teu turno'} · dias para te devolver</p>${L.length?L.map(([n,c,h,j,pn],i)=>`${j&&!(L[i-1]&&L[i-1][3])?'<p class="mut sm" style="margin:14px 0 2px;font-weight:700">A trabalhar · podem juntar ao turno deles</p>':''}<button type="button" class="li tpl" data-a="tpick" data-n="${esc(n)}"><span class="grow">${esc(n)}${pn?' <span class="pn">N na véspera</span>':''}</span>${swc(h.length?h:[])}<span class="mut sm" style="min-width:46px;text-align:right">${c} dia${c===1?'':'s'}</span></button>`).join(''):'<p class="mut">Ninguém.</p>'}<div class="row"><button class="btn" data-a="tclose2">Fechar</button></div>`;o2.classList.add('on')}
+  const o2=$('#ov2');$('#sh2').innerHTML=`<h2>Quem pode a ${dW(T.k)}</h2><p class="mut sm" style="margin:0 0 8px">${T.folga?'Podes fazer o turno deles':'Podem ficar com o teu turno'} · dias para te devolver</p>${L.length?L.map(([n,c,h,j,pn],i)=>`${j&&!(L[i-1]&&L[i-1][3])?'<p class="mut sm" style="margin:14px 0 2px;font-weight:700">A trabalhar · podem juntar ao turno deles</p>':''}<button type="button" class="li tpl" data-a="tpick" data-n="${esc(n)}"><span class="grow">${esc(n)}${pn?' <span class="pn">N na véspera</span>':''}</span>${swc(h.length?h:[])}<span class="mut sm" style="min-width:46px;text-align:right">${c} dia${c===1?'':'s'}</span></button>`).join(''):'<p class="mut">Ninguém.</p>'}<div class="row"><button class="btn" data-a="tclose2">Fechar</button></div>`;if(BL)BL=0;else hPush();o2.classList.add('on')}
 function drawA(){if(!T.k)return;const mine=meC(T.k).filter(isWork);T.folga=!mine.length;
   if(!T.folga){$('#tA').innerHTML=`<label>Que turno dás</label>${pickChips('dA',sortC([...new Set([...mine,...allCodes().filter(swp)])]),mine)}`;return}
   const h=teamC(T.col,T.k);$('#tA').innerHTML=`<p class="mut sm" style="margin:8px 0 0">Estás livre neste dia.</p><label>Que turno do colega fazes</label>${pickChips('dA',allCodes().filter(swp),h?h.filter(swp):[])}${onScale(h)}`}
@@ -998,8 +1008,8 @@ document.addEventListener('click',async e=>{
   if(a==='troca')return trocaSheet(ds.d);
   if(a==='tjunt'){S.juntar=!S.juntar;save();return drawD()}
   if(a==='tshow'){T.showW=1;return drawW()}
-  if(a==='tclose2'){$('#ov2').classList.remove('on');drawW();return}
-  if(a==='tpick'){$('#ov2').classList.remove('on');$('#tcol').value=ds.n;$('#tcol').dispatchEvent(new Event('input'));return}
+  if(a==='tclose2')return close2();
+  if(a==='tpick'){$('#ov2').classList.remove('on');BL=1;$('#tcol').value=ds.n;$('#tcol').dispatchEvent(new Event('input'));return}
   if(a==='trocaok')return trocaOk();
   if(a==='tday'){T.k2=ds.k;drawD();drawS();return}
   if(a==='tmodo'){T.modo=ds.v;drawC();drawD();drawS();return}
@@ -1073,7 +1083,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=92,NOVO='Trocas: voltar à lista de nomes';
+const APPV=93,NOVO='Gesto de voltar atrás';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
