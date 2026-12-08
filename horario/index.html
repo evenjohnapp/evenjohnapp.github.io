@@ -358,6 +358,7 @@ function guessT(code,h,desc){const s=((desc||'')+' ').toLowerCase();
 const info=c=>S.cod[c]||{t:guessT(c),h:null};
 const color=c=>(S.cod[c]&&S.cod[c].c)||TIPOS[info(c).t][1];
 const isWork=c=>info(c).t!=='F';
+const swp=c=>{const t=info(c).t;return t!=='F'&&t!=='A'};
 function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
 const ink=h=>{const[r,g,b]=rgb(h);return(.299*r+.587*g+.114*b)/255>.6?'#1a1a1a':'#fff'};
 const DARK=matchMedia('(prefers-color-scheme: dark)');DARK.addEventListener&&DARK.addEventListener('change',()=>render());
@@ -733,7 +734,7 @@ const teamC0=(n,k)=>{if(!n||!S.team)return null;const[y,m,d]=pIso(k),M=S.team[mk
 /* escala do colega com as trocas que fizeste com ele */
 const teamC=(n,k)=>{let h=teamC0(n,k);if(!h)return h;h=[...h];S.trocas.filter(t=>t.dia===k&&t.colega.toLowerCase()===n.toLowerCase()).forEach(t=>{const got=t.para.filter(c=>!t.de.includes(c)),gave=t.de.filter(c=>!t.para.includes(c));h=h.filter(c=>!got.includes(c)).concat(gave.filter(c=>!h.includes(c)))});return h};
 const pdfOf=k=>{const pd=(S.pdfD||{})[k.slice(0,7)];return pd?' (PDF '+dShort(pd)+')':''};
-const onScale=(h)=>h&&h.filter(isWork).length?`<p class="mut sm" style="margin:4px 0 0">Na escala${pdfOf(T.k2||T.k)}: <b>${esc(h.filter(isWork).join(' + '))}</b> · se mudou, escolhe outro</p>`:'';
+const onScale=(h)=>h&&h.filter(swp).length?`<p class="mut sm" style="margin:4px 0 0">Na escala${pdfOf(T.k2||T.k)}: <b>${esc(h.filter(swp).join(' + '))}</b> · se mudou, escolhe outro</p>`:'';
 const meC=k=>{const[y,m,d]=pIso(k);return get(y,m,d)};
 const cName=c=>{const i=info(c);return`${TIPOS[i.t][0].toLowerCase()} (${c})`};
 const lst=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'';
@@ -752,16 +753,16 @@ function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));T={k,c
   drawA();drawC();drawD();drawS()}
 function drawA(){if(!T.k)return;const mine=meC(T.k).filter(isWork);T.folga=!mine.length;
   if(!T.folga){$('#tA').innerHTML=`<label>Que turno dás</label>${pickChips('dA',sortC(mine),mine)}`;return}
-  const h=teamC(T.col,T.k);$('#tA').innerHTML=`<p class="mut sm" style="margin:8px 0 0">Estás livre neste dia.</p><label>Que turno do colega fazes</label>${pickChips('dA',allCodes().filter(isWork),h?h.filter(isWork):[])}${onScale(h)}`}
+  const h=teamC(T.col,T.k);$('#tA').innerHTML=`<p class="mut sm" style="margin:8px 0 0">Estás livre neste dia.</p><label>Que turno do colega fazes</label>${pickChips('dA',allCodes().filter(swp),h?h.filter(swp):[])}${onScale(h)}`}
 function drawC(){const O=T.folga?[['outro','Faz-me um turno noutro dia'],['devo','Nada, fico a dever']]:[['outro','Faço-lhe um turno noutro dia'],['mesmo','Faço-lhe um turno neste dia'],['deve','Nada, fica a dever-me']];
   if(!O.some(o=>o[0]===T.modo))T.modo=O[0][0];
   $('#tC').innerHTML=`<label>Em troca</label><div class="opts">${O.map(([v,l])=>`<button type="button" class="opt${T.modo===v?' on':''}" data-a="tmodo" data-v="${v}">${l}</button>`).join('')}</div>`}
 function drawD(){const m=T.modo;if(m==='deve'||m==='devo'){$('#tD').innerHTML='';return}
-  if(m==='mesmo'){const h=teamC(T.col,T.k);$('#tD').innerHTML=`<label>Que turno do colega fazes neste dia</label>${pickChips('dD',allCodes().filter(isWork),h&&h.filter(isWork).length===1?h.filter(isWork):[])}${onScale(h)}`;return}
+  if(m==='mesmo'){const h=teamC(T.col,T.k);$('#tD').innerHTML=`<label>Que turno do colega fazes neste dia</label>${pickChips('dD',allCodes().filter(swp),h&&h.filter(swp).length===1?h.filter(swp):[])}${onScale(h)}`;return}
   const k2=T.k2;let inner='';
   if(k2){if(T.folga){const mine=meC(k2).filter(isWork);inner=mine.length?`<label>Que turno teu o colega faz</label>${pickChips('dD',sortC(mine),mine)}`:'<p class="mut sm">Estás livre nesse dia.</p>'}
-    else{const h=teamC(T.col,k2),w=h?h.filter(isWork):null;inner=`<label>Que turno do colega fazes</label>${pickChips('dD',allCodes().filter(isWork),w&&w.length===1?w:[])}${h&&!w.length?'<p class="mut sm" style="margin:4px 0 0">Na escala está livre · se mudou, escolhe o turno</p>':onScale(h)}`}}
-  let q='';if(T.col&&S.team){const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),[y0,m0]=pIso(T.k),D=[];for(let i=-20;i<=40;i++){const k=iso(y0,m0,pIso(T.k)[2]+i);if(k<tk||k===T.k)continue;const h=teamC(T.col,k);if(!h)continue;const hw=h.filter(isWork),mw=meC(k).filter(isWork);if(T.folga?(mw.length&&!hw.length):(hw.length&&!mw.length))D.push([k,T.folga?mw:hw])}
+    else{const h=teamC(T.col,k2),w=h?h.filter(swp):null;inner=`<label>Que turno do colega fazes</label>${pickChips('dD',allCodes().filter(swp),w&&w.length===1?w:[])}${h&&!w.length?'<p class="mut sm" style="margin:4px 0 0">Na escala está livre · se mudou, escolhe o turno</p>':onScale(h)}`}}
+  let q='';if(T.col&&S.team){const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),[y0,m0]=pIso(T.k),D=[];for(let i=-20;i<=40;i++){const k=iso(y0,m0,pIso(T.k)[2]+i);if(k<tk||k===T.k)continue;const h=teamC(T.col,k);if(!h)continue;const hw=h.filter(swp),mw=meC(k).filter(swp),hb=h.filter(isWork),mb=meC(k).filter(isWork);if(T.folga?(mw.length&&!hb.length):(hw.length&&!mb.length))D.push([k,T.folga?mw:hw])}
     if(D.length)q=`<p class="mut sm" style="margin:6px 0 4px">${T.folga?'Tu trabalhas, o colega não':'O colega trabalha, tu não'}:</p><div class="chips">${D.slice(0,14).map(([k,c])=>`<button type="button" class="chip${k===k2?' on':''}" data-a="tday" data-k="${k}" style="--cc:var(--pri);--ci:#fff">${pIso(k)[2]} <small>${esc(c.join('+'))}</small></button>`).join('')}</div>`}
   $('#tD').innerHTML=`<label for="td2">Que dia</label>${q}<input type="date" id="td2" value="${k2}" style="margin-top:8px">${inner}`;$('#td2').onchange=()=>{T.k2=$('#td2').value;drawD();drawS()}}
 /* turnos que andam sempre juntos em dias seguidos (ex.: S1 e N no dia seguinte), aprendidos da escala */
@@ -1026,7 +1027,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=77,NOVO='Extra e Greve mais simples';
+const APPV=78,NOVO='Trocas: sem férias nas sugestões';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
