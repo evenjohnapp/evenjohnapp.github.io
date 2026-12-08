@@ -341,7 +341,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const PDEF={t:{M:0,T:0,S:0,N:0},nao:[],fds:0,desc:11,max:6};
 const blank=()=>({v:1,pref:null,nome:'',cod:{},meses:{},trocas:[],comp:[],equipa:[],cals:[],xc:{},xs:{}});
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)return Object.assign(blank(),o)}catch(e){}return blank()}
-let S=load();
+let S=load();['TE','Dpc','Gr'].forEach(c=>{const o=S.cod&&S.cod[c];if(o&&o.t!=='O'&&!o.h){o.t='O';o.d=o.d||{TE:'Trabalhador-estudante',Dpc:'Doença',Gr:'Greve'}[c]}});
 function save(){S._at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não foi possível guardar')}}
 const now=new Date();let vy=now.getFullYear(),vm=now.getMonth();
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -356,7 +356,7 @@ const tolDia=(y,m,d)=>{const k=iso(y,m,d);for(const v of Object.values(typeof RE
 /* turnos */
 function guessT(code,h,desc){const s=((desc||'')+' ').toLowerCase();
   if(/descanso|folga|livre|repouso/.test(s))return'F';if(/f[ée]rias/.test(s))return'A';if(/noite|nocturno|noturno/.test(s))return'N';if(/ser[ãa]o/.test(s))return'S';if(/tarde/.test(s))return'T';if(/manh[ãa]/.test(s))return'M';
-  if(/forma[çc]|baixa|doen|greve|licen|falta|aus[êe]n/.test(s))return'O';
+  if(/forma[çc]|baixa|doen|greve|licen|falta|aus[êe]n|estudante/.test(s))return'O';
   if(h){const[a,e]=h;if(e<=a||(a<6&&e<=11))return'N';if(a<11)return'M';if(a>=19)return'S';return'T'}
   const c=String(code);if(/^(te|dpc|gr)$/i.test(c))return'O';if(/^fe/i.test(c))return'A';if(/^f(in|ex|orm)/i.test(c))return'O';if(/^(d|f|l|r)/i.test(c))return'F';if(/^n/i.test(c))return'N';if(/^m/i.test(c))return'M';if(/^t/i.test(c))return'T';if(/^s/i.test(c))return'S';return'O'}
 const info=c=>S.cod[c]||{t:guessT(c),h:null};
@@ -873,10 +873,26 @@ function parsePdfItems(pages){let ty=null,tm=null;const rows=[];
       (a.dias[d]=a.dias[d]||[]).push(c)}
     const full=anc.filter(a=>Object.keys(a.dias).length);
     anc.filter(a=>!Object.keys(a.dias).length&&!a.t.some(i=>/\d/.test(i.s))).forEach(a=>{let b=null;full.forEach(q=>{if(Math.abs(q.y-a.y)<h*2.5&&(!b||Math.abs(q.y-a.y)<Math.abs(b.y-a.y)))b=q});if(b)b.t.push(...a.t)});
-    for(const a of full){const dias={},bg={};for(const[k,v] of Object.entries(a.dias)){const bc={};v.forEach(i=>{if(i.bg)bc[i.bg]=(bc[i.bg]||0)+1});const bb=Object.entries(bc).sort((x,y)=>y[1]-x[1])[0];if(bb)bg[k]=bb[0];const arr=cleanA(v.sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).flatMap(i=>i.s.split(/\s+/)));if(arr.length)dias[k]=arr}
+    for(const a of full){const dias={},bg={};for(const[k,v] of Object.entries(a.dias)){const bc={};v.forEach(i=>{if(i.bg)bc[i.bg]=(bc[i.bg]||0)+1});const bb=Object.entries(bc).sort((x,y)=>y[1]-x[1])[0];if(bb)bg[k]=bb[0];const arr=cleanA(v.sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).flatMap(i=>i.s.split(/[\s+\/,;&]+/)));if(arr.length)dias[k]=arr}
       const nm=a.t.slice().sort((p,q)=>(Math.round(p.y/3)-Math.round(q.y/3))||(p.x0-q.x0)).map(i=>i.s).filter(s=>/[A-Za-zÀ-ú]{2}/.test(s)).join(' ').replace(/^[\d\s]+/,'').replace(/\s+/g,' ').slice(0,60);
       const vals=Object.values(dias),nd=cx.length;if(vals.filter(v=>v.some(c=>/[A-Za-z]/.test(c))).length>=nd*.5&&!vals.every(v=>v.length===1&&/^[STQD]$/.test(v[0]))){const sal={};HL.forEach(L=>{const c=a.t.filter(i=>/^[-−+]?\d+([.,]\d+)?$/.test(i.s)&&Math.abs(i.x-L.x)<Math.max(12,L.w)).sort((p,q)=>Math.abs(p.x-L.x)-Math.abs(q.x-L.x))[0];if(c)sal[L.s]=parseFloat(c.s.replace('−','-').replace(',','.'))});rows.push({esq:nm,dias,bg,sal})}}}
   return{ty,tm,rows}}
+const CODDEF={DS:['F','Descanso semanal'],DC:['F','Descanso complementar'],F:['F','Folga'],FOL:['F','Folga'],TP:['F','Tolerância de ponto'],DayOf:['F','Dia de anos'],Fe:['A','Férias'],TE:['O','Trabalhador-estudante'],Dpc:['O','Doença'],Gr:['O','Greve'],Fin:['O','Formação interna'],FEx:['O','Formação externa'],EL:['O','Elo de ligação'],Lic:['O','Licença'],Fj:['O','Falta justificada'],Fi:['O','Falta injustificada']};
+const pdefOf=c=>CODDEF[Object.keys(CODDEF).find(k=>k.toLowerCase()===String(c).toLowerCase())];
+/* verificação da leitura do PDF */
+function pdfCheck(rows,i,y,m){const nd=dim(y,m),W=[],cnt={};rows.forEach(r=>Object.values(r.dias).flat().forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  const vaz=rows.map(r=>[r.esq,Array.from({length:nd},(_,k)=>k+1).filter(d=>!r.dias[d])]).filter(([,d])=>d.length&&d.length<nd);
+  const raros=Object.keys(cnt).filter(c=>cnt[c]===1&&!S.cod[c]&&!pdefOf(c));
+  const tres=rows.flatMap(r=>Object.entries(r.dias).filter(([,v])=>v.length>2).map(([d,v])=>`${r.esq.split(' ')[0]} dia ${d}: ${v.join('+')}`));
+  const novos=Object.keys(cnt).filter(c=>!S.cod[c]&&!pdefOf(c));
+  if(vaz.length)W.push(`Dias sem código: ${vaz.slice(0,6).map(([n,d])=>`${esc(n.split(' ').slice(0,2).join(' '))} (${d.slice(0,5).join(', ')}${d.length>5?'…':''})`).join(' · ')}${vaz.length>6?' · …':''}`);
+  if(raros.length)W.push(`Só aparecem uma vez (confirma no PDF): ${raros.map(c=>'<b>'+esc(c)+'</b>').join(', ')}`);
+  if(tres.length)W.push(`Mais de 2 códigos no mesmo dia: ${tres.slice(0,4).map(esc).join(' · ')}`);
+  return{W,novos,cnt}}
+function pdfCal(dias,y,m){const nd=dim(y,m),f=isoWd(y,m,1);let h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0">'+['S','T','Q','Q','S','S','D'].map(x=>`<div class="mut sm" style="text-align:center">${x}</div>`).join('');
+  for(let k=1;k<f;k++)h+='<div></div>';
+  for(let d=1;d<=nd;d++){const c=dias[d]||[];h+=`<div style="border:1px solid var(--line);border-radius:8px;padding:2px;min-height:44px;text-align:center;${c.length?'':'background:color-mix(in srgb,#e5484d 18%,transparent)'}"><div class="mut" style="font-size:10px">${d}</div>${c.map(x=>`<div style="font-size:11px;font-weight:700;background:${color(x)};color:${ink(color(x))};border-radius:5px;margin-top:1px">${esc(x)}</div>`).join('')}</div>`}
+  return h+'</div>'}
 function readLegend(pages,codes){const out={},reE=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const lines=[];pages.forEach(it=>{const by={};it.forEach(i=>{const k=Math.round(i.y/4);(by[k]=by[k]||[]).push(i)});Object.values(by).forEach(g=>{g.sort((a,b)=>a.x0-b.x0);let t='';g.forEach((i,k)=>{if(k){const q=g[k-1];t+=i.x0-(q.x0+q.w)>(i.h||8)*1.5?' | ':' '}t+=i.s});lines.push(t)})});
   const T='(\\d{1,2})\\s*[:hH.]\\s*(\\d{2})';
@@ -917,14 +933,22 @@ function rowColors(rows,i){const r=rows[i],out={};if(!r.bg)return out;
   Object.entries(r.dias).forEach(([d,cs])=>{const c=r.bg[d];if(!c)return;if(rows.filter(q=>q.bg&&q.bg[d]===c).length>Math.max(3,n*.5))return;if(cs.every(x=>norm(x)===c))return;out[d]=c});return out}
 function useRow(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;const RC=rowColors(rows,i);S.saldo=S.saldo||{};if(r.sal&&Object.keys(r.sal).length)S.saldo[mk(y,m)]=r.sal;S.cores=S.cores||{};S.cores[mk(y,m)]=RC;S.corMap=S.corMap||{};
   S.meses[mk(y,m)]=JSON.parse(JSON.stringify(r.dias));
-  const novos=[...new Set(Object.values(r.dias).flat())].filter(c=>!S.cod[c]);
-  novos.forEach(c=>{const l=leg[c];addCode(c,null,l&&l.h,null,l&&l.d)});
+  const chk=pdfCheck(rows,i,y,m);
+  const meus=[...new Set(Object.values(r.dias).flat())].filter(c=>!S.cod[c]);
+  const todos=[...new Set(rows.flatMap(q=>Object.values(q.dias).flat()))].filter(c=>!S.cod[c]);
+  todos.forEach(c=>{const l=leg[c],p=pdefOf(c);addCode(c,l&&l.h?null:p&&p[0],l&&l.h,null,(l&&l.d)||(p&&p[1]))});
+  const novos=meus.concat(todos.filter(c=>!meus.includes(c)&&!pdefOf(c)&&!(leg[c]&&leg[c].h)));
   save();close();vy=y;vm=m;render();
+  T2={novos,RC,y,m};
+  open(`<h2>Confere a leitura</h2><p class="mut sm" style="margin:0">${MESES[m]} ${y} · ${rows.length} pessoas · a tua linha: <b>${esc(r.esq)}</b></p>${pdfCal(r.dias,y,m)}<p class="mut sm" style="margin:0">Compara com o PDF. Dias a vermelho ficaram vazios.</p>${chk.W.length?`<div style="margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,#d9822b 14%,transparent)">${chk.W.map(w=>`<p class="sm" style="margin:2px 0">⚠️ ${w}</p>`).join('')}</div>`:'<p class="sm" style="margin-top:10px">✅ Sem avisos na escala.</p>'}<div class="row"><button class="btn pri" data-a="pdfok">Está certo</button><button class="btn" data-a="pdfrow">Não é a minha linha</button></div>`);return}
+let T2=null;
+function pdfNext(){const{novos,RC,y,m}=T2||{};if(!T2)return close();T2=null;
   const tr=S.trocas.filter(t=>t.dia.startsWith(mk(y,m))).length;
   toast(`${MESES[m]} importado${tr?' · trocas mantidas':''}`);
   const novasC=[...new Set(Object.values(RC))].filter(c=>!S.corMap[c]);
-  if(novos.length)codesSheet(sortC(novos),'Confirma os turnos','Ajusta o tipo, as horas e a cor. Só precisas de fazer isto uma vez.');
-  else if(novasC.length)coresSheet(novasC,y,m)}
+  if(novos.length)codesSheet(sortC(novos),'Confirma os códigos','Tipo e horas de cada código. Só precisas de fazer isto uma vez.');
+  else if(novasC.length)coresSheet(novasC,y,m);
+  else close()}
 const rgbC=k=>`rgb(${k})`;
 function coresSheet(L,y,m){const RC=(S.cores||{})[mk(y,m)]||{};
   open(`<h2>Cores no PDF</h2><p class="mut sm" style="margin:0">O que significam?</p>${L.map(c=>{const ds=Object.keys(RC).filter(d=>RC[d]===c).map(Number).sort((a,b)=>a-b);const v=(S.corMap||{})[c]||{};return`<div class="tcode" data-cor="${c}"><i class="sw" style="background:${rgbC(c)};min-width:38px;height:38px;border-radius:10px"></i><div><input type="text" data-f="n" maxlength="20" value="${esc(v.n||'')}" placeholder="Ex.: Consulta, Bloco"><div class="mut sm" style="margin-top:4px">Dias ${ds.join(', ')||'—'}</div></div></div>`}).join('')}
@@ -990,7 +1014,8 @@ document.addEventListener('click',async e=>{
   if(a==='newcode'){open(`<h2>Novo turno</h2><label for="nc">Código</label><input type="text" id="nc" maxlength="6" placeholder="Ex.: M, T, N, M7"><div class="row"><button class="btn pri" data-a="newcodeok">Continuar</button><button class="btn" data-a="close">Cancelar</button></div>`);setTimeout(()=>$('#nc').focus(),50);return}
   if(a==='newcodeok'){const c=cleanA($('#nc').value)[0];if(!c)return toast('Escreve um código');addCode(c);save();renderDef();return codesSheet([c],'Turno '+c)}
   if(a==='codesok'){readRows();save();close();render();toast('Turnos guardados');if(rowsRead){const RC=(S.cores||{})[mk(rowsRead.y,rowsRead.m)]||{},nc=[...new Set(Object.values(RC))].filter(c=>!(S.corMap||{})[c]);if(nc.length)coresSheet(nc,rowsRead.y,rowsRead.m)}return}
-  if(a==='coresok'){sh.querySelectorAll('[data-cor]').forEach(r=>{S.corMap[r.dataset.cor]={n:r.querySelector('[data-f=n]').value.trim()}});save();close();render();return}
+  if(a==='pdfok')return pdfNext();if(a==='pdfrow'){T2=null;return pickRow()}
+if(a==='coresok'){sh.querySelectorAll('[data-cor]').forEach(r=>{S.corMap[r.dataset.cor]={n:r.querySelector('[data-f=n]').value.trim()}});save();close();render();return}
   if(a==='coredit'){const ks=Object.keys(S.corMap||{});if(ks.length)coresSheet(ks,vy,vm);return}
   if(a==='codedel'){if(await ask('Apagar o turno '+esc(ds.c)+'? Os dias com este código ficam com ele, mas sem horas.','Apagar',1)){delete S.cod[ds.c];save();render()}return}
   if(a==='calnew')return calSheet(null,ds.t);
@@ -1048,7 +1073,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=90,NOVO='Trocas: TE fora, N da véspera visível';
+const APPV=91,NOVO='PDF: verificação da leitura';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
