@@ -758,6 +758,7 @@ function trocaSheet(k){k=k||iso(vy,vm,Math.min(now.getDate(),dim(vy,vm)));T={k,c
 function drawW(){const el=$('#tW');if(!el||!T.k)return;const tk=iso(now.getFullYear(),now.getMonth(),now.getDate());
   if(T.col){const h=teamC(T.col,T.k);el.innerHTML=h?`<div class="trw" style="margin:6px 0 0"><span class="trd">${esc(T.col.split(' ')[0])} a ${pIso(T.k)[2]}</span>${swc(h.filter(isWork).length?h:h)}${pdfOf(T.k)?`<span class="mut sm">${pdfOf(T.k).trim()}</span>`:''}</div>`:'';return}
   if(!S.team)return el.innerHTML='';const M=S.team[T.k.slice(0,7)];if(!M)return el.innerHTML='';
+  if(!T.showW)return el.innerHTML=`<button type="button" class="tg sm2" style="margin-top:8px" data-a="tshow">Com quem posso trocar?</button>`;
   const L=Object.keys(M).filter(n=>n.toLowerCase()!==(S.nome||'').toLowerCase()).map(n=>{const h=teamC(n,T.k)||[];const livre=T.folga?h.filter(swp).length>0:!h.filter(isWork).length;if(!livre)return null;
     let c=0;const[y0,m0,d0]=pIso(T.k);for(let i=-20;i<=40;i++){const k=iso(y0,m0,d0+i);if(k<tk||k===T.k)continue;const x=teamC(n,k);if(!x)continue;if(T.folga?(meC(k).filter(swp).length&&!x.filter(isWork).length):(x.filter(swp).length&&!meC(k).filter(isWork).length))c++}return[n,c,h]}).filter(Boolean).sort((a,b)=>b[1]-a[1]);
   el.innerHTML=L.length?`<p class="mut sm" style="margin:6px 0 4px">${T.folga?'Trabalham neste dia':'Livres neste dia'}</p><div class="tnms">${L.slice(0,12).map(([n,c,h])=>`<button type="button" class="chip tnm" data-a="tpick" data-n="${esc(n)}">${esc(n.split(' ')[0])} ${esc(n.split(' ').slice(-1)[0]!==n.split(' ')[0]?n.split(' ').slice(-1)[0][0]+'.':'')}${T.folga?` <small>${esc(h.filter(swp).join('+'))}</small>`:''}</button>`).join('')}</div>`:''}
@@ -968,6 +969,7 @@ document.addEventListener('click',async e=>{
   if(a==='goday'){const[y,m,d]=pIso(ds.k);vy=y;vm=m;close();render();return daySheet(d)}
   if(a==='troca')return trocaSheet(ds.d);
   if(a==='tjunt'){S.juntar=!S.juntar;save();return drawD()}
+  if(a==='tshow'){T.showW=1;return drawW()}
   if(a==='tpick'){$('#tcol').value=ds.n;$('#tcol').dispatchEvent(new Event('input'));return}
   if(a==='trocaok')return trocaOk();
   if(a==='tday'){T.k2=ds.k;drawD();drawS();return}
@@ -1041,7 +1043,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=81,NOVO='Trocas: quem está livre e o que o colega faz';
+const APPV=82,NOVO='Trocas: botão Com quem posso trocar?';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
