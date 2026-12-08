@@ -268,6 +268,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
 .trbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border-radius:12px;background:var(--pri2)}.trbox .trw{margin:0}.trc{font-weight:750;font-size:14px}.trbox .trl{flex:0 0 auto!important;width:auto!important;min-height:30px!important;padding:0 10px!important;font-size:13px;margin-left:auto}
 
 .legd summary{display:flex;align-items:center}.pdfd{margin-left:auto;font-weight:600}
+.dsc{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0}.dsc .mut{white-space:nowrap}.row:has(.dsc){flex-wrap:wrap}.seg button{white-space:nowrap}.seg{display:inline-flex;background:var(--line);border-radius:10px;padding:3px}.seg button{border:0;background:none;font:700 13px system-ui;padding:6px 12px;border-radius:8px;color:var(--mut);min-height:32px}.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -302,6 +303,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
     <div class="card"><h2>O teu nome na escala</h2><input type="text" id="nome" autocomplete="name" placeholder="Como aparece no PDF"><p class="mut sm">Para encontrar a tua linha no PDF.</p></div>
     <div class="card"><h2>Como gosto de trabalhar</h2><p class="mut sm" style="margin-top:0" id="prs"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="pref">Responder / mudar</button></div></div>
     <div class="card"><h2>€ Rendimento</h2><p class="mut sm" style="margin-top:0" id="rds"></p><div class="row" style="margin-top:4px"><button class="btn pri" data-a="rend">Configurar</button></div></div>
+    <div class="card"><h2>Turno no DS</h2><p class="mut sm" style="margin:0">Horas de folga a mais quando fazes um turno extra no teu descanso semanal.</p><div class="row" style="margin-top:6px"><div class="grow"><label for="dsh">Horas de folga</label><input type="number" id="dsh" min="0" step="0.5" placeholder="0"></div><div class="grow"><label for="dsd">A partir de</label><input type="date" id="dsd"></div></div></div>
     <div class="card"><h2>Feriado municipal</h2><div class="row" style="margin-top:0"><div class="grow"><label for="fmd">Dia</label><input type="date" id="fmd"></div><div class="grow"><label for="fmn">Nome</label><input type="text" id="fmn" placeholder="Ex.: São João"></div></div></div>
     <div class="card"><h2>Cores do PDF</h2><div class="row" style="margin-top:0"><button class="btn" data-a="coredit">Ver / mudar</button></div></div>
     <div class="card"><h2>Turnos</h2><div id="codl"></div><div class="row"><button class="btn" data-a="newcode">+ Turno</button></div></div>
@@ -401,6 +403,10 @@ const xsH=(c,y,m,d,h)=>{const sl=slots(c,y,m,d);return sl.some(x=>Math.abs(x-h)<
 function xcAt(y,m,d){const t=new Date(y,m,d),k=mk(t.getFullYear(),t.getMonth()),dd=t.getDate();return S.cals.filter(c=>S.xc[c.id]&&S.xc[c.id][k]&&S.xc[c.id][k][dd]!=null).map(c=>({c,h:S.xc[c.id][k][dd]}))}
 function busy(y,m,d,except){const B=[];get(y,m,d).forEach(x=>{const h=info(x).h;if(h)B.push(h[1]<=h[0]?[h[0],24]:h)});get(y,m,d-1).forEach(x=>{const h=info(x).h;if(h&&h[1]<=h[0])B.push([0,h[1]])});
   xcAt(y,m,d).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e)B.push([e[0],Math.min(e[1],24)])}});xcAt(y,m,d-1).forEach(o=>{if(o.c.id!==except){const e=ent(o.c,o.h);if(e&&e[1]>24)B.push([0,e[1]-24])}});return B}
+/* turno feito num DS: regra do serviço (ex.: +7h de folga) */
+const isDS=(y,m,d)=>base(y,m,d).includes('DS')||autoF(y,m,d)==='DS';
+const dsOn=(y,m,d)=>{const B=S.dsB;if(!B||!B.h)return false;const X=(S.hx2||{})[iso(y,m,d)]||{};return iso(y,m,d)>=(B.de||'0')&&(X.ex||[]).length>0&&isDS(y,m,d)};
+const dsH=(y,m,d)=>{if(!dsOn(y,m,d))return 0;const X=S.hx2[iso(y,m,d)];return S.dsB.h+(X.ds==='h'?X.ex.reduce((a,w)=>a+((w[1]<=w[0]?w[1]+24:w[1])-w[0]),0):0)};
 const tpH=(y,m,d)=>tolDia(y,m,d)&&!fer(y,m,d)?hospH(y,m,d):0;
 function hospH(y,m,d){let t=0;get(y,m,d).forEach(x=>{const i=info(x);if(i.h&&(WK.has(i.t)||i.t==='O'))t+=dur(i.h)});return t}
 function slots(c,y,m,d){if(!c.dias.includes(isoWd(y,m,d)))return[];if(c.fer&&fer(y,m,d))return[];const LM=c.lim||{};
@@ -568,7 +574,7 @@ function dayMoney(y,m,d,part){part=part||'all';const keep=x=>part==='all'||(part
     let xx=a;slices(y,m,d,a,b).forEach(([h,k])=>{const x0=xx;xx+=h;if(!keep(x0))return;o.h+=h;if(k!=='DU'){o.hq[k]+=h;o.q+=h*R*(k==='NU'?r.qNU:k==='FD'?r.qFD:r.qFN)/100}})});
   if(c.some(x=>info(x).t==='A'))o.ferH=r.ferH;
   const X=(S.hx2||{})[iso(y,m,d)]||{};
-  (X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1,xx=a;slices(y,m,d,a,b,true).forEach(([h,k])=>{const x0=xx;xx+=h;const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
+  (X.ds==='h'&&dsOn(y,m,d)?[]:X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1,xx=a;slices(y,m,d,a,b,true).forEach(([h,k])=>{const x0=xx;xx+=h;const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
       const h1=Math.min(h,first),h2=h-h1;first-=h1;if(!keep(x0))return;o.ex+=R*(h1*base[0]+h2*base[1]);o.hex+=h});worked+=b-a});
   (X.pv||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;o.hpv+=b-a;o.pv+=(b-a)*R*r.prev/100});
   if(part!=='after')(X.at||[]).forEach(t=>{const A=(r.atos||[]).find(z=>z.n===t.n);if(A){o.at+=A.v*t.q;o.nat+=t.q}});
@@ -632,7 +638,8 @@ function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:n
   extraAtraso:$('#rex').value==='1',refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxW(d){return get(vy,vm,d).filter(x=>{const i=info(x);return i.h&&(WK.has(i.t)||i.t==='O')})}
-function hxBtn(d){const X=(S.hx2||{})[iso(vy,vm,d)]||{},on=(X.ex||[]).length>0;if(!hxW(d).length&&!on)return`<button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Turno extra</button>`;return`<button class="btn s${on?' pri':''}" data-a="hxt" data-d="${d}">${on?'✓ É extra':'É extra?'}</button>`}
+function hxBtn(d){const X=(S.hx2||{})[iso(vy,vm,d)]||{},on=(X.ex||[]).length>0,dsx=dsOn(vy,vm,d)?`<div class="dsc"><span class="mut sm">No DS · +${String(S.dsB.h).replace('.',',')}h folga</span><div class="seg"><button class="${X.ds==='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="h">Em horas</button><button class="${X.ds!=='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="p">Pago</button></div></div>`:'';if(dsx)return hxBtn0(d,X,on)+'</div>'+dsx+'<div class="row">';return hxBtn0(d,X,on)}
+function hxBtn0(d,X,on){if(!hxW(d).length&&!on)return`<button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Turno extra</button>`;return`<button class="btn s${on?' pri':''}" data-a="hxt" data-d="${d}">${on?'✓ É extra':'É extra?'}</button>`}
 function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).filter(x=>{const i=info(x);return i.h&&(WK.has(i.t)||i.t==='O')}),end=c.length?Math.max(...c.map(x=>{const h=info(x).h;return h[1]<=h[0]?h[1]+24:h[1]})):null;
   if(kind==='ex'){const chip=(x,lab)=>{const h=info(x).h;return`<button type="button" class="chip" style="--cc:${color(x)};--ci:${ink(color(x))}" data-a="hxq" data-d="${d}" data-x="${h[0]}" data-y="${h[1]<=h[0]?h[1]+24:h[1]}" data-c="${esc(x)}">${esc(lab||x)}</button>`};
     const outros=allCodes().filter(x=>WK.has(S.cod[x].t)&&S.cod[x].h);
@@ -658,7 +665,7 @@ function renderCal(){$('#mt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</spa
     h+=`<button class="day${wd===0||wd===6||f?' we':''}${f?' fer':''}${!f&&tolDia(vy,vm,d)?' tol':''}${k===tk?' today':''}${WR.has(d)?' warn':''}${compDe(k).length?' hasc':''}" style="${st}" data-day="${d}" aria-label="${esc(dLong(vy,vm,d)+(c.length?': '+c.join(', '):''))}"><span class="dn">${d}</span>${[...(()=>{const cd=corDia(vy,vm,d),hx=cd?'#'+cd.c.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''):null,ini=cd?cd.n.trim().split(/\s+/).map(t=>t[0]).join('').slice(0,2).toUpperCase():'';const gv=(S.greve||{})[k];const EX=((S.hx2||{})[k]||{}).ex||[];return w.map((x,ix)=>{const h=info(x).h,isx=EX.some(e=>e[2]===x);return{l:(gv?'✊':'')+(isx?'+':'')+x+(cd&&ix===w.length-1?'·'+ini:''),c:gv?'#9e9e9e':cd?hx:color(x),s:h?h[0]:50,x:isx?1:0}})})(),...((S.hx2||{})[k]&&S.hx2[k].ex||[]).filter(e=>!w.includes(e[2])).map(([a,b2])=>{const m2=Object.keys(S.cod).find(x=>{const h=S.cod[x].h;return h&&WK.has(S.cod[x].t)&&Math.abs(h[0]-a)<.01&&Math.abs((h[1]%24)-(b2%24))<.01});const du=(b2<=a?b2+24:b2)-a;return{l:'+'+(m2||(String(Math.round(du*10)/10).replace('.',',')+'h')),c:m2?color(m2):'#0b5d5b',s:a,x:1}}),
     ...xcAt(vy,vm,d).map(o=>{const e=ent(o.c,o.h)||[0];return{l:(o.c.sig||o.c.nome)+(isTu(o.c)&&o.c.tu.length>1&&e[2]?' '+e[2].slice(0,1):''),c:o.c.cor,s:e[0]}})].sort((a,b)=>a.s-b.s).reduce((S4,o)=>{const t=((o.s%24)+24)%24,i=t<7.5?0:t<14?1:t<20?2:3;S4[i].push(`<span class="br${o.x?' bx':''}" style="--bc:${o.c};background:${o.c};color:${ink(o.c)}">${esc(o.l)}</span>`);return S4},[[],[],[],[]]).map(a=>`<span class="sl">${a.join('')}</span>`).join('').replace(/^/,'<span class="slots">')+'</span>'}${!c.length&&!af&&trDe(k).length?'<span class="mut" style="font-size:11px;font-style:italic;padding-left:3px">livre</span>':''}${fol?`<span class="wm" style="color:${tint(color(cv[0]),1)};filter:brightness(.55)">${esc(cv[0])}</span>`:''}${compDe(k).length?compBars(k,compDe(k)):''}${trDe(k).length?'<span class="tx">⇄</span>':''}</button>`}
   $('#grid').innerHTML=h;
-  {const sv=(S.saldo||{})[mk(vy,vm)],fm=v=>(v>0?'+':'')+String(v).replace('.',',');let tph=0;for(let d=1;d<=dim(vy,vm);d++)tph+=tpH(vy,vm,d);$('#sum').innerHTML=(nt?`<span>${nt} turnos · ${String(Math.round(hrs*10)/10).replace('.',',')}h${tph?` · <b style="color:#d9822b">+${String(tph).replace('.',',')}h TP</b>`:''}</span>`:'<span></span>')+(sv?`<span class="sal" title="Valores do PDF">${Object.entries(sv).map(([k,v])=>`${k} <b class="${k!=='HE'&&v<0?'neg':k!=='HE'&&v>0?'pos':''}">${k==='HE'?String(v).replace('.',','):fm(v)}</b>`).join(' · ')}</span>`:'')}
+  {const sv=(S.saldo||{})[mk(vy,vm)],fm=v=>(v>0?'+':'')+String(v).replace('.',',');let tph=0;for(let d=1;d<=dim(vy,vm);d++)tph+=tpH(vy,vm,d)+dsH(vy,vm,d);$('#sum').innerHTML=(nt?`<span>${nt} turnos · ${String(Math.round(hrs*10)/10).replace('.',',')}h${tph?` · <b style="color:#d9822b">+${String(tph).replace('.',',')}h a favor</b>`:''}</span>`:'<span></span>')+(sv?`<span class="sal" title="Valores do PDF">${Object.entries(sv).map(([k,v])=>`${k} <b class="${k!=='HE'&&v<0?'neg':k!=='HE'&&v>0?'pos':''}">${k==='HE'?String(v).replace('.',','):fm(v)}</b>`).join(' · ')}</span>`:'')}
   const L=sortC([...used]);
   {const pd=(S.pdfD||{})[mk(vy,vm)];$('#pdfd').textContent=pd?'PDF de '+dShort(pd):''}
   $('#legs').innerHTML=L.map(x=>{const cc=color(x),i=info(x);return`<span><i class="sw" style="background:${cc};color:${ink(cc)}">${esc(x)}</i>${esc(i.h?hTxt(i.h):(i.d||TIPOS[i.t][0]).toLowerCase())}</span>`}).join('')+[...new Set(Object.values((S.cores||{})[mk(vy,vm)]||{}))].map(c=>(S.corMap||{})[c]&&S.corMap[c].n?`<span><i class="sw" style="background:${rgbC(c)}"></i>${esc(S.corMap[c].n)}</span>`:'').join('')+S.cals.filter(c=>Object.keys(xcGet(c.id,vy,vm)).length).map(c=>`<span><i class="sw" style="background:${c.cor};color:${ink(c.cor)}">${esc(c.sig||'')}</i>${esc(c.nome.toLowerCase())}</span>`).join('')+(L.length?'<span><b style="color:var(--fer)">1</b> feriado</span><span><b style="color:#d9822b">1 TP</b> tolerância</span><span><i class="sw" style="background:#78909c;color:#fff">★</i>compromisso</span><span><b style="color:var(--pri)">⇄</b> troca</span>'+(Object.keys(S.hx2||{}).some(k=>k.startsWith(mk(vy,vm))&&(S.hx2[k].ex||[]).length)?'<span><i class="sw br bx" style="--bc:#0b5d5b;background:#0b5d5b;color:#fff;display:inline-block;width:auto">+</i>horas extra</span>':'')+'':'');
@@ -809,7 +816,7 @@ function compSheet(k,id){const c=id?S.comp.find(x=>x.id===id):null;k=c?c.ini:(k|
   <div class="row"><button class="btn pri" data-a="compok" data-id="${c?c.id:''}">Guardar</button>${c?`<button class="btn dan" data-a="compdel" data-id="${c.id}">Apagar</button>`:''}<button class="btn" data-a="close">Cancelar</button></div>`)}
 
 /* definições */
-function renderDef(){$('#nome').value=S.nome||'';if(S.ferMun){const[mm,dd]=S.ferMun.d.split('-');$('#fmd').value=vy+'-'+pad(mm)+'-'+pad(dd);$('#fmn').value=S.ferMun.n||''}{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
+function renderDef(){$('#nome').value=S.nome||'';$('#dsh').value=S.dsB&&S.dsB.h?S.dsB.h:'';$('#dsd').value=S.dsB&&S.dsB.de||'';if(S.ferMun){const[mm,dd]=S.ferMun.d.split('-');$('#fmd').value=vy+'-'+pad(mm)+'-'+pad(dd);$('#fmn').value=S.ferMun.n||''}{const r=RD();$('#rds').textContent=r.base?`Base ${eur(r.base)} · hora ${eur(vHora())}${r.adse?' · ADSE':''} · IRS ${r.sit==='c1'?'casado único titular':r.sit==='c2'?'casado 2 titulares':'solteiro'}${r.dep?', '+r.dep+' dep.':''}${r.sind?' · sindicato':''}${r.outros.filter(o=>o.v>0).map(o=>' · '+o.n).join('')}`:'Por configurar.'}$('#prs').textContent=prefSum();const L=allCodes();
   $('#codl').innerHTML=L.length?L.map(c=>{const i=S.cod[c],cc=color(c);return`<div class="li"><i class="sw" style="background:${cc};color:${ink(cc)};min-width:36px">${esc(c)}</i><div class="grow">${esc(TIPOS[i.t][0])}${i.h?' · '+hTxt(i.h):''}${i.d?`<div class="mut sm">${esc(i.d)}</div>`:''}</div><button class="btn s" data-a="code" data-c="${esc(c)}">Editar</button></div>`}).join(''):'<p class="mut sm" style="margin:0">Aparecem ao importar a escala.</p>'}
 function codeRow(c,i){const cc=(i&&i.c)||TIPOS[i.t][1];return`<div class="tcode" data-code="${esc(c)}"><b style="font-size:18px;min-width:44px">${esc(c)}</b><div>
   <div class="hrs"><select data-f="t" aria-label="Tipo de ${esc(c)}">${ORD.split('').map(t=>`<option value="${t}"${t===i.t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select><input type="color" data-f="c" value="${cc}" aria-label="Cor de ${esc(c)}"></div>
@@ -994,6 +1001,7 @@ document.addEventListener('click',async e=>{
   if(a==='routadd'){$('#rol').insertAdjacentHTML('beforeend',outRow({n:'',v:0}));return}
   if(a==='routrm'){b.closest('.rout').remove();return}
   if(a==='hx')return hxSheet(+ds.d,ds.k);
+  if(a==='dsm'){const k=iso(vy,vm,+ds.d);S.hx2[k].ds=ds.v;save();render();daySheet(+ds.d);return}
   if(a==='hxt'){const k=iso(vy,vm,+ds.d);S.hx2=S.hx2||{};const o=S.hx2[k]=S.hx2[k]||{};if((o.ex||[]).length)o.ex=[];else o.ex=hxW(+ds.d).map(x=>{const h=info(x).h;return[h[0],h[1]<=h[0]?h[1]+24:h[1],x]});save();render();daySheet(+ds.d);return}
   if(a==='hxq'){const k=iso(vy,vm,+ds.d);S.hx2=S.hx2||{};const o=S.hx2[k]=S.hx2[k]||{};(o.ex=o.ex||[]).push([+ds.x,+ds.y,ds.c]);save();close();render();daySheet(+ds.d);toast('Horas extra guardadas');return}
   if(a==='hxok'){const x=fromT($('#hxa').value),y2=fromT($('#hxb').value);if(x==null||y2==null||x===y2)return toast('Escolhe o início e o fim');const k=iso(vy,vm,+ds.d);S.hx2=S.hx2||{};const o=S.hx2[k]=S.hx2[k]||{};(o[ds.k]=o[ds.k]||[]).push([x,y2===0?24:y2]);save();close();render();daySheet(+ds.d);return}
@@ -1007,6 +1015,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',e=>{if(e.target.id==='xpt'){const v=e.target.value;$('#xpw').hidden=!v;$('#xprv').hidden=v!=='rv';$('#xpct').hidden=v!=='ct'}});
 $('#pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lerPdf(f)});
 $('#bk').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)repor(f)});
+const dsSave=()=>{const h=parseFloat(($('#dsh').value||'').replace(',','.'))||0;S.dsB=h?{h,de:$('#dsd').value||''}:null;save();render()};$('#dsh').addEventListener('change',dsSave);$('#dsd').addEventListener('change',dsSave);
 const fmSave=()=>{const v=$('#fmd').value;if(!v){S.ferMun=null}else{const[,mm,dd]=v.split('-').map(Number);S.ferMun={d:mm+'-'+dd,n:$('#fmn').value.trim()}}for(const k in _hc)delete _hc[k];save();render()};$('#fmd').addEventListener('change',fmSave);$('#fmn').addEventListener('change',fmSave);
 $('#nome').addEventListener('change',e=>{S.nome=e.target.value.trim();save()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
@@ -1014,7 +1023,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=70,NOVO='Menu de baixo da cor do fundo';
+const APPV=71,NOVO='Turno no DS: +7h de folga';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
