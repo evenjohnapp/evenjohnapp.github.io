@@ -269,6 +269,7 @@ input:focus,select:focus,textarea:focus{background:var(--card)!important}
 
 .legd summary{display:flex;align-items:center}.pdfd{margin-left:auto;font-weight:600}
 .dsc{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0}.dsc .mut{white-space:nowrap}.row:has(.dsc){flex-wrap:wrap}.seg button{white-space:nowrap}.seg{display:inline-flex;background:var(--line);border-radius:10px;padding:3px}.seg button{border:0;background:none;font:700 13px system-ui;padding:6px 12px;border-radius:8px;color:var(--mut);min-height:32px}.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tsum .sm .btn.s{width:auto;min-height:26px;padding:0 8px;margin-left:6px;display:inline-flex}
 </style>
 </head>
 <body>
@@ -406,7 +407,8 @@ function busy(y,m,d,except){const B=[];get(y,m,d).forEach(x=>{const h=info(x).h;
 /* turno feito num DS: regra do serviço (ex.: +7h de folga) */
 const isDS=(y,m,d)=>base(y,m,d).includes('DS')||autoF(y,m,d)==='DS';
 const dsOn=(y,m,d)=>{const B=S.dsB;if(!B||!B.h)return false;const X=(S.hx2||{})[iso(y,m,d)]||{};return iso(y,m,d)>=(B.de||'0')&&(X.ex||[]).length>0&&isDS(y,m,d)};
-const dsH=(y,m,d)=>{if(!dsOn(y,m,d))return 0;const X=S.hx2[iso(y,m,d)];return S.dsB.h+(X.ds==='h'?X.ex.reduce((a,w)=>a+((w[1]<=w[0]?w[1]+24:w[1])-w[0]),0):0)};
+const exMode=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{},mo=(S.rend&&S.rend.exModo)||'pago';if(X.ds&&(dsOn(y,m,d)||mo==='escolho'))return X.ds;return mo==='horas'?'h':'p'};
+const dsH=(y,m,d)=>{const X=(S.hx2||{})[iso(y,m,d)]||{};if(!(X.ex||[]).length)return 0;return(dsOn(y,m,d)?S.dsB.h:0)+(exMode(y,m,d)==='h'?X.ex.reduce((a,w)=>a+((w[1]<=w[0]?w[1]+24:w[1])-w[0]),0):0)};
 const tpH=(y,m,d)=>tolDia(y,m,d)&&!fer(y,m,d)?hospH(y,m,d):0;
 function hospH(y,m,d){let t=0;get(y,m,d).forEach(x=>{const i=info(x);if(i.h&&(WK.has(i.t)||i.t==='O'))t+=dur(i.h)});return t}
 function slots(c,y,m,d){if(!c.dias.includes(isoWd(y,m,d)))return[];if(c.fer&&fer(y,m,d))return[];const LM=c.lim||{};
@@ -574,7 +576,7 @@ function dayMoney(y,m,d,part){part=part||'all';const keep=x=>part==='all'||(part
     let xx=a;slices(y,m,d,a,b).forEach(([h,k])=>{const x0=xx;xx+=h;if(!keep(x0))return;o.h+=h;if(k!=='DU'){o.hq[k]+=h;o.q+=h*R*(k==='NU'?r.qNU:k==='FD'?r.qFD:r.qFN)/100}})});
   if(c.some(x=>info(x).t==='A'))o.ferH=r.ferH;
   const X=(S.hx2||{})[iso(y,m,d)]||{};
-  (X.ds==='h'&&dsOn(y,m,d)?[]:X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1,xx=a;slices(y,m,d,a,b,true).forEach(([h,k])=>{const x0=xx;xx+=h;const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
+  (exMode(y,m,d)==='h'?[]:X.ex||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;let first=1,xx=a;slices(y,m,d,a,b,true).forEach(([h,k])=>{const x0=xx;xx+=h;const base={DU:[1.25,1.5],NU:[1.75,2],FD:[1.75,2],FN:[2.25,2.5]}[k];
       const h1=Math.min(h,first),h2=h-h1;first-=h1;if(!keep(x0))return;o.ex+=R*(h1*base[0]+h2*base[1]);o.hex+=h});worked+=b-a});
   (X.pv||[]).forEach(([a,b0])=>{const b=b0<=a?b0+24:b0;o.hpv+=b-a;o.pv+=(b-a)*R*r.prev/100});
   if(part!=='after')(X.at||[]).forEach(t=>{const A=(r.atos||[]).find(z=>z.n===t.n);if(A){o.at+=A.v*t.q;o.nat+=t.q}});
@@ -623,6 +625,7 @@ function rendSheet(){const r=RD(),f=(id,l,v)=>`<div class="grow"><label for="${i
   <div class="row" style="margin-top:0">${sel('rpvo','Fazes prevenção?',r.prevOn?1:0,[[0,'Não'],[1,'Sim']])}</div>
   <details style="margin-top:12px"><summary>Atos / produção adicional (ex.: SIGIC)</summary><p class="mut sm" style="margin:0 0 6px">Valor por ato.</p><div id="ral">${(r.atos||[]).map(atRow).join('')}</div><button type="button" class="btn s" data-a="ratadd">+ Tipo de ato</button></details>
   <h3>Configurações</h3>
+  <div class="row" style="margin-top:0">${sel('rexm','Horas extra',r.exModo||'pago',[['pago','Pagas em dinheiro'],['horas','Ficam em horas a teu favor'],['escolho','Escolho em cada dia']])}</div>
   <div class="row" style="margin-top:0">${sel('rex','Horas de qualidade, extra e prevenção são pagas',r.extraAtraso!==false?1:0,[[1,'Após 1 mês'],[0,'No mesmo mês']])}</div>
   <div class="row" style="margin-top:0">${sel('rrf','Subsídio de refeição conta os dias',r.refAtraso!==false?1:0,[[1,'Do mês anterior'],[0,'Do próprio mês']])}</div>
   <div class="row" style="margin-top:0">${sel('rnt','Noite que passa para o mês seguinte',r.noite||'div',[['div','Dividida entre os dois meses'],['inicio','Toda no mês em que começa']])}</div>
@@ -635,10 +638,10 @@ const num=id=>{const v=parseFloat(String($('#'+id).value).replace(',','.'));retu
 function rendOk(){S.rend={...(S.rend||{}),base:num('rb'),hs:num('rhs')||35,ref:num('rref'),refAuto:Math.abs(num('rref')-regAno(vy,vm).ref)<.001,sit:$('#rsit').value,dep:+$('#rdep').value,adse:$('#radse').value==='1',sind:$('#rsin').value==='1',sindP:num('rsv'),
   atos:[...sh.querySelectorAll('.rat')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n),
   prevOn:$('#rpvo').value==='1',
-  extraAtraso:$('#rex').value==='1',refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
+  extraAtraso:$('#rex').value==='1',exModo:$('#rexm').value,refAtraso:$('#rrf').value==='1',noite:$('#rnt').value,
   outros:[...sh.querySelectorAll('.rout')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),v:parseFloat(r.querySelector('[data-f=v]').value.replace(',','.'))||0})).filter(o=>o.n)};save();close();render();toast('Rendimento guardado')}
 function hxW(d){return get(vy,vm,d).filter(x=>{const i=info(x);return i.h&&(WK.has(i.t)||i.t==='O')})}
-function hxBtn(d){const X=(S.hx2||{})[iso(vy,vm,d)]||{},on=(X.ex||[]).length>0,dsx=dsOn(vy,vm,d)?`<div class="dsc"><span class="mut sm">No DS · +${String(S.dsB.h).replace('.',',')}h folga</span><div class="seg"><button class="${X.ds==='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="h">Em horas</button><button class="${X.ds!=='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="p">Pago</button></div></div>`:'';if(dsx)return hxBtn0(d,X,on)+'</div>'+dsx+'<div class="row">';return hxBtn0(d,X,on)}
+function hxBtn(d){const X=(S.hx2||{})[iso(vy,vm,d)]||{},on=(X.ex||[]).length>0,dso=dsOn(vy,vm,d),em=exMode(vy,vm,d),dsx=on&&(dso||((S.rend&&S.rend.exModo)==='escolho'))?`<div class="dsc"><span class="mut sm">${dso?'No DS · +'+String(S.dsB.h).replace('.',',')+'h folga':'Horas extra'}</span><div class="seg"><button class="${em==='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="h">Em horas</button><button class="${em!=='h'?'on':''}" data-a="dsm" data-d="${d}" data-v="p">Pago</button></div></div>`:'';if(dsx)return hxBtn0(d,X,on)+'</div>'+dsx+'<div class="row">';return hxBtn0(d,X,on)}
 function hxBtn0(d,X,on){if(!hxW(d).length&&!on)return`<button class="btn s" data-a="hx" data-d="${d}" data-k="ex">+ Turno extra</button>`;return`<button class="btn s${on?' pri':''}" data-a="hxt" data-d="${d}">${on?'✓ É extra':'É extra?'}</button>`}
 function hxSheet(d,kind){const k=iso(vy,vm,d),c=get(vy,vm,d).filter(x=>{const i=info(x);return i.h&&(WK.has(i.t)||i.t==='O')}),end=c.length?Math.max(...c.map(x=>{const h=info(x).h;return h[1]<=h[0]?h[1]+24:h[1]})):null;
   if(kind==='ex'){const chip=(x,lab)=>{const h=info(x).h;return`<button type="button" class="chip" style="--cc:${color(x)};--ci:${ink(color(x))}" data-a="hxq" data-d="${d}" data-x="${h[0]}" data-y="${h[1]<=h[0]?h[1]+24:h[1]}" data-c="${esc(x)}">${esc(lab||x)}</button>`};
@@ -1023,7 +1026,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=71,NOVO='Turno no DS: +7h de folga';
+const APPV=72,NOVO='Definições: como são pagas as horas extra';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
