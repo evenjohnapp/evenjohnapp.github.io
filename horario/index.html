@@ -195,7 +195,7 @@ div[style*="display:flex"]>.btn,.li .btn,h2 .btn{width:auto;flex:none;min-width:
 /* ===== v2 estética ===== */
 :root{--pri:#0b5d5b;--pri2:#e5f1f0;--weT:color-mix(in srgb,var(--pri) 6%,var(--card));--in:#fafbfc;--sh:0 1px 2px rgba(16,32,42,.06),0 2px 8px rgba(16,32,42,.04)}
 /* separadores em baixo */
-.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;z-index:8;border-radius:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line)}
+.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;z-index:8;border-radius:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line)}
 .tabs button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:650;color:var(--mut);background:none!important;border-radius:12px}
 .tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:2px 14px;box-sizing:content-box;border-radius:999px;transition:background .2s}
 .tabs button.on{color:var(--pri)}
@@ -1014,7 +1014,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=69,NOVO='Trocas: serão e noite andam juntos';
+const APPV=70,NOVO='Menu de baixo da cor do fundo';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
