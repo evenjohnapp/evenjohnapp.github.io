@@ -320,6 +320,8 @@ details.srow[open] .chv{transform:rotate(90deg)}.sbody{padding:0 0 14px}
 .xb{font:800 11px/1 system-ui!important;border-radius:6px!important;min-height:14px}
 .asum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:6px 2px 8px}.asum b{color:var(--ink)}
 .btn.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1}.btn.wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.hp.ho{background:var(--hc);color:#fff;margin-right:2px}.mc:not(.mcb) .hps{flex-wrap:wrap;gap:2px 0}
+.ocbs{position:absolute;left:3px;right:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;pointer-events:none}.ocb{background:var(--hc);color:#fff;font:800 9px/1 system-ui;border-radius:5px;padding:3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -506,12 +508,12 @@ function renderAg(){$('#amt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</spa
   const TABS=S.cals.length?`<div class="atabs">${S.cals.map(c=>`<button class="atab${c.id===S.agSel?' on':''}" data-a="agsel" data-id="${c.id}" style="--cx:${c.cor}"><i></i>${esc(c.nome)}</button>`).join('')}<button class="atab add" data-a="agnew" aria-label="Novo calendário">+</button></div>`:'';
   $('#agl').innerHTML=S.cals.length?TABS+S.cals.filter(c=>c.id===S.agSel).map(c=>{const conf=xcGet(c.id,vy,vm),X=xsFill(c,vy,vm),ci=ink(c.cor);const RU=isTu(c)&&c.tu.length>1?[...new Set(c.tu.map(t=>{const h=((t.a%24)+24)%24;return h<7.5?0:h<14?1:h<20?2:3}))].sort():[0,1,2,3];let g=WDS.map(w=>`<div class="wd">${w}</div>`).join('');for(let i=0;i<first;i++)g+='<div class="mc blank"></div>';
     for(let d=1;d<=n;d++){const k=iso(vy,vm,d),past=k<tk;const can=slots(c,vy,vm,d).length>0&&limCount(c,vy,vm,d);let cl='no',lab='';if(conf[d]!=null){cl='ok';lab=xLab(c,conf[d])}else if(X[d]!=null&&can){cl='pr';lab=(c.dur||isTu(c)&&c.tu.length>1)?xLab(c,xsH(c,vy,vm,d,X[d])):''}else if(can){cl='';if(isTu(c)&&c.tu.length>1&&!c.livre){const sl2=slots(c,vy,vm,d);lab=sl2.map(v=>(c.tu[v-100].n||'?')[0].toUpperCase()).join(' ')}}
-      const mc=get(vy,vm,d),mw=sortC(mc.filter(isWork)),af0=autoF(vy,vm,d),wl=mw.length?mw:af0?[af0]:mc.slice(0,1),wmk=wl.join(' '),hpl=wl.length?`<span class="hp" style="--hc:${color(wl[0])}">${esc(wl.join('·'))}</span>`:'';
+      const mc=get(vy,vm,d),mw=sortC(mc.filter(isWork)),af0=autoF(vy,vm,d),wl=mw.length?mw:af0?[af0]:mc.slice(0,1),wmk=wl.join(' '),hpl=wl.length?`<span class="hp" style="--hc:${color(wl[0])}">${esc(wl.join('·'))}</span>`:'';const ocf=S.cals.filter(o=>o.id!==c.id).map(o=>{const v=xcGet(o.id,vy,vm)[d];return v==null?'':`<span class="hp ho" style="--hc:${o.cor}">${esc((o.sig||o.nome.slice(0,3))+(isTu(o)&&o.tu.length>1?' '+tuIni(o,v):''))}</span>`}).join('');const ocb=S.cals.filter(o=>o.id!==c.id).map(o=>{const v=xcGet(o.id,vy,vm)[d];return v==null?'':`<span class="ocb" style="--hc:${o.cor}">${esc(isTu(o)&&o.tu.length>1?tuIni(o,v):(o.sig||o.nome.slice(0,4)))}</span>`}).join('');
       if(isTu(c)&&c.tu.length>1&&!c.livre){const sl3=can?slots(c,vy,vm,d):[],vals=[...new Set([...sl3,...(conf[d]!=null?[conf[d]]:[]),...(X[d]!=null&&can?[X[d]]:[])])];
         const bars=[[],[],[],[]];vals.forEach(v=>{const e=ent(c,v);if(!e)return;const t=((e[0]%24)+24)%24,ri=t<7.5?0:t<14?1:t<20?2:3,st=conf[d]===v?'ok':X[d]===v?'pr':'po';
           bars[ri].push(`<span class="xb ${st}" data-a="xbar" data-id="${c.id}" data-d="${d}" data-v="${v}">${tuIni(c,v)}</span>`)});
-        const any=vals.length>0;g+=`<div class="mc mcb${any?'':' no'}${past?' past':''}" data-a="${any?'xtap':''}" data-id="${c.id}" data-d="${d}"><span class="n">${d}</span>${hpl?`<span class="hps">${hpl}</span>`:''}<span class="xbs" style="grid-template-rows:repeat(${RU.length},1fr)">${RU.map(i=>`<span class="xr">${bars[i].join('')}</span>`).join('')}</span></div>`;continue}
-      g+=`<button class="mc ${cl}${past?' past':''}" data-a="xtap" data-id="${c.id}" data-d="${d}" ${cl==='no'?'disabled':''}><span class="n">${d}</span><span class="h">${lab}</span>${hpl?`<span class="hps">${hpl}</span>`:''}</button>`}
+        const any=vals.length>0;g+=`<div class="mc mcb${any?'':' no'}${past?' past':''}" data-a="${any?'xtap':''}" data-id="${c.id}" data-d="${d}"><span class="n">${d}</span>${hpl||ocf?`<span class="hps">${ocf}${hpl}</span>`:''}<span class="xbs" style="grid-template-rows:repeat(${RU.length},1fr)">${RU.map(i=>`<span class="xr">${bars[i].join('')}</span>`).join('')}</span></div>`;continue}
+      g+=`<button class="mc ${cl}${past?' past':''}" data-a="xtap" data-id="${c.id}" data-d="${d}" ${cl==='no'?'disabled':''}><span class="n">${d}</span><span class="h">${lab}</span>${hpl?`<span class="hps">${hpl}</span>`:''}${ocb?`<span class="ocbs">${ocb}</span>`:''}</button>`}
     const nc=Object.keys(conf).length,msg=calMsg(c,vy,vm),nx=Object.keys(X).filter(d=>conf[d]==null&&slots(c,vy,vm,+d).length).length;
     return`<div class="card" style="--cx:${c.cor};--cxi:${ci}"><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;flex:1">${esc(c.nome)}</h2><button class="btn s" data-a="caledit" data-id="${c.id}">Editar</button></div>
     <p class="mut sm" style="margin:4px 0 0">${isTu(c)&&c.livre?'Horário variável':isTu(c)?c.tu.map(t=>`${c.tu.length>1?'<b>'+esc((t.n||'?')[0].toUpperCase())+'</b> ':''}${esc(t.n)} ${hShort(t.a)}–${hShort(t.b)}`).join(' · '):c.dur?`${c.sem?c.sem+'x por semana · ':''}${hShort(c.dur)} entre ${c.j.map(w=>hShort(w[0])+'–'+hShort(w[1])).join(' e ')}`:hTxt(c.j[0])} </p>
@@ -1167,7 +1169,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=99,NOVO='Agenda nova: separadores, turnos maiores, enviar disponibilidade';
+const APPV=100,NOVO='Agenda: mostra os turnos confirmados dos outros calendários';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
