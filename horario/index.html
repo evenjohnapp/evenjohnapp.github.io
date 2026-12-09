@@ -324,6 +324,7 @@ details.srow[open] .chv{transform:rotate(90deg)}.sbody{padding:0 0 14px}
 .ocbs{position:absolute;left:3px;right:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;pointer-events:none}.ocb{background:var(--hc);color:#fff;font:800 9px/1 system-ui;border-radius:5px;padding:3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hp{font-size:8px!important;padding:2px 2px!important}.hps{left:auto!important;flex-direction:column;align-items:flex-end}
 .chips.icg{display:flex!important;flex-wrap:wrap;gap:8px}.chips.icg .chip{width:auto;padding:0 14px;white-space:nowrap}
+.tb2{flex-direction:column;align-items:stretch;gap:2px}.tb2 .trc{margin-bottom:2px}.trg{display:flex;align-items:center;justify-content:space-between;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;text-align:left;width:100%}.trg.cur .trd{color:var(--ink);font-weight:800}.trg .mut{font-size:18px}
 </style>
 </head>
 <body>
@@ -821,7 +822,7 @@ function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe
   open(`<h2>${cap(dLong(vy,vm,d))}</h2>${f?`<p style="color:var(--fer);margin:0;font-weight:700">${f}</p>`:''}${!f&&tolDia(vy,vm,d)?`<p style="color:#d9822b;margin:0;font-weight:700">${esc(tolDia(vy,vm,d))}</p><p class="mut sm" style="margin:2px 0 0">${tpH(vy,vm,d)?'Trabalhas: +'+String(tpH(vy,vm,d)).replace('.',',')+'h para o banco de horas':'Dia livre'}</p>`:''}
   ${lines}
   ${(()=>{const cd=corDia(vy,vm,d);return cd?`<p class="sm" style="margin:6px 0"><i class="sw" style="background:${rgbC(cd.c)};display:inline-block;width:14px;min-width:14px;height:14px;vertical-align:-2px"></i> ${esc(cd.n)}</p>`:''})()}
-  ${tr.length?(()=>{const t=tr[tr.length-1],af2=autoF(vy,vm,d),o=S.trocas.filter(x=>x.g===t.g&&x.dia!==k);return`<div class="trbox">${trRow(b,c.length?c:af2?[af2]:[])}<span class="trc">⇄ ${esc(t.colega)}</span>${o.map(x=>`<button class="chip trl" data-a="goday" data-k="${x.dia}">${dShort(x.dia)} ›</button>`).join('')}</div>`})():''}
+  ${tr.length?(()=>{const t=tr[tr.length-1],G=S.trocas.filter(x=>x.g===t.g).sort((p,q)=>p.dia.localeCompare(q.dia)),rw=x=>{const af=!x.para.length&&autoF(...pIso(x.dia));return trRow(x.de,af?[af]:x.para,dShort(x.dia))};return`<div class="trbox tb2"><div class="trc">⇄ ${esc(t.colega)}</div>${G.map(x=>x.dia===k?`<div class="trg cur">${rw(x)}</div>`:`<button class="trg" data-a="goday" data-k="${x.dia}">${rw(x)}<span class="mut">›</span></button>`).join('')}</div>`})():''}
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${(()=>{const e=ent(o.c,o.h);return e?(isTu(o.c)?esc(e[2])+' · ':'')+xHrs(e):''})()}</span></div>`).join('')}
   ${cp.map(x=>`<div class="li"><b style="color:var(--star)">★</b><div class="grow">${esc(x.txt||'Compromisso')}<div class="mut sm">${dShort(x.ini)}${x.fim&&x.fim!==x.ini?' – '+dShort(x.fim):''}</div></div><button class="btn s" data-a="compedit" data-id="${x.id}">Editar</button></div>`).join('')}
   ${(()=>{const r=RD();if(!r.base)return`<div class="row"></div>`;const o=dayMoney(vy,vm,d),X=(S.hx2||{})[k]||{},tot=o.q+o.ex+o.pv+o.at;if(!(X.ex||[]).length&&!(X.pv||[]).length&&!(X.at||[]).length)return`<div class="row">${r.prevOn?`<button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>`:''}${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`;
@@ -1180,7 +1181,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=104,NOVO='PDF: podes escolher vários meses de uma vez';
+const APPV=105,NOVO='Trocas: mostra os dois dias da troca';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
