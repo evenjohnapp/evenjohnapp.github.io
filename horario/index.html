@@ -328,7 +328,7 @@ details.srow[open] .chv{transform:rotate(90deg)}.sbody{padding:0 0 14px}
 </head>
 <body>
 <div class="wrap">
-  <header class="hd2"><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf"><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
+  <header class="hd2"><input type="file" id="pdf" class="vh" accept="application/pdf,.pdf" multiple><button class="btn s pri" id="inst" hidden data-a="install">Instalar app</button></header>
   <nav class="tabs" aria-label="Secções"><button data-tab="cal" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendário</span></button><button data-tab="tro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>Trocas</span></button><button data-tab="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/><circle cx="16" cy="16" r="0.5"/></svg><span>Agenda</span></button><button data-tab="def"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Definições</span></button></nav>
 
   <section id="v-cal">
@@ -999,7 +999,7 @@ function readLegend(pages,codes){const out={},reE=s=>s.replace(/[.*+?^${}()|[\]\
     for(const L of lines){const m=L.match(re);if(m){const a=+m[2]+ +m[3]/60;let b=+m[4]+ +m[5]/60;if(b===0)b=24;out[c]={h:[a,b],d:(m[1]||'').trim()};break}}
     if(!out[c])for(const L of lines){const m=L.match(re2);if(m&&!/\d/.test(m[1])){out[c]={h:null,d:m[1].trim().slice(0,40)};break}}}
   return out}
-async function lerPdf(f){const st=$('#pst');st.textContent='A ler o PDF…';rowsRead=null;
+async function lerPdf(f,batch){const st=$('#pst');st.textContent='A ler o PDF…';rowsRead=null;
   try{const lib=await getPdf(),doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),verbosity:0,isEvalSupported:false,useSystemFonts:true}).promise,pages=[];
     for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
       let px=null;try{const sc=2,v2=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=Math.ceil(v2.width);cv.height=Math.ceil(v2.height);const c2=cv.getContext('2d',{willReadFrequently:true});c2.fillStyle='#fff';c2.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:c2,viewport:v2}).promise;const im=c2.getImageData(0,0,cv.width,cv.height).data;
@@ -1017,7 +1017,7 @@ async function lerPdf(f){const st=$('#pst');st.textContent='A ler o PDF…';rows
     S.equipa=rows.map(r=>r.esq).filter(Boolean).slice(0,200);S.team=S.team||{};S.team[mk(y,m)]=Object.fromEntries(rows.filter(r=>r.esq).map(r=>[r.esq,r.dias]));Object.keys(S.team).sort().slice(0,-4).forEach(x=>delete S.team[x]);save();
     const me=(S.nome||'').toLowerCase().trim();let idx=-1;
     if(me){idx=rows.findIndex(r=>r.esq.toLowerCase()===me);if(idx<0){const c=rows.map((r,i)=>[i,r.esq.toLowerCase()]).filter(([,n])=>n.includes(me)||me.includes(n)&&n.length>3);if(c.length===1)idx=c[0][0]}}
-    st.textContent='';if(idx>=0)useRow(idx);else pickRow();
+    st.textContent='';if(batch)return idx>=0?useRowData(idx):{fail:MESES[m]+' '+y};if(idx>=0)useRow(idx);else pickRow();
   }catch(e){st.textContent='Não consegui abrir o PDF ('+String(e&&e.message||e).slice(0,100)+').'}}
 function pickRow(){const{y,m,rows}=rowsRead;
   open(`<h2>Qual é a tua linha?</h2><p class="mut sm" style="margin:0 0 8px">${MESES[m]} ${y} · ${rows.length} pessoas</p><input type="text" id="rf" placeholder="Procurar nome" autocomplete="off"><div id="rl" style="margin-top:10px"></div><div class="row"><button class="btn" data-a="close">Cancelar</button></div>`);
@@ -1029,14 +1029,15 @@ function rowColors(rows,i){const r=rows[i],out={};if(!r.bg)return out;
   const norm=x=>{const o=N[x]||{};return Object.entries(o).sort((a,b)=>b[1]-a[1])[0]?.[0]||'-'};
   const n=rows.length;
   Object.entries(r.dias).forEach(([d,cs])=>{const c=r.bg[d];if(!c)return;if(rows.filter(q=>q.bg&&q.bg[d]===c).length>Math.max(3,n*.5))return;if(cs.every(x=>norm(x)===c))return;out[d]=c});return out}
-function useRow(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;const RC=rowColors(rows,i);S.saldo=S.saldo||{};if(r.sal&&Object.keys(r.sal).length)S.saldo[mk(y,m)]=r.sal;S.cores=S.cores||{};S.cores[mk(y,m)]=RC;S.corMap=S.corMap||{};
+function useRowData(i){const{y,m,rows,leg}=rowsRead,r=rows[i];S.nome=r.esq;const RC=rowColors(rows,i);S.saldo=S.saldo||{};if(r.sal&&Object.keys(r.sal).length)S.saldo[mk(y,m)]=r.sal;S.cores=S.cores||{};S.cores[mk(y,m)]=RC;S.corMap=S.corMap||{};
   S.meses[mk(y,m)]=JSON.parse(JSON.stringify(r.dias));
   const chk=pdfCheck(rows,i,y,m);
   const meus=[...new Set(Object.values(r.dias).flat())].filter(c=>!S.cod[c]);
   const todos=[...new Set(rows.flatMap(q=>Object.values(q.dias).flat()))].filter(c=>!S.cod[c]);
   todos.forEach(c=>{const l=leg[c],p=pdefOf(c);addCode(c,l&&l.h?null:p&&p[0],l&&l.h,null,(l&&l.d)||(p&&p[1]))});
   const novos=meus.concat(todos.filter(c=>!meus.includes(c)&&!pdefOf(c)&&!(leg[c]&&leg[c].h)));
-  save();close();vy=y;vm=m;render();
+  save();return{novos,meus,RC,y,m,r,chk,rows}}
+function useRow(i){const{novos,RC,y,m,r,chk,rows}=useRowData(i);close();vy=y;vm=m;render();
   T2={novos,RC,y,m};
   open(`<h2>Confere a leitura</h2><p class="mut sm" style="margin:0">${MESES[m]} ${y} · ${rows.length} pessoas · a tua linha: <b>${esc(r.esq)}</b></p>${pdfCal(r.dias,y,m)}<p class="mut sm" style="margin:0">Compara com o PDF. Dias a vermelho ficaram vazios.</p>${chk.W.length?`<div style="margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,#d9822b 14%,transparent)">${chk.W.map(w=>`<p class="sm" style="margin:2px 0">⚠️ ${w}</p>`).join('')}</div>`:'<p class="sm" style="margin-top:10px">✅ Sem avisos na escala.</p>'}<div class="row"><button class="btn pri" data-a="pdfok">Está certo</button><button class="btn" data-a="pdfrow">Não é a minha linha</button></div>`);return}
 let T2=null;
@@ -1114,6 +1115,7 @@ document.addEventListener('click',async e=>{
   if(a==='newcode'){open(`<h2>Novo turno</h2><label for="nc">Código</label><input type="text" id="nc" maxlength="6" placeholder="Ex.: M, T, N, M7"><div class="row"><button class="btn pri" data-a="newcodeok">Continuar</button><button class="btn" data-a="close">Cancelar</button></div>`);setTimeout(()=>$('#nc').focus(),50);return}
   if(a==='newcodeok'){const c=cleanA($('#nc').value)[0];if(!c)return toast('Escreve um código');addCode(c);save();renderDef();return codesSheet([c],'Turno '+c)}
   if(a==='codesok'){readRows();save();close();render();toast('Turnos guardados');if(rowsRead){const RC=(S.cores||{})[mk(rowsRead.y,rowsRead.m)]||{},nc=[...new Set(Object.values(RC))].filter(c=>!(S.corMap||{})[c]);if(nc.length)coresSheet(nc,rowsRead.y,rowsRead.m)}return}
+  if(a==='bcodes')return codesSheet(sortC(window._bnov||[]),'Confirma os códigos','Tipo e horas de cada código. Só precisas de fazer isto uma vez.');
   if(a==='pdfok')return pdfNext();if(a==='pdfrow'){T2=null;return pickRow()}
 if(a==='coresok'){sh.querySelectorAll('[data-cor]').forEach(r=>{S.corMap[r.dataset.cor]={n:r.querySelector('[data-f=n]').value.trim()}});save();close();render();return}
   if(a==='coredit'){const ks=Object.keys(S.corMap||{});if(ks.length)coresSheet(ks,vy,vm);return}
@@ -1163,7 +1165,12 @@ if(a==='coresok'){sh.querySelectorAll('[data-cor]').forEach(r=>{S.corMap[r.datas
   if(a==='install'&&inst){inst.prompt();inst=null;$('#inst').hidden=true;return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='xpt'){const v=e.target.value;$('#xpw').hidden=!v;$('#xprv').hidden=v!=='rv';$('#xpct').hidden=v!=='ct'}});
-$('#pdf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lerPdf(f)});
+$('#pdf').addEventListener('change',async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;if(F.length===1)return lerPdf(F[0]);
+  if(!S.nome){toast('Importa primeiro um PDF sozinho para escolheres a tua linha');return}
+  const cy=vy,cm=vm,ok=[],fail=[],nov=new Set(),RCs=[];for(let i=0;i<F.length;i++){toast(`A ler ${i+1} de ${F.length}…`);const r=await lerPdf(F[i],true);if(!r)fail.push(F[i].name);else if(r.fail)fail.push(r.fail);else{ok.push(MESES[r.m]);r.meus.forEach(c=>nov.add(c));RCs.push(r)}}
+  vy=cy;vm=cm;render();$('#pst').textContent='';
+  open(`<h2>${ok.length} meses importados</h2><p class="sm" style="margin:0">${ok.join(', ')||'Nenhum'}</p>${fail.length?`<p class="sm" style="color:#c0392b;margin-top:8px">Não encontrei a tua linha em: ${esc(fail.join(', '))}</p>`:''}<p class="mut sm">Vê cada mês no calendário com as setas.</p><div class="row"><button class="btn pri" data-a="${nov.size?'bcodes':'close'}">${nov.size?'Confirmar códigos novos':'Fechar'}</button></div>`);
+  window._bnov=[...nov]});
 $('#bk').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)repor(f)});
 const dsSave=()=>{const h=parseFloat(($('#dsh').value||'').replace(',','.'))||0;S.dsB=h?{h,de:$('#dsd').value||''}:null;save();render()};
 const fmSave=()=>{const v=$('#fmd').value;if(!v){S.ferMun=null}else{const[,mm,dd]=v.split('-').map(Number);S.ferMun={d:mm+'-'+dd,n:$('#fmn').value.trim()}}for(const k in _hc)delete _hc[k];save();render()};$('#fmd').addEventListener('change',fmSave);$('#fmn').addEventListener('change',fmSave);
@@ -1173,7 +1180,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=103,NOVO='Google Calendar: escolhe que calendários levar';
+const APPV=104,NOVO='PDF: podes escolher vários meses de uma vez';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
