@@ -323,6 +323,7 @@ details.srow[open] .chv{transform:rotate(90deg)}.sbody{padding:0 0 14px}
 .hp.ho{background:var(--hc);color:#fff}.hps{gap:2px;flex-wrap:wrap;overflow:visible!important}
 .ocbs{position:absolute;left:3px;right:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;pointer-events:none}.ocb{background:var(--hc);color:#fff;font:800 9px/1 system-ui;border-radius:5px;padding:3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hp{font-size:8px!important;padding:2px 2px!important}.hps{left:auto!important;flex-direction:column;align-items:flex-end}
+.chips.icg{display:flex!important;flex-wrap:wrap;gap:8px}.chips.icg .chip{width:auto;padding:0 14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1055,20 +1056,20 @@ const corDia=(y,m,d)=>{const t=new Date(y,m,d),c=((S.cores||{})[mk(t.getFullYear
 /* calendário do telemóvel (.ics) */
 function icsSheet(){open(`<h2>Pôr no calendário do telemóvel</h2>
   <div class="row" style="margin-top:0"><div class="grow"><label for="icm">Meses</label><select id="icm"><option value="1">Este mês</option><option value="2" selected>Este e o próximo</option><option value="3">3 meses</option></select></div><div class="grow"><label for="ica">Aviso antes</label><select id="ica"><option value="0">Sem aviso</option><option value="60" selected>1 hora</option><option value="120">2 horas</option><option value="720">12 horas</option></select></div></div>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:12px"><input type="checkbox" id="icx" checked style="width:20px;height:20px"> Incluir acumulação, ginásio e compromissos</label>
+  <label>O que pôr</label><div class="chips icg" data-grp="icsel">${(()=>{const Q=S.icsSel||{},ch=(k,l,cor)=>`<button type="button" class="chip${Q[k]!==0?' on':''}" data-a="chip" data-c="${k}" style="--cc:${cor||'var(--pri)'};--ci:#fff">${esc(l)}</button>`;return ch('h','Turnos do hospital')+S.cals.map(c=>ch(c.id,c.nome,c.cor)).join('')+ch('c','Compromissos')})()}</div>
   <p class="mut sm">Abre o ficheiro e escolhe o Google Calendar. Ao repetir, apaga antes os eventos antigos.</p>
   <div class="row"><button class="btn pri" data-a="icsok">Criar ficheiro</button></div>`)}
-function icsMake(nm,alarm,extra){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Horario//PT','CALSCALE:GREGORIAN','X-WR-CALNAME:Horário'],ts=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+function icsMake(nm,alarm,Q){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Horario//PT','CALSCALE:GREGORIAN','X-WR-CALNAME:Horário'],ts=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const dt=(y,m,d,h)=>{const t=new Date(y,m,d,0,0,0);t.setMinutes(Math.round(h*60));return t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate())+'T'+pad(t.getHours())+pad(t.getMinutes())+'00'};
   const ev=(uid,sum,y,m,d,a,b,desc,allDay,d2)=>{L.push('BEGIN:VEVENT','UID:'+uid+'@horario','DTSTAMP:'+ts);if(allDay){const e=new Date(...pIso(d2));e.setDate(e.getDate()+1);L.push('DTSTART;VALUE=DATE:'+iso(y,m,d).replace(/-/g,''),'DTEND;VALUE=DATE:'+iso(e.getFullYear(),e.getMonth(),e.getDate()).replace(/-/g,''))}else L.push('DTSTART:'+dt(y,m,d,a),'DTEND:'+dt(y,m,d,b<=a?b+24:b));
     L.push('SUMMARY:'+sum.replace(/[,;]/g,' '));if(desc)L.push('DESCRIPTION:'+desc.replace(/[,;\n]/g,' '));if(alarm&&!allDay)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+sum.replace(/[,;]/g,' '),'TRIGGER:-PT'+alarm+'M','END:VALARM');L.push('END:VEVENT')};
   let n=0;for(let i=0;i<nm;i++){const y=new Date(vy,vm+i,1).getFullYear(),m=new Date(vy,vm+i,1).getMonth();
-    for(let d=1;d<=dim(y,m);d++){const k=iso(y,m,d);get(y,m,d).filter(c=>WK.has(info(c).t)||(info(c).t==='O'&&info(c).h)).forEach(c=>{const h=info(c).h;if(!h)return;ev(k+'-'+c,`${c} · ${TIPOS[info(c).t][0]}`,y,m,d,h[0],h[1],trDe(k).length?'Troca com '+trDe(k).slice(-1)[0].colega:'');n++});
-      ((S.hx2||{})[k]?.ex||[]).forEach(([a,b],j)=>{ev(k+'-ex'+j,'Horas extra',y,m,d,a,b);n++});
-      if(extra){xcAt(y,m,d).forEach(o=>{const e=ent(o.c,o.h);if(e){ev(k+'-'+o.c.id,o.c.nome+(isTu(o.c)&&o.c.tu.length>1?' · '+e[2]:''),y,m,d,e[0],e[1]%24||24);n++}})}}
-    if(extra)S.comp.filter(c=>c.ini.startsWith(mk(y,m))).forEach(c=>{const[a,b,dd]=pIso(c.ini);ev('c-'+c.id,'★ '+(c.txt||'Compromisso'),a,b,dd,0,0,'',true,c.fim||c.ini);n++})}
+    for(let d=1;d<=dim(y,m);d++){const k=iso(y,m,d);if(Q.h)get(y,m,d).filter(c=>WK.has(info(c).t)||(info(c).t==='O'&&info(c).h)).forEach(c=>{const h=info(c).h;if(!h)return;ev(k+'-'+c,`${c} · ${TIPOS[info(c).t][0]}`,y,m,d,h[0],h[1],trDe(k).length?'Troca com '+trDe(k).slice(-1)[0].colega:'');n++});
+      if(Q.h)((S.hx2||{})[k]?.ex||[]).forEach(([a,b],j)=>{ev(k+'-ex'+j,'Horas extra',y,m,d,a,b);n++});
+      {xcAt(y,m,d).filter(o=>Q[o.c.id]).forEach(o=>{const e=ent(o.c,o.h);if(e){ev(k+'-'+o.c.id,o.c.nome+(isTu(o.c)&&o.c.tu.length>1?' · '+e[2]:''),y,m,d,e[0],e[1]%24||24);n++}})}}
+    if(Q.c)S.comp.filter(c=>c.ini.startsWith(mk(y,m))).forEach(c=>{const[a,b,dd]=pIso(c.ini);ev('c-'+c.id,'★ '+(c.txt||'Compromisso'),a,b,dd,0,0,'',true,c.fim||c.ini);n++})}
   L.push('END:VCALENDAR');return{txt:L.join('\r\n'),n}}
-async function icsGo(){const{txt,n}=icsMake(+$('#icm').value,+$('#ica').value,$('#icx').checked);if(!n)return toast('Sem turnos para exportar');
+async function icsGo(){const sel=chipSel('icsel'),Q=Object.fromEntries(['h','c',...S.cals.map(c=>c.id)].map(k=>[k,sel.includes(k)?1:0]));S.icsSel=Q;save();const{txt,n}=icsMake(+$('#icm').value,+$('#ica').value,Q);if(!n)return toast('Nada para pôr no calendário');
   const f=new File([txt],'horario.ics',{type:'text/calendar'});close();
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Horário'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download='horario.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast(n+' eventos · abre o ficheiro nas transferências')}
@@ -1172,7 +1173,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=102,NOVO='Agenda: outros calendários como etiqueta no canto';
+const APPV=103,NOVO='Google Calendar: escolhe que calendários levar';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
