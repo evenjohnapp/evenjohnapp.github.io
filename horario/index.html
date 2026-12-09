@@ -763,9 +763,11 @@ function fitCal(){const g=$('#grid');if(!g||$('#v-cal').hidden||$('#empty').inne
   const h=Math.max(64,Math.min(120,Math.floor(avail/rows)));g.style.setProperty('--dh',h+'px')}
 if(!S.harm){Object.entries(S.cod||{}).forEach(([c,o])=>{const h=harmOf(c,o.t);if(h)o.c=h});S.harm=1;try{save()}catch(e){}}
 addEventListener('resize',()=>fitCal());
+let sAg=false;
+function goCal(dir){const i=S.cals.findIndex(c=>c.id===S.agSel),n=S.cals.length;S.agSel=S.cals[((i<0?0:i)+dir+n)%n].id;save();renderAg();const el=$('#agl .card');if(el){el.classList.add(dir>0?'sl-l':'sr-x');if(dir<0){el.classList.remove('sr-x');el.classList.add('sl-r')}}const t=$('#agl .atab.on');if(t)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
 function goM(dir){vm+=dir;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}render();['#grid','#agl'].forEach(q=>{const el=$(q);if(!el)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')})}
-{let sx=0,sy=0,st=0;addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;const o=document.getElementById('ov');st=(e.target.closest('#grid,#agl')&&(!o.classList.contains('on')||o.classList.contains('min')))?Date.now():0},{passive:true});
-addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<700&&Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy))goM(dx<0?1:-1);st=0},{passive:true})}
+{let sx=0,sy=0,st=0;addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;const o=document.getElementById('ov');sAg=!!e.target.closest('#agl');st=(e.target.closest('#grid,#agl')&&(!o.classList.contains('on')||o.classList.contains('min')))?Date.now():0},{passive:true});
+addEventListener('touchend',e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st<700&&Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)){if(sAg&&S.cals.length>1)goCal(dx<0?1:-1);else goM(dx<0?1:-1)}st=0},{passive:true})}
 
 function renderComp(){const a=iso(vy,vm,1),b=iso(vy,vm,dim(vy,vm)),L=S.comp.filter(c=>c.ini<=b&&(c.fim||c.ini)>=a).sort((x,y)=>x.ini.localeCompare(y.ini));
   $('#compl').innerHTML=L.length?L.map(c=>`<div class="li"><div class="grow"><b>${c.txt?esc(c.txt):'★ Compromisso'}</b><div class="mut sm">${dShort(c.ini)}${c.fim&&c.fim!==c.ini?' – '+dShort(c.fim):''} · ${cPer(c)?c.per.map(t=>TIPOS[t][0].toLowerCase()).join(', '):'dia inteiro'}</div></div><button class="btn s" data-a="compedit" data-id="${c.id}">Editar</button></div>`).join(''):'';$('#compc').hidden=true}
@@ -1169,7 +1171,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=100,NOVO='Agenda: mostra os turnos confirmados dos outros calendários';
+const APPV=101,NOVO='Agenda: desliza para mudar de calendário';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
