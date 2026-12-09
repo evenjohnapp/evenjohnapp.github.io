@@ -776,7 +776,7 @@ function chipB(c,on){const cc=color(c);return`<button type="button" class="chip$
 const chipSel=g=>[...sh.querySelectorAll(`[data-grp="${g}"] .chip.on`)].map(x=>x.dataset.c).filter(Boolean);
 function setChips(g,sel){const box=sh.querySelector(`[data-grp="${g}"]`);if(!box)return;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.c?sel.includes(x.dataset.c):!sel.length))}
 const ALT={M:['#ffe58a','#f5c518'],T:['#ffb27a','#e86a1c'],S:['#5b63c7','#1f2470'],N:['#4fb7a8','#0e7468'],O:['#b39ae6','#6f4fb0'],A:['#7cbcf0','#1f78c2'],F:['#c3e59a','#a9d8b5','#5fbf75']};
-function addCode(c,t,h,col,desc){if(!S.cod[c]){const tp=t||guessT(c,h,desc),used=Object.values(S.cod).filter(o=>o.t===tp).map(o=>o.c||TIPOS[tp][1]);S.cod[c]={t:tp,h:h||null};if(!col&&used.includes(TIPOS[tp][1]))col=ALT[tp].find(x=>!used.includes(x))}if(col)S.cod[c].c=col;if(desc&&!S.cod[c].d)S.cod[c].d=desc}
+function addCode(c,t,h,col,desc){if(!S.cod[c]){const tp=t||guessT(c,h,desc),used=Object.values(S.cod).filter(o=>o.t===tp).map(o=>o.c||TIPOS[tp][1]);S.cod[c]={t:tp,h:h||null};if(!col){const hm=harmOf(c,tp);if(hm&&!Object.values(S.cod).some(o=>o!==S.cod[c]&&o.c===hm))col=hm}if(!col&&used.includes(TIPOS[tp][1]))col=ALT[tp].find(x=>!used.includes(x))}if(col)S.cod[c].c=col;if(desc&&!S.cod[c].d)S.cod[c].d=desc}
 
 /* dia */
 function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe(k),f=fer(vy,vm,d),cp=compDe(k);
