@@ -1,1 +1,0 @@
-export const getMessaging=()=>({});export const getToken=async()=>"";export const isSupported=async()=>false;export const onMessage=()=>{};export const deleteToken=async()=>{};
