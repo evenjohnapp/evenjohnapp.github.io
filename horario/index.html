@@ -327,6 +327,8 @@ details.srow[open] .chv{transform:rotate(90deg)}.sbody{padding:0 0 14px}
 .tb2{flex-direction:column;align-items:stretch;gap:2px}.tb2 .trc{margin-bottom:2px}.trg{display:flex;align-items:center;justify-content:space-between;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;text-align:left;width:100%}.trg.cur .trd{color:var(--ink);font-weight:800}.trg .mut{font-size:18px}
 .lugs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.lug{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:36px;font:700 14px system-ui,sans-serif}.lug i{width:12px;height:12px;border-radius:4px;background:var(--lc)}.lug.on{border-color:var(--lc);background:color-mix(in srgb,var(--lc) 22%,var(--card))}
 .tb3{flex-direction:column;align-items:stretch;gap:6px}.tb3 .trh{margin:0 0 4px}.trl2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:none;border:0;border-top:1px solid color-mix(in srgb,var(--pri) 18%,transparent);padding:8px 0 2px;color:var(--ink);font:inherit;text-align:left;width:100%}.trl2 .sw{min-width:34px;height:22px;font-size:12px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-style:normal;font-weight:800}.sg{font-weight:900;font-size:15px;width:12px;text-align:center}.sg.sp{color:var(--pri)}.sg.sm2{color:#c0392b}.trc2{font-weight:750;font-size:14px;margin:0 4px}.trd2{margin-left:auto;font-size:13px;color:var(--mut);font-weight:650}
+.day.we .dn{padding-top:0!important}.day.we .slots{top:21px!important}
+.day.hasc .slots{right:3px!important}
 </style>
 </head>
 <body>
@@ -1198,7 +1200,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=109,NOVO='Trocas: esquema do dia';
+const APPV=110,NOVO='Calendário: dias e turnos todos alinhados';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
