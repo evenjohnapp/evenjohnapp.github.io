@@ -825,7 +825,7 @@ function daySheet(d){const k=iso(vy,vm,d),c=get(vy,vm,d),b=base(vy,vm,d),tr=trDe
   ${(()=>{const cd=corDia(vy,vm,d),L=[],seen=new Set();Object.entries(S.corMap||{}).forEach(([c,v])=>{const n=(v&&v.n||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());L.push([c,n])}});const wk=get(vy,vm,d).some(x=>WK.has(info(x).t));
     if(!L.length||!wk)return cd?`<p class="sm" style="margin:6px 0"><i class="sw" style="background:${rgbC(cd.c)};display:inline-block;width:14px;min-width:14px;height:14px;vertical-align:-2px"></i> ${esc(cd.n)}</p>`:'';
     return`<div class="lugs">${L.map(([c,n])=>{const on=cd&&cd.n.toLowerCase()===n.toLowerCase();return`<button class="lug${on?' on':''}" data-a="lugar" data-d="${d}" data-c="${c}" style="--lc:${rgbC(c)}"><i></i>${esc(n)}</button>`}).join('')}</div>`})()}
-  ${tr.length?(()=>{const t=tr[tr.length-1],G=S.trocas.filter(x=>x.g===t.g).sort((p,q)=>p.dia.localeCompare(q.dia)),rw=x=>{const af=!x.para.length&&autoF(...pIso(x.dia));return trRow(x.de,af?[af]:x.para,dShort(x.dia))};return`<div class="trbox tb2"><div class="trc">⇄ ${esc(t.colega)}</div>${G.map(x=>x.dia===k?`<div class="trg cur">${rw(x)}</div>`:`<button class="trg" data-a="goday" data-k="${x.dia}">${rw(x)}<span class="mut">›</span></button>`).join('')}</div>`})():''}
+  ${tr.length?[...new Set(tr.map(t=>t.g||t.id))].map(g=>{const G=S.trocas.filter(x=>(x.g||x.id)===g).sort((p,q)=>p.dia.localeCompare(q.dia)),t=G[0];return`<div class="trbox tb2"><div class="trc">⇄ ${esc(t.colega)}</div>${G.map(x=>x.dia===k?`<div class="trg cur">${trDiff(x)}</div>`:`<button class="trg" data-a="goday" data-k="${x.dia}">${trDiff(x)}<span class="mut">›</span></button>`).join('')}</div>`}).join(''):''}
   ${xcAt(vy,vm,d).map(o=>`<div class="li"><i class="sw" style="background:${o.c.cor};color:${ink(o.c.cor)}">${esc(o.c.sig)}</i><div class="grow">${esc(o.c.nome)}</div><span class="mut sm">${(()=>{const e=ent(o.c,o.h);return e?(isTu(o.c)?esc(e[2])+' · ':'')+xHrs(e):''})()}</span></div>`).join('')}
   ${cp.map(x=>`<div class="li"><b style="color:var(--star)">★</b><div class="grow">${esc(x.txt||'Compromisso')}<div class="mut sm">${dShort(x.ini)}${x.fim&&x.fim!==x.ini?' – '+dShort(x.fim):''}</div></div><button class="btn s" data-a="compedit" data-id="${x.id}">Editar</button></div>`).join('')}
   ${(()=>{const r=RD();if(!r.base)return`<div class="row"></div>`;const o=dayMoney(vy,vm,d),X=(S.hx2||{})[k]||{},tot=o.q+o.ex+o.pv+o.at;if(!(X.ex||[]).length&&!(X.pv||[]).length&&!(X.at||[]).length)return`<div class="row">${r.prevOn?`<button class="btn s" data-a="hx" data-d="${d}" data-k="pv">+ Prevenção</button>`:''}${(r.atos||[]).length?`<button class="btn s" data-a="atsh" data-d="${d}">+ Atos</button>`:''}</div>`;
@@ -912,11 +912,15 @@ function trocaOk(){const col=$('#tcol').value.trim(),{L,err}=tPlan();if(err)retu
   const E=L.map(t=>({id:uid(),g,dia:t.dia,colega:col,de:t.de,para:t.para,acordo:ac,at}));S.trocas.push(...E);save();close();render();
   const bad=E.filter(t=>{const[y2,m2,d2]=pIso(t.dia);const A=avisos(y2,m2).R;return A[d2]||A[d2+1]}).map(t=>dShort(t.dia));toast(bad.length?'Troca guardada · ⚠ falha a regra de descanso ('+bad.join(', ')+')':'Troca guardada')}
 const swc=L=>L.length?L.map(x=>`<i class="sw" style="background:${color(x)};color:${ink(color(x))}">${esc(x)}</i>`).join(''):'<i class="sw lv">livre</i>';
+/* troca: mostra só o que mudou nesse dia */
+const trDiff=x=>{const rem=x.de.filter(c=>!x.para.includes(c)),add=x.para.filter(c=>!x.de.includes(c)),lab=`<span class="trd">${dShort(x.dia)}</span>`;
+  if(!rem.length&&add.length)return`<div class="trw">${lab}<span class="ar">+</span>${swc(add)}</div>`;
+  const af=!x.para.length&&autoF(...pIso(x.dia));return`<div class="trw">${lab}${swc(rem.length?rem:x.de)}<span class="ar">→</span>${swc(add.length?add:af?[af]:x.para)}</div>`};
 const trRow=(de,para,lab)=>`<div class="trw">${lab?`<span class="trd">${lab}</span>`:''}${swc(de)}<span class="ar">→</span>${swc(para)}</div>`;
 const desc=t=>`${t.de.join(' + ')||'livre'} → <b>${t.para.join(' + ')||'livre'}</b>`;
 function renderTrocas(){{const n=S.trocas.length;$('#trE').hidden=!!n;$('#trlC').hidden=!n;}const G={};S.trocas.forEach(t=>(G[t.g]=G[t.g]||[]).push(t));
   const tk=iso(now.getFullYear(),now.getMonth(),now.getDate()),gs=Object.values(G).map(a=>a.sort((x,y)=>x.dia.localeCompare(y.dia))).sort((a,b)=>b[0].dia.localeCompare(a[0].dia));
-  const item=a=>`<div class="li"><div class="grow"><b>${esc(a[0].colega)}</b> ${a[0].acordo==='devo'?'<span class="pill w">devo</span>':a[0].acordo==='devem'?'<span class="pill">deve-me</span>':''}${a.map(t=>{const af=!t.para.length&&autoF(...pIso(t.dia));return trRow(t.de,af?[af]:t.para,dShort(t.dia))}).join('')}</div><button class="btn s" data-a="trdel" data-g="${a[0].g}" aria-label="Apagar troca">Apagar</button></div>`;
+  const item=a=>`<div class="li"><div class="grow"><b>${esc(a[0].colega)}</b> ${a[0].acordo==='devo'?'<span class="pill w">devo</span>':a[0].acordo==='devem'?'<span class="pill">deve-me</span>':''}${a.map(t=>trDiff(t)).join('')}</div><button class="btn s" data-a="trdel" data-g="${a[0].g}" aria-label="Apagar troca">Apagar</button></div>`;
   const fut=gs.filter(a=>a[a.length-1].dia>=tk),past=gs.filter(a=>a[a.length-1].dia<tk);
   $('#trl').innerHTML=(fut.length?fut.map(item).join(''):'<p class="mut sm" style="margin:0">Sem trocas.</p>')+(past.length?`<details><summary>Anteriores (${past.length})</summary>${past.map(item).join('')}</details>`:'');
   const B={};gs.forEach(a=>{const t=a[0];if(t.pago||(t.acordo!=='devo'&&t.acordo!=='devem'))return;B[t.colega]=(B[t.colega]||[]).concat(t)});
@@ -1185,7 +1189,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=107,NOVO='Calendário: ginásio e centro de dia na hora certa';
+const APPV=108,NOVO='Trocas: todas as trocas do dia, só o que mudou';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
