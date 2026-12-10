@@ -272,7 +272,7 @@ h2.sec{font-size:21px;margin:30px 0 8px}
 .balc .bl{display:flex;flex-direction:column;gap:3px;min-width:0}.balc .bv{font:600 26px/1.1 Outfit,sans-serif}.balc .bl small{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .balc .bt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}.balc .bt small{font-size:12px;color:var(--mut)}.balc .bt b{font:500 16px/1.1 Outfit,sans-serif;color:var(--mut)}
 .balc.dev .bv{color:var(--peachd)}.balc.rec .bv{color:#2f7a4f}.balc.ok .bv{color:var(--lavd);font-size:22px}.balc:active{transform:scale(.99)}
-.av{background:var(--lavd);color:#fff;font:600 14px/1 Outfit,sans-serif!important;border:2px solid #e9f3f3!important;width:30px!important;height:30px!important;margin-left:-6px!important}.av:first-child{margin-left:0!important}.av.avm{background:var(--line)!important;color:var(--ink)}
+.av{background:var(--lavd);color:#fff;font:600 14px/1 Outfit,sans-serif!important;border:2px solid #e9f3f3!important;width:30px!important;height:30px!important;margin-left:-6px!important}.av:first-child{margin-left:0!important}.av.avm{width:auto!important;min-width:34px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#18788c,#1f4a85)!important;color:#fff!important;font-size:13px!important;box-shadow:0 2px 6px rgb(22 45 80/.25)}
 .avp{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 12px/1 Outfit,sans-serif;flex:none;vertical-align:middle;letter-spacing:-.02em}
 .avp.xs{width:20px;height:20px;font-size:10px}.avp.sm{width:24px;height:24px;font-size:11px}.avp.lg{width:40px;height:40px;font-size:16px}.avp.xl{width:48px;height:48px;font-size:19px}
 .whob .avp{width:34px;height:34px;font-size:14px}.ppr .avp{margin-right:2px}.mrw .avp{margin-right:4px}
@@ -529,7 +529,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-10n';
+const APPV='2026-12-10o';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
