@@ -1,0 +1,4 @@
+export const getAuth=()=>({});export class GoogleAuthProvider{setCustomParameters(){}}
+export const onAuthStateChanged=(a,cb)=>{window.__cb=cb;setTimeout(()=>cb(localStorage.getItem('__noauth')?null:{uid:'MMMMMMMMMMMMMMMMMMMMMMMMMMMM',email:'teste@exemplo.pt',displayName:'Ana'}),10)};
+export const signInWithPopup=async()=>{window.__cb({uid:'MMMMMMMMMMMMMMMMMMMMMMMMMMMM',email:'teste@exemplo.pt',displayName:'Ana'})};
+export const signInWithRedirect=async()=>{};export const signInAnonymously=async()=>{window.__cb({uid:"anon1",isAnonymous:true})};export const linkWithPopup=async()=>{};export const deleteUser=async()=>{};export const reauthenticateWithPopup=async()=>{};export const signOut=async()=>{window.__cb(null)};
