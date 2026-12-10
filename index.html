@@ -489,7 +489,7 @@ const app=$('#app'),sheet=$('#sheet'),modal=$('#modal');
 let noAuto={},appKey='',payAsk=null,newOpen=false,joinOpen=false,profOpen=false;let groups={},cur=null,tab='desp',showCur=null,edit=null,db=null,rowCur={},confirmDel=null,noteT;
 const FB_OK=!!(firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith('COLA'));
 let fs=null,fbApp=null,auth=null;if(FB_OK){try{fbApp=initializeApp(firebaseConfig);try{fs=initializeFirestore(fbApp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(fbApp)}auth=getAuth(fbApp)}catch(e){console.error(e)}}
-let user=null,prof=null,profT=null,authReady=false;setTimeout(()=>{if(!authReady){authReady=true;try{render()}catch(e){}}},6000);
+let user=null,prof=null,profT=null,authReady=false,authAt=0,profWT=null,openErr={},pendAt=0,slowT=null;setTimeout(()=>{if(!authReady){authReady=true;try{render()}catch(e){}}},6000);
 const LS='contas-cache-v1',MY='contas-meus-grupos';
 var GLOGO='<svg class="glogo" viewBox="0 0 100 100" aria-hidden="true"><path d="M43.5 35.5V17.65A33 33 0 0 0 43.5 82.35V64.5M56.5 35.5V17.65A33 33 0 0 1 56.5 82.35V64.5" fill="none" stroke="#162d50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="hl-eq"><rect x="35" y="41" width="30" height="5.6" rx="2.8" fill="#18788c"/><rect x="35" y="52.4" width="30" height="5.6" rx="2.8" fill="#18788c"/></g></svg>';
 function undoNote(id){const n=$('#note');clearTimeout(noteT);n.innerHTML='✓ Pagamento registado <button class="undo" data-undo="'+esc(id)+'">Anular</button>';noteT=setTimeout(()=>{n.textContent=''},7000)}
@@ -528,7 +528,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-10i';
+const APPV='2026-12-10j';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -573,11 +573,11 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 const busy={},subs={};
 function sub(id){if(!fs||subs[id])return;
   subs[id]=onSnapshot(doc(fs,'grupos',id),snap=>{
-    if(snap.exists()){const v=snap.data();if(v&&v.minV&&v.minV>APPV)showUpd();if(v&&Array.isArray(v.membros)&&Array.isArray(v.despesas)){const S={...clean(v),id},B=srvC[id];const back=guard(id,S,snap.metadata.fromCache);if(!snap.metadata.fromCache)srvC[id]=clean(S);groups[id]=pend[id]&&groups[id]?mergeG(S,groups[id],B):S;if(back.length)setTimeout(()=>restoreLost(id,back),0);if(pend[id]&&!snap.metadata.fromCache)setTimeout(()=>flush(id),0);if(!mine.includes(id))mine.push(id);if(pendingOpen===id)pendingOpen=null}}
+    if(snap.exists()){const v=snap.data();if(v&&v.minV&&v.minV>APPV)showUpd();if(v&&Array.isArray(v.membros)&&Array.isArray(v.despesas)){const S={...clean(v),id},B=srvC[id];const back=guard(id,S,snap.metadata.fromCache);if(!snap.metadata.fromCache)srvC[id]=clean(S);groups[id]=pend[id]&&groups[id]?mergeG(S,groups[id],B):S;if(back.length)setTimeout(()=>restoreLost(id,back),0);if(pend[id]&&!snap.metadata.fromCache)setTimeout(()=>flush(id),0);if(!mine.includes(id))mine.push(id);if(pendingOpen===id)pendingOpen=null;delete openErr[id]}}
     else if(!snap.metadata.fromCache&&!busy[id]){if(groups[id]||pendingOpen===id){delete groups[id];mine=mine.filter(x=>x!==id);if(pendingOpen===id){pendingOpen=null;cur=null}note('Este grupo não existe ou foi apagado.',5000)}}
     if(prof&&groups[id]&&!busy[id])setTimeout(()=>propagate(id),0);
     cache();if(!edit)render();else renderSoft()},
-  e=>{note('Sem acesso a este grupo ('+(e.code||'erro')+').',6000);delete subs[id]})}
+  e=>{delete subs[id];if(pendingOpen===id){openErr[id]=e.code||'erro';render()}else note('Sem acesso a este grupo ('+(e.code||'erro')+').',6000)})}
 function netNote(){const off=!navigator.onLine;document.body.classList.toggle('offline',off);const el=document.getElementById('offbar');if(el)el.hidden=true;const sb=document.getElementById('sync');if(sb){sb.title=off?'Sem internet: o que fizeres é enviado quando a rede voltar':'Atualizar';sb.setAttribute('aria-label',sb.title)}}
 addEventListener('online',()=>{netNote();note('De volta à rede: as alterações feitas sem rede foram enviadas.',4000)});addEventListener('offline',netNote);
 function renderSoft(){const sy=scrollY;render();scrollTo(0,sy)}
@@ -619,7 +619,7 @@ function fromHash(){const qs=new URLSearchParams(location.search).get('gs');cons
   const m=location.hash.match(/^#g=([a-z0-9]{12,40})$/);if(!m)return;const id=m[1];
   history.replaceState(history.state,'',location.pathname+location.search);
   if(!mine.includes(id))mine.push(id);cache();if(!cur)navPush('g');cur=id;tab='desp';showCur=null;rowCur={};
-  if(!groups[id])pendingOpen=id;sub(id);render();
+  if(!groups[id]){pendingOpen=id;pendAt=Date.now();delete openErr[id]}sub(id);render();
   if(!fs)note('A app ainda não está ligada ao Firebase (ver GUIA).',6000)}
 addEventListener('hashchange',fromHash);
 /* ---------- taxas de câmbio ao vivo (ExchangeRate-API, base EUR) ---------- */
@@ -769,8 +769,10 @@ async function autoRates(g0){let g=g0;if(!g||!rStale(g)||!meOf(g))return;const L
 var meAsk=false,pickC=null;
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#e-privb');if(!b||!edit)return;edit.priv=!edit.priv;b.classList.toggle('on',edit.priv);b.setAttribute('aria-pressed',edit.priv);b.textContent=edit.priv?'🙈 Privado':'👁️ Visível a todos'});
 app.addEventListener('click',ev=>{const t=ev.target.closest('#meswap');if(!t)return;const g=G();if(!g)return;if(gLocked(g)&&!isOwner(g))return;if(!meAsk){meAsk=true;render();setTimeout(()=>{if(meAsk){meAsk=false;render()}},4000);return}meAsk=false;if(tab==='conf'){navPop('conf');tab=confPrev||'desp'}claim(g,null);setMe(g.id,null);skipMe[g.id]=false;noAuto[g.id]=true;bkOpen=false;render()});
+app.addEventListener('click',ev=>{if(!ev.target.closest('#openretry')||!cur)return;delete openErr[cur];pendAt=Date.now();sub(cur);render()});
 function meBox(g,b){{const m0=meOf(g);if(m0&&!(g.claims||{})[m0]&&typeof claim==='function')setTimeout(()=>{if(!(g.claims||{})[m0])claim(g,m0)},0)}let me=meOf(g);
-  if(!me&&prof&&prof.nome&&!skipMe[g.id]&&!noAuto[g.id]){const p=g.membros.find(x=>norm(x.nome)===norm(prof.nome));if(p&&!takenBy(g,p.id)){setMe(g.id,p.id);me=p.id;setTimeout(render,0)}}
+  if(!me&&prof&&prof.nome&&!skipMe[g.id]&&!noAuto[g.id]){const p=g.membros.find(x=>norm(x.nome)===norm(prof.nome));if(p&&!takenBy(g,p.id)){setMe(g.id,p.id);me=p.id;setTimeout(render,0);setTimeout(()=>note('Entraste como '+p.nome+'. Não és tu? Toca em ⋮ → Trocar de pessoa.',6000),300)}}
+  if(!me&&user&&!prof&&!skipMe[g.id]&&Date.now()-authAt<3000){if(!profWT)profWT=setTimeout(()=>{profWT=null;render()},Math.max(50,3050-(Date.now()-authAt)));return `<div class="whoov" role="dialog" aria-modal="true"><div class="whobox"><div class="whoem">${esc(g.emoji||'✈️')}</div><h2>Bem-vindo a ${esc(g.nome)}</h2><p>Um momento…</p></div></div>`}
   if(me&&prof){const p=g.membros.find(x=>x.id===me);if(p){if(prof.emoji&&p.emoji!==prof.emoji){p.emoji=prof.emoji;setTimeout(()=>save(g),0)}if(prof.cor&&p.cor!==prof.cor&&!colTaken(g,prof.cor,p.id)){p.cor=prof.cor;setTimeout(()=>save(g),0)}}}
   if(me){const v=b[me],p=g.membros.find(x=>x.id===me);
     {const tr=transf(g,b),nm=a=>{const u=[...new Set(a)].map(k=>nome(g,k));return u.length>2?u.slice(0,2).join(', ')+' e mais '+(u.length-2):u.join(' e ')};
@@ -945,7 +947,7 @@ new MutationObserver(()=>enhanceCur(document.body)).observe(document.body,{child
 const allOpts=sel=>`<optgroup label="Mais usadas">${TOPC.map(m=>`<option value="${m}" ${m===sel?'selected':''}>${esc(curLabel(m))}</option>`).join('')}</optgroup><optgroup label="Todas as moedas">${ALLC.filter(m=>!TOPC.includes(m)).sort(byName).map(m=>`<option value="${m}">${esc(curLabel(m))}</option>`).join('')}</optgroup>`;
 
 function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}catch(e){}if(typeof cur!=='undefined'&&cur&&groups[cur]&&rStale(groups[cur])){const rk='r'+cur+Math.floor(Date.now()/36e5);if(!autoTried[rk]){autoTried[rk]=1;setTimeout(()=>autoRates(groups[cur]),1500)}}if(typeof cur!=='undefined'&&cur&&!autoTried[cur+today()]&&groups[cur]){autoTried[cur+today()]=1;setTimeout(()=>ensureIds(groups[cur]),800);setTimeout(()=>backupDay(cur),4000)}gateUpd();
-  if(cur&&!groups[cur]){if(pendingOpen===cur){$('#back').hidden=false;$('#title').textContent='A abrir o grupo…';$('#sub').textContent='';($('#hero').dataset.h='',$('#hero').innerHTML='');app.innerHTML='<p class="empty">A carregar…</p>';return}cur=null}
+  if(cur&&!groups[cur]){if(pendingOpen===cur){$('#back').hidden=false;$('#title').textContent='A abrir o grupo…';$('#sub').textContent='';($('#hero').dataset.h='',$('#hero').innerHTML='');const er=openErr[cur];app.innerHTML=er?`<div class="card" style="text-align:center;padding:22px"><div style="font-size:40px">😕</div><h3>Não consegui abrir este grupo</h3><p class="small">${er==='permission-denied'?'Pede a quem te convidou para te enviar o link outra vez.':'Verifica a internet e tenta outra vez.'}</p><button class="primary" id="openretry">Tentar outra vez</button></div>`:`<p class="empty">A carregar…${Date.now()-pendAt>8000?'<br><small>Está a demorar. Verifica se tens internet.</small>':''}</p>`;if(!er&&!slowT&&Date.now()-pendAt<=8000)slowT=setTimeout(()=>{slowT=null;render()},Math.max(50,8100-(Date.now()-pendAt)));return}cur=null}
   $('#back').hidden=!cur;{const av=$('#avatar');const sh=!cur&&!!user;av.hidden=!sh;if(sh){av.textContent=avL();av.style.background=(prof&&prof.cor)||''}}$('#more').hidden=!cur||(!!G()&&!meOf(G())&&G().membros.length>0);$('#more').classList.toggle('on',tab==='conf');if(tab==='conf')$('#more').hidden=true;$('#sync').hidden=$('#more').hidden;$('#conv').hidden=$('#more').hidden;$('#back').textContent=cur&&tab==='conf'?'‹ Voltar ao grupo':'‹ Todos os grupos';
   if(cur)document.querySelector('.top').classList.remove('home');
   if(!cur){
@@ -1512,8 +1514,8 @@ function acctSwitch(u){const own=lsGet(OWN,null);
     const c2=lsGet(LS+':'+u.uid,{})||{};mine.forEach(id=>{if(c2[id])groups[id]=c2[id]});lsSet(MY,mine);lsSet(MEK,meMap);cache();mine.forEach(id=>{sub(id);if(pend[id])flush(id)});
     setTimeout(()=>note('Conta trocada: estes são os grupos de '+(u.email||'esta conta')+'.',4000),300)}
   lsSet(OWN,u.uid)}
-if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}prof=null;clearTimeout(profT);if(u)acctSwitch(u);
-  if(!u){render();return}render();let first=true;
+if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;authAt=Date.now();if(profUnsub){profUnsub();profUnsub=null}prof=null;clearTimeout(profT);if(u)acctSwitch(u);
+  if(!u){render();return}mine.forEach(id=>{if(!subs[id])sub(id)});render();let first=true;
   profUnsub=onSnapshot(doc(fs,'perfis',u.uid),sn=>{const d=sn.exists()?sn.data():null;
     if(first){first=false;prof=d?{...d}:{nome:(u.displayName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
       const add=d?profMerge(d):0;cache();profSave(true);setTimeout(propagate,0);if(add)note(add===1?'1 grupo do teu perfil foi adicionado.':add+' grupos do teu perfil foram adicionados.',4000)}
