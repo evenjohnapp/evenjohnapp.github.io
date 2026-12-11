@@ -367,6 +367,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Inter","Helvetica Neue",
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#1E1E1B;--ink:#EDEAE3;--mut:#8F8B82;--line:#34332F;--pri:#EDEAE3;--onpri:#161614;--pri2:#2A2925;--fol:#161614;--weT:#1E1E1B;--fer:#E07A5F}.grid{border-top-color:var(--ink)}.day.today .dn{background:var(--ink);color:var(--bg)!important}.cwrap .cbar,.cwrap.p .cbar{background:repeating-linear-gradient(135deg,rgba(237,234,227,.12) 0 1px,transparent 1px 6px)!important}.tx{background:var(--ink)}}
 .day .dn{align-self:flex-start;display:inline-block;width:auto}.m2 h2{font-size:clamp(18px,5.4vw,24px)!important}#sum b{color:var(--ink)!important}
 .eub{margin-left:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;font:700 12px/1 system-ui,sans-serif;padding:4px 8px;letter-spacing:.04em;vertical-align:1px}
+#mov{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}#mov[hidden]{display:none}.movc{background:var(--card);border:1px solid var(--ink);padding:22px;max-width:360px}.movc b{font-size:18px}.movc p{margin:12px 0}.movc .btn.pri{display:block;text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
@@ -423,7 +424,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Inter","Helvetica Neue",
 </div>
 <div class="ov" id="ov"><div class="sheet" id="sh" role="dialog" aria-modal="true"></div></div><div class="ov ov2" id="ov2"><div class="sheet" id="sh2" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="upd" id="upd" hidden></div>
+<div class="upd" id="upd" hidden></div><div id="mov" hidden></div>
 
 <script>
 'use strict';
@@ -800,7 +801,8 @@ function renderCal(){$('#mt').innerHTML=MESES[vm]+' <span class="yr">'+vy+'</spa
     <div class="st"><b>1</b><div class="grow"><label for="onm" style="margin-top:0">O teu nome como aparece na escala</label><input type="text" id="onm" value="${esc(S.nome||'')}" placeholder="Ex.: Joao Osorio"></div></div>
     <div class="st"><b>2</b><div class="grow"><label style="margin-top:0">Importa a escala</label><label class="btn pri" for="pdf">Escolher PDF</label></div></div>
     <div class="st"><b>3</b><div class="grow"><p class="sm" style="margin:0">Confirma as horas e as cores dos turnos. É só da primeira vez.</p></div></div>
-    <p class="mut sm" style="margin:10px 0 0">Sem PDF? Toca num dia do calendário e escreve o turno.</p></div>`;
+    <p class="mut sm" style="margin:10px 0 0">Sem PDF? Toca num dia do calendário e escreve o turno.</p>
+    <p class="sm" style="margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)">Já usavas a app? <label for="bk" style="display:inline;text-decoration:underline;font-weight:700;cursor:pointer;margin:0">Repor cópia</label></p></div>`;
   const on=$('#onm');if(on)on.onchange=()=>{S.nome=on.value.trim();save()};
   renderComp();requestAnimationFrame(fitCal)}
 function fitCal(){const g=$('#grid');if(!g||$('#v-cal').hidden||$('#empty').innerHTML)return;const rows=Math.ceil(g.querySelectorAll('.day').length/7);if(!rows)return;
@@ -808,6 +810,9 @@ function fitCal(){const g=$('#grid');if(!g||$('#v-cal').hidden||$('#empty').inne
   const h=Math.max(64,Math.min(120,Math.floor(avail/rows)));g.style.setProperty('--dh',h+'px')}
 if((S.harm||0)<2){Object.entries(S.cod||{}).forEach(([c,o])=>{const h=harmOf(c,o.t);if(h)o.c=h});S.harm=2;try{save()}catch(e){}}
 addEventListener('resize',()=>fitCal());
+/* a app mudou de endereço */
+if(location.hostname==='evenjohnapp.github.io'){const m=$('#mov');m.hidden=false;m.innerHTML=`<div class="movc"><b>A app mudou de endereço</b><p>1. Guarda os teus dados: <button class="btn s" data-a="export">Guardar cópia</button></p><p>2. Abre a app nova, instala-a e toca em <b>Repor cópia</b>.</p><a class="btn pri" href="https://evenjohn-dev.github.io/horario/" target="_blank" rel="noopener">Abrir a app nova</a><p class="mut sm" style="margin:8px 0 0">Depois podes remover esta app do telemóvel.</p></div>`}
+
 let sAg=false;
 function goCal(dir){const i=S.cals.findIndex(c=>c.id===S.agSel),n=S.cals.length;S.agSel=S.cals[((i<0?0:i)+dir+n)%n].id;save();renderAg();const el=$('#agl .card');if(el){el.classList.add(dir>0?'sl-l':'sr-x');if(dir<0){el.classList.remove('sr-x');el.classList.add('sl-r')}}const t=$('#agl .atab.on');if(t)t.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
 function goM(dir){vm+=dir;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}render();['#grid','#agl'].forEach(q=>{const el=$(q);if(!el)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')})}
@@ -1238,7 +1243,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=113,NOVO='Ícone novo';
+const APPV=114,NOVO='A app tem um endereço novo';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
