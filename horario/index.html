@@ -1238,7 +1238,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=112,NOVO='Rendimento: € no rodapé do mês';
+const APPV=113,NOVO='Ícone novo';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
