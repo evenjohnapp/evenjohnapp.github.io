@@ -3,6 +3,7 @@
   "short_name": "Mealheiro",
   "description": "As tuas despesas do mês, de 21 a 20, e as tuas contas. Os dados ficam só no teu telemóvel.",
   "lang": "pt-PT",
+  "id": "/mealheiro/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
