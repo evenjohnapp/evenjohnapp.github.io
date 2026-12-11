@@ -369,6 +369,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Inter","Helvetica Neue",
 .eub{margin-left:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;font:700 12px/1 system-ui,sans-serif;padding:4px 8px;letter-spacing:.04em;vertical-align:1px}
 #mov{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);display:flex;align-items:center;justify-content:center;padding:20px}#mov[hidden]{display:none}.movc{background:var(--card);border:1px solid var(--ink);padding:22px;max-width:360px}.movc b{font-size:18px}.movc p{margin:12px 0}.movc .btn.pri{display:block;text-align:center;margin-top:14px}
 .onb .st b{background:var(--ink)!important;color:var(--bg)!important;border-radius:2px!important}
+.day.we{box-shadow:inset 0 3px 0 var(--ink)!important}
 </style>
 </head>
 <body>
@@ -1252,7 +1253,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=116,NOVO='Trocas: voltou a seta ⇄';
+const APPV=117,NOVO='Fins de semana com linha preta';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
