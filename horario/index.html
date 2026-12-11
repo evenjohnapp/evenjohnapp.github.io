@@ -366,6 +366,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Inter","Helvetica Neue",
 .empty2 svg{background:transparent!important;border:1px solid var(--line);border-radius:4px!important;stroke:var(--ink)!important}
 @media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#1E1E1B;--ink:#EDEAE3;--mut:#8F8B82;--line:#34332F;--pri:#EDEAE3;--onpri:#161614;--pri2:#2A2925;--fol:#161614;--weT:#1E1E1B;--fer:#E07A5F}.grid{border-top-color:var(--ink)}.day.today .dn{background:var(--ink);color:var(--bg)!important}.cwrap .cbar,.cwrap.p .cbar{background:repeating-linear-gradient(135deg,rgba(237,234,227,.12) 0 1px,transparent 1px 6px)!important}.tx{background:var(--ink)}}
 .day .dn{align-self:flex-start;display:inline-block;width:auto}.m2 h2{font-size:clamp(18px,5.4vw,24px)!important}#sum b{color:var(--ink)!important}
+.eub{margin-left:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;font:700 12px/1 system-ui,sans-serif;padding:4px 8px;letter-spacing:.04em;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -718,7 +719,7 @@ function acuMonth(c,y,m){const P=c.pay;if(!P||!P.t||!P.v)return null;const conf=
   return{n,h,bruto,irs,ss,liq:bruto-irs-ss}}
 function renderRend(){const el=$('#rend');if(!el)return;const r=RD();{const mp=$('#mpill');if(mp)mp.hidden=true}if(!r.base&&!S.cals.some(c=>isTu(c)&&acuMonth(c,vy,vm))){el.innerHTML=`<h2>€ Rendimento</h2><p class="mut sm" style="margin:0">Mete o salário em Definições → Rendimento.</p>`;return}
   const T=monthMoney(vy,vm),AC=S.cals.filter(isTu).map(c=>({c,a:acuMonth(c,vy,vm)})).filter(x=>x.a&&x.a.n),acL=AC.reduce((s2,x)=>s2+x.a.liq,0),L=(a,b,cl)=>`<div class="rl${cl?' '+cl:''}"><span>${a}</span><b>${b}</b></div>`,hh=x=>String(Math.round(x*100)/100).replace('.',',')+'h';
-  const EX=T.q+T.ex+T.pv+T.at+AC.reduce((s2,x)=>s2+x.a.bruto,0);{const mp=$('#mpill');if(mp){mp.hidden=false;mp.textContent='€ ••••• ›'}}el.innerHTML=`<details class="rdet rx"><summary><span>Recibo de ${MESES[vm].toLowerCase()} <small class="mut">· líquido</small></span><b>${eur(T.liq+acL)}</b></summary><details class="rdet" open><summary>Recibo com descontos</summary>
+  const EX=T.q+T.ex+T.pv+T.at+AC.reduce((s2,x)=>s2+x.a.bruto,0);{const sm=$('#sum span');if(sm&&!sm.querySelector('.eub'))sm.insertAdjacentHTML('beforeend','<button class="eub" data-a="rendv" aria-label="Rendimento do mês">€ ›</button>')}el.innerHTML=`<details class="rdet rx"><summary><span>Recibo de ${MESES[vm].toLowerCase()} <small class="mut">· líquido</small></span><b>${eur(T.liq+acL)}</b></summary><details class="rdet" open><summary>Recibo com descontos</summary>
   ${L('Vencimento base',eur(r.base))}${T.hgr?L(`Greve <small>(${String(Math.round(T.hgr*100)/100).replace('.',',')}h)</small>`,'− '+eur(T.gr)):''}${L(`Horas de qualidade <small>(${hh(T.hq.NU+T.hq.FD+T.hq.FN)}${T.mesVar!==vm?' de '+MESES[T.mesVar].toLowerCase():''})</small>`,eur(T.q))}${T.hex?L(`Horas extra <small>(${hh(T.hex)})</small>`,eur(T.ex)):''}${T.hpv?L(`Prevenção <small>(${hh(T.hpv)})</small>`,eur(T.pv)):''}${T.nat?L(`Atos / produção adicional <small>(${T.nat})</small>`,eur(T.at)):''}${L(`Subsídio de refeição <small>(${T.dref} dias${T.mesRef!==vm?' de '+MESES[T.mesRef].toLowerCase():''})</small>`,eur(T.ref))}
   ${L('Bruto',eur(T.bruto),'tot')}${L(`IRS <small>(tabela ${T.tab}${r.dep?', '+r.dep+' dep.':''})</small>`,'− '+eur(T.irs))}${L(`CGA / Seg. Social ${r.ss}%`,'− '+eur(T.ssv))}${r.adse?L(`ADSE ${String(r.adsePct).replace('.',',')}%`,'− '+eur(T.adsev)):''}${T.outros.map(o=>L(esc(o.n),'− '+eur(+o.v))).join('')}
   ${T.sub?`<h3 style="margin-top:14px">${T.sub.n}</h3>${L('Valor',eur(T.sub.v))}${L('IRS (retenção autónoma)','− '+eur(T.sub.irs))}${L('CGA / Seg. Social','− '+eur(T.sub.ss))}${T.sub.adse?L('ADSE','− '+eur(T.sub.adse)):''}`:''}
@@ -1237,7 +1238,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-const APPV=111,NOVO='Novo visual: minimalista, cores sóbrias';
+const APPV=112,NOVO='Rendimento: € no rodapé do mês';
 function showUpd(h){const u=$('#upd');u.innerHTML=h;u.hidden=false}
 $('#upd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u==='reload')location.reload();else $('#upd').hidden=true});
 try{const pv=+localStorage.getItem('horario.ver')||0;if(pv&&pv<APPV)showUpd(`<div class="t"><b>App atualizada</b>${NOVO}</div><button data-u="ok">OK</button>`);localStorage.setItem('horario.ver',APPV)}catch(e){}
