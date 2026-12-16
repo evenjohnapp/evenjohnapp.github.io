@@ -42,5 +42,20 @@
       "url": "https://play.google.com/store/apps/details?id=io.github.evenjohnapp"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Registar levantamento",
+      "short_name": "Levantamento",
+      "description": "Regista um levantamento de dinheiro no último grupo",
+      "url": "./?lev=1",
+      "icons": [
+        {
+          "src": "ej-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
