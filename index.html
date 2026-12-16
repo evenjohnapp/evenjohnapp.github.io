@@ -87,7 +87,7 @@ label input,label select{margin-top:6px;color:var(--ink)}
 .wal-h span:first-child{font-weight:600;white-space:nowrap}.wal-h small{flex:1;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .wal .lev{display:flex;gap:10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line)}.wal .lev>div{flex:1;min-width:0}
 .wal .actions,.wal>.small,.wform{padding:0 18px}.wal>.small{padding-bottom:14px}.wform{border-top:1px solid var(--line);padding-top:8px;padding-bottom:4px}
-.levc{margin:0 0 8px}.levnew{margin:4px 0 6px;padding:12px 14px;border-radius:16px;background:var(--lav)}.levnew .inline input{flex:1;min-width:0}.lvcur{align-self:center;white-space:nowrap;font-weight:600;color:var(--ink)}
+.levc{margin:0 0 8px}.levnew{margin:4px 0 6px;padding:12px 14px;border-radius:16px;background:var(--lav)}.levov{position:fixed;inset:0;z-index:80;background:rgb(22 45 80/.35);border:0;border-radius:0;min-height:0;padding:0;box-shadow:none}.levsh{position:fixed;left:0;right:0;bottom:0;z-index:81;margin:0;max-height:90vh;overflow:auto;padding:20px 20px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--bg);box-shadow:0 -8px 30px rgb(22 45 80/.2);animation:lvUp .22s ease}@keyframes lvUp{from{transform:translateY(30px);opacity:0}}.lvhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.lvhd h3{margin:0;font-size:22px}.lvread{margin:0!important;width:auto!important;min-height:40px;padding:0 14px;border-radius:999px;font-size:15px;white-space:nowrap}.levnew .inline input{flex:1;min-width:0}.lvcur{align-self:center;white-space:nowrap;font-weight:600;color:var(--ink)}
 input.sug{color:var(--mut);font-style:italic}
 .top{position:relative;overflow:hidden;transition:background .3s;background:transparent!important}
 body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 92% 8%,rgb(24 120 140/.13) 0 90px,transparent 91px),radial-gradient(circle at 108% 70%,rgb(255 214 196/.75) 0 120px,transparent 121px),radial-gradient(circle at -10% 105%,rgb(242 201 72/.28) 0 80px,transparent 81px),linear-gradient(160deg,#d6ecf0,#e9f3f1 60%,#f6f1e6)}
@@ -541,7 +541,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-10u';
+const APPV='2026-12-10v';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1200,6 +1200,14 @@ function pvHint(){const g=G(),e=edit,r=pvCalc();if(!r){const rx=parseFloat(Strin
 function rateRow(){const r=rateRow0();if(!r)return '';const e=edit,m=e.moeda,pm=e.pm||m,pv=pvT(e);
   const t=e.lev?'💵 Dinheiro':pm!==m?(pv>0?'💳 '+fmt(pv,pm):'💳 ≈ '+(()=>{const g=G(),r=parseFloat(String(e.rx||'').replace(',','.'));if(!(r>0&&e.total>0))return pm;const b=Math.round(e.total/r);return fmt(pm===g.base?b:Math.round(b*(g.taxas[pm]||1)/(g.taxas[g.base]||1)),pm)})()):(()=>{const r=parseFloat(String(e.rx||'').replace(',','.'));return r>0&&e.total>0?'≈ '+fmt(Math.round(e.total/r),G().base):'Taxa'})();
   const sn=e.lev?'':pm!==m?(pv>0?srcNote():''):rxNote();return `<details class="fxd" ${e.fxOpen?'open':''}><summary><span>${(()=>{const g=G(),tp=topPayer();return tp&&tp!==meOf(g)?'Como pagou '+esc(nome(g,tp))+'?':'Como pagaste?'})()}${sn?`<small class="fxsrc">${esc(sn)}</small>`:''}</span><b>${esc(t)}</b></summary>${r}</details>`}
+function levSheet(){sheet.querySelectorAll('.levov,.levsh').forEach(x=>x.remove());if(!edit||!edit.levNew)return;const g1=G(),m=edit.moeda,rd=(typeof canPhoto!=='undefined'&&canPhoto)||!!gkey()||!!aiKey();
+  sheet.insertAdjacentHTML('beforeend',`<button type="button" class="levov" data-levno="1" aria-label="Fechar"></button><div class="levnew levsh" role="dialog" aria-modal="true" aria-labelledby="lvT">
+   <div class="lvhd"><h3 id="lvT">💵 Levantamento</h3>${rd?`<label class="scan lvread"><input type="file" accept="image/*" data-lvfoto="1" hidden>📷 Ler talão</label>`:''}</div>
+   <p class="hint" style="margin:2px 0 10px">Ainda não registaste o levantamento. Fica na tua carteira e a conta usa a taxa real.</p><p class="hint" id="lv-scan" role="status"></p>
+   <label class="fx-l" for="lv-v">Quanto levantaste?</label><div class="inline" style="margin:0"><input id="lv-v" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(m)} ${esc(m)}</span></div>
+   <label class="fx-l" for="lv-p">Quanto te saiu da conta?</label><div class="inline" style="margin:0"><input id="lv-p" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(g1.base)} ${esc(g1.base)}</span></div>
+   <label class="fx-l" for="lv-f">Comissões <small style="color:var(--mut)">(se houver)</small></label><div class="inline" style="margin:0"><input id="lv-f" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(g1.base)} ${esc(g1.base)}</span></div>
+   <div class="actions" style="margin-top:14px"><button type="button" class="ghost" data-levno="1">Cancelar</button><button type="button" class="primary" data-levsave="1">Guardar levantamento</button></div></div>`)}
 function rateRow0(){if(edit&&edit.lev){const g0=G();if(!levsOf(g0,topPayer()).some(l=>l.id===edit.lev)){edit.lev='';edit.lvs='';if(edit.rxSrc==='lev'){edit.rx='';edit.rxSrc=''}}}const g=G(),e=edit,m=e.moeda;if(m===g.base)return '';
   const dk=e.data&&e.data<today()?dayRate(g,m,e.data):null,mk=typeof liveRate==='function'?liveRate(g,m):null;
   if(!e.rx){let r=null,src='';if(e.tx&&e.tx.b===g.base&&e.tx.m===m){r=e.tx.r;src='gravada'}else if(dk){r=dk;src='dia'}else if(g.taxas[m]&&g.taxas[g.base]){r=g.taxas[m]/g.taxas[g.base];src='grupo'}else if(mk){r=mk;src='mercado'}
@@ -1208,11 +1216,7 @@ function rateRow0(){if(edit&&edit.lev){const g0=G();if(!levsOf(g0,topPayer()).so
   const pm=e.pm||m,d=mktDate();
   const lo=levOpts();let h=`<div class="fx">`;
   {h+=`<div class="chips levc" style="margin-top:4px">${lo.map(x=>`<button type="button" class="pchip ${e.lev===x.l.id?'on':''}" data-lev="${esc(x.l.id)}">${levIc(x.l)} ${esc(levName(x.l))} ${esc(new Date(x.l.data+'T12:00').toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'}))} · sobram ${fmt(x.rest,x.l.m)}<small class="lvr">1 ${esc(g.base)} = ${fmtRate(x.l.r)} ${esc(x.l.m)}</small></button>`).join('')}<button type="button" class="pchip ${e.lev||e.levNew?'':'on'}" data-lev="">💳 Cartão</button>${lo.length?'':`<button type="button" class="pchip ${e.levNew?'on':''}" data-levnew="1">💵 Dinheiro</button>`}</div>`}
-  if(e.levNew&&!lo.length){const g1=G();return h+`<div class="levnew"><p class="hint" style="margin:2px 0 10px">Ainda não registaste o levantamento. Regista-o aqui: fica na tua carteira e a conta usa a taxa real.</p>${(typeof canPhoto!=='undefined'&&canPhoto)||!!gkey()||!!aiKey()?`<label class="scan alt" style="margin:0 0 6px"><input type="file" accept="image/*" data-lvfoto="1" hidden>📷 Ler talão do multibanco</label><p class="hint" id="lv-scan" role="status"></p>`:''}
-    <label class="fx-l" for="lv-v">Quanto levantaste?</label><div class="inline" style="margin:0"><input id="lv-v" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(m)} ${esc(m)}</span></div>
-    <label class="fx-l" for="lv-p">Quanto te saiu da conta?</label><div class="inline" style="margin:0"><input id="lv-p" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(g1.base)} ${esc(g1.base)}</span></div>
-    <label class="fx-l" for="lv-f">Comissões <small style="color:var(--mut)">(se houver)</small></label><div class="inline" style="margin:0"><input id="lv-f" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="lvcur">${flag(g1.base)} ${esc(g1.base)}</span></div>
-    <div class="actions" style="margin-top:12px"><button type="button" class="ghost" data-levno="1">Cancelar</button><button type="button" class="primary" data-levsave="1">Guardar levantamento</button></div></div></div>`}
+  if(e.levNew&&!lo.length){setTimeout(levSheet,0);return h+`</div>`}
   if(e.lev){const x=lo.find(y=>y.l.id===e.lev);if(x&&x.l.m!==m){
       return h+`<label class="fx-l" for="e-lv">Quanto saiu da conta ${esc(x.l.m)}?</label><div class="inline" style="margin:0"><input id="e-lv" inputmode="decimal" placeholder="0,00" value="${esc(e.lvs||'')}"><span style="white-space:nowrap">${flag(x.l.m)} ${esc(x.l.m)}</span></div><p class="hint" id="e-lvh">${lvHint()}</p></div>`}
     return h+`<p class="fx-sum">${fxSum()}</p>${x&&e.total>x.rest?`<p class="hint">⚠️ Esta despesa é maior do que o dinheiro que te sobra.</p>`:''}</div>`}
@@ -1372,13 +1376,13 @@ sheet.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t||!
     else it.who=it.who.includes(k)?it.who.filter(x=>x!==k):[...it.who,k];
     rebal('div');$('#e-items').innerHTML=itemsHTML();refresh();return}
   if(t.dataset.all){const side=t.dataset.all,rows=edit[side];G().membros.forEach(p=>{rows[p.id].on=true;rows[p.id].fix=false});rebal(side);$('#r-'+side).innerHTML=rowsHTML(side);$('#e-items').innerHTML=itemsHTML();refresh();return}
-  if(t.dataset&&t.dataset.lev!=null&&t.closest('#e-rate')){edit.levNew=false;setLev(t.dataset.lev);return}
-   if(t.dataset&&t.dataset.levnew&&t.closest('#e-rate')){edit.levNew=!edit.levNew;$('#e-rate').innerHTML=rateRow();refresh();if(edit.levNew)setTimeout(()=>{const i=$('#lv-v');if(i){i.focus();i.scrollIntoView({block:'center',behavior:'smooth'})}},60);return}
-   if(t.dataset&&t.dataset.levno&&t.closest('#e-rate')){edit.levNew=false;$('#e-rate').innerHTML=rateRow();refresh();return}
-   if(t.dataset&&t.dataset.levsave&&t.closest('#e-rate')){const g=G(),who=topPayer();if(!who)return;const m=edit.moeda,v=parse(($('#lv-v')||{}).value||''),pv=parse(($('#lv-p')||{}).value||''),fee=parse(($('#lv-f')||{}).value||'')||0;
+  if(t.dataset&&t.dataset.lev!=null&&t.closest('#e-rate')){edit.levNew=false;levSheet();setLev(t.dataset.lev);return}
+   if(t.dataset&&t.dataset.levnew&&t.closest('#e-rate')){edit.levNew=!edit.levNew;$('#e-rate').innerHTML=rateRow();refresh();if(edit.levNew)setTimeout(()=>{const i=$('#lv-v');if(i)i.focus()},80);else levSheet();return}
+   if(t.dataset&&t.dataset.levno){edit.levNew=false;levSheet();$('#e-rate').innerHTML=rateRow();refresh();return}
+   if(t.dataset&&t.dataset.levsave){const g=G(),who=topPayer();if(!who)return;const m=edit.moeda,v=parse(($('#lv-v')||{}).value||''),pv=parse(($('#lv-p')||{}).value||''),fee=parse(($('#lv-f')||{}).value||'')||0;
      if(!(v>0)||!(pv>0)){note('Escreve quanto levantaste e quanto te saiu da conta.',4000);return}
      const r=v/(pv+(fee>0?fee:0));g.cart=g.cart||{};const nl={id:uid(),tipo:'cash',data:edit.data||today(),m,v,pm:g.base,pv,fee:fee>0?fee:0,r};g.cart[who]=[...levsOf(g,who),nl];
-     if(!g.taxas[m]){g.taxas[m]=r*g.taxas[g.base];rLog(g,{k:'lev',ch:{[m]:[null,rP(r)]}})}save(g);edit.levNew=false;setLev(nl.id);note('💵 Levantamento guardado: 1 '+g.base+' = '+fmtRate(r)+' '+m+'.',3500);return}
+     if(!g.taxas[m]){g.taxas[m]=r*g.taxas[g.base];rLog(g,{k:'lev',ch:{[m]:[null,rP(r)]}})}save(g);edit.levNew=false;levSheet();setLev(nl.id);note('💵 Levantamento guardado: 1 '+g.base+' = '+fmtRate(r)+' '+m+'.',3500);return}
   if(t.id==='e-rxed'){edit.rxOpen=true;$('#e-rate').innerHTML=rateRow();const i=$('#e-rx');if(i)i.focus();return}
   if(t.dataset&&t.dataset.pm){setPm(t.dataset.pm);return}
   if(false){if(edit.pm===edit.moeda){edit.pv='';if(edit.rxSrc==='pago'){edit.rx='';edit.rxSrc=''}}else if(!edit.pv){const g=G(),r=parseFloat(String(edit.rx||'').replace(',','.')),rp=rateOf(g,edit.pm);if(r>0&&rp&&myAmt()>0){edit.pv=val(Math.round(myAmt()/r*rp));edit.pvSrc='auto'}}$('#e-rate').innerHTML=rateRow();refresh();const i=$('#e-pv');if(i)i.focus();return}
