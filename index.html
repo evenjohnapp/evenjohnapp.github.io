@@ -420,7 +420,7 @@ body.hasbar .whoov{padding-bottom:110px}#appbar{position:fixed;left:12px;right:1
 /* tutorial */
 .tut{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));animation:tutIn .25s ease}
 .tut-in{width:100%;max-width:400px;min-height:min(560px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
-.tut-skip{position:absolute;top:0;right:-8px;background:transparent;color:var(--mut);padding:0 10px;font-size:15px}
+.tut-skip{position:absolute;top:-6px;right:-12px;background:transparent;color:var(--mut);min-height:44px;min-width:64px;padding:0 14px;font-size:16px;font-weight:500}.tut-art svg.tut-logo{width:72%;height:72%}
 .tut-art{width:min(200px,52vw);aspect-ratio:1;margin:56px 0 28px;border-radius:40px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--lavd)}
 .tut-art svg{width:62%;height:62%}.tut-art .f{fill:var(--lav)}
 .tut h2{font-size:clamp(26px,7vw,32px);letter-spacing:-.01em;text-wrap:balance}
@@ -541,7 +541,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-10r';
+const APPV='2026-12-10s';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -2107,13 +2107,13 @@ function isOwner(g){const me=meOf(g);return !!me&&me===ownerOf(g)}
 const S='stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const P=[
  ['Bem-vindo à EvenJohn','Contas de grupo sem confusões. Para viagens, casa, jantares ou as contas do mês.',
-  `<svg viewBox="0 0 120 120"><rect x="22" y="30" width="62" height="74" rx="10" class="f" ${S}/><rect x="36" y="16" width="62" height="74" rx="10" fill="var(--card)" ${S}/><path d="M50 40h34M50 54h34M50 68h20" ${S}/></svg>`],
+  `<svg viewBox="0 0 100 100" class="tut-logo"><path d="M43.5 35.5V17.65A33 33 0 0 0 43.5 82.35V64.5M56.5 35.5V17.65A33 33 0 0 1 56.5 82.35V64.5" fill="none" stroke="#162d50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="35" y="41" width="30" height="5.6" rx="2.8" fill="#18788c"/><rect x="35" y="52.4" width="30" height="5.6" rx="2.8" fill="#18788c"/></svg>`],
  ['Cria um grupo','Dá-lhe um nome e junta as pessoas. Envia o link e cada um escolhe o seu nome.',
-  `<svg viewBox="0 0 120 120"><circle cx="34" cy="52" r="14" class="f" ${S}/><circle cx="60" cy="44" r="14" fill="var(--card)" ${S}/><circle cx="86" cy="52" r="14" class="f" ${S}/><path d="M42 92a18 18 0 0 1 36 0" ${S}/><path d="M50 100h20" ${S}/></svg>`],
+  `<svg viewBox="0 0 120 120"><g font-family="Inter,sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#fff"><circle cx="21" cy="50" r="17" fill="#18788c" stroke="var(--card)" stroke-width="3"/><text x="21" y="56">A</text><circle cx="48" cy="50" r="17" fill="#1f4a85" stroke="var(--card)" stroke-width="3"/><text x="48" y="56">B</text><circle cx="75" cy="50" r="17" fill="#c0603a" stroke="var(--card)" stroke-width="3"/><text x="75" y="56">C</text></g><circle cx="103" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3.5"/><path d="M103 43v14M96 50h14" ${S}/><path d="M50 98h7a8 8 0 0 0 0-16h-7a8 8 0 0 0 0 16zM63 82h7a8 8 0 0 1 0 16h-7" ${S}/><path d="M55 90h10" ${S}/></svg>`],
  ['Junta as despesas','Diz quem pagou, quanto e entre quem se divide. Podem pagar várias pessoas, em qualquer moeda.',
-  `<svg viewBox="0 0 120 120"><path d="M34 14h52v92l-9-6-9 6-8-6-8 6-9-6-9 6z" class="f" ${S}/><path d="M46 38h28M46 52h28M46 66h16" ${S}/><path d="M64 80h10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`],
+  `<svg viewBox="0 0 120 120"><path d="M60 60V22a38 38 0 0 1 32.9 57z" fill="#18788c" opacity=".9"/><path d="M60 60l32.9 19A38 38 0 0 1 27.1 79z" fill="#1f4a85" opacity=".85"/><path d="M58 62L25.1 81A38 38 0 0 1 58 24z" class="f" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="translate(-5 -3)"/><text x="38" y="58" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="currentColor" text-anchor="middle">€</text></svg>`],
  ['Acerta as contas','A app diz quem deve a quem, com o mínimo de transferências. Marca como pago e está feito.',
-  `<svg viewBox="0 0 120 120"><circle cx="30" cy="60" r="16" class="f" ${S}/><circle cx="90" cy="60" r="16" fill="var(--card)" ${S}/><path d="M50 60h22M64 52l8 8-8 8" ${S}/><path d="M84 60l5 5 9-10" ${S}/></svg>`]
+  `<svg viewBox="0 0 120 120"><g font-family="Inter,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#fff"><circle cx="26" cy="46" r="17" fill="#1f4a85"/><text x="26" y="51">B</text><circle cx="94" cy="46" r="17" fill="#18788c"/><text x="94" y="51">A</text></g><path d="M48 46h24M64 38l8 8-8 8" ${S}/><rect x="26" y="76" width="68" height="28" rx="14" fill="#2e9e6a"/><path d="M38 90l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="72" y="95" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Pago</text></svg>`]
 ];
 let i=0,el=null,x0=null;
 function draw(){const [t,d,s]=P[i],last=i===P.length-1;
@@ -2133,7 +2133,7 @@ window.tutOpen=function(){if(el)return;i=0;el=document.createElement('div');el.c
  el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(dx<0?1:-1)},{passive:true});
  document.addEventListener('keydown',key)};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tut-open]'))tutOpen()});
-setTimeout(()=>{try{if(localStorage.getItem('ej-tut'))return;if(location.hash||/[?&]gs?=/.test(location.search))return;const st=window.__ejSt&&window.__ejSt();if(st&&(st.cur||st.n))return;tutOpen()}catch(e){}},1200);
+const tutAuto=()=>{try{if(document.getElementById('splash'))return setTimeout(tutAuto,200);if(localStorage.getItem('ej-tut'))return;if(location.hash||/[?&]gs?=/.test(location.search))return;const st=window.__ejSt&&window.__ejSt();if(st&&(st.cur||st.n))return;tutOpen()}catch(e){}};setTimeout(tutAuto,1200);
 })();
 </script>
 </body>
