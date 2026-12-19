@@ -541,7 +541,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-11b';
+const APPV='2026-12-19a';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1055,8 +1055,7 @@ function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}cat
     <div class="card"><label>Moeda principal<select id="basecur">${curOpts(g,g.base)}</select></label>
     ${Object.keys(g.taxas).filter(m=>m!==g.base).map(m=>`<div class="inline"><span style="white-space:nowrap">1 ${flag(g.base)} ${esc(g.base)} =</span><input inputmode="decimal" data-rate="${esc(m)}" value="${String(+(g.taxas[m]/g.taxas[g.base]).toFixed(4)).replace('.',',')}"><span style="white-space:nowrap" title="${esc(curName(m))}">${flag(m)} ${esc(m)}</span></div>`).join('')}
     <form id="addc"><label>Juntar outra moeda<select id="ac">${otherOpts(g,'')}</select></label><div class="inline"><span style="white-space:nowrap">1 ${flag(g.base)} ${esc(g.base)} =</span><input id="acr" inputmode="decimal" placeholder="taxa"><span id="ac-code" style="white-space:nowrap"></span></div><div class="actions" style="margin-top:6px"><button>Adicionar moeda</button></div></form></div>
-    <h2 class="sec">📷 Leitura de recibos${ii('Cria uma chave grátis do Gemini em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (Create API key) e cola-a aqui. Fica ativa para toda a gente. No plano grátis a Google pode usar as fotos.')}</h2><div class="card">${(appKey||g.iaKey)?`<p class="small" style="margin-top:0">✅ Ativa para todos.</p><div class="actions" style="margin-top:6px"><button id="gkey-rm" type="button">Desligar a leitura de recibos</button></div>`:`
-    <div class="inline" style="margin:0"><input id="gkey" type="password" autocomplete="off" placeholder="Colar chave (AIza… ou AQ.…)" aria-label="Chave do Gemini"><button id="gkey-ok" type="button">Guardar</button></div>`}</div>
+    <h2 class="sec">📷 Leitura de recibos${ii('Tira uma foto ao recibo e a app preenche a despesa sozinha. Vale para todos os grupos.')}</h2><div class="card">${iaAdmin()?`<div class="inline" style="margin:0;justify-content:space-between"><span>${appKey?(iaOn?'✅ Ligada':'⏸️ Desligada'):'Sem chave'}</span>${appKey?`<button id="ia-tog" type="button">${iaOn?'Desligar':'Ligar'}</button>`:''}</div>${(!appKey||iaKeyOpen)?`<div class="inline" style="margin:8px 0 0"><input id="gkey" type="password" autocomplete="off" placeholder="Colar chave do Gemini" aria-label="Chave do Gemini"><button id="gkey-ok" type="button">Guardar</button></div>`:`<div class="actions" style="margin-top:8px"><button id="ia-key" type="button">Mudar chave</button></div>`}`:`<p class="small" style="margin:0">${(appKey&&iaOn)?'✅ Ligada':'Desligada'}</p>`}</div>
     ${bkHTML(g)}
     <div class="actions"><button id="expg">📤 Exportar grupo</button>${ro(g)?`<button id="arqg">${ARQ().includes(g.id)?'📤 Desarquivar':'📦 Arquivar grupo'}</button>`:''}<button id="leaveg">Sair do grupo</button><button class="danger" id="delg">${confirmDel===g.id?'Confirmar: apagar para todos':'Apagar grupo para todos'}</button></div><p class="small"></p>`}
   app.innerHTML=h;if(focusAdd){focusAdd=false;const a=$('#am');if(a)a.focus()}}
@@ -1452,8 +1451,9 @@ app.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)retu
     logH(g,'registou pagamento',{titulo:nome(g,de)+' → '+nome(g,para),total:amt,moeda:t.dataset.m,emoji:'🤝'});save(g);undoNote(pid)}
   else if(t.dataset.rm){if(!isOwner(g))return;{const p=g.membros.find(p=>p.id===t.dataset.rm);if(p)logH(g,'removeu do grupo',{titulo:p.nome,emoji:p.emoji})}g.mdel={...(g.mdel||{}),[t.dataset.rm]:Date.now()};g.membros=g.membros.filter(p=>p.id!==t.dataset.rm);save(g)}
   else if(t.id==='gkey-ok'){const v=($('#gkey').value||'').replace(/[^A-Za-z0-9._\-]/g,'');if(!v){note('Cola primeiro a chave.');return}
-    note('A testar a chave…');gemTest(v,false).then(ok=>{if(ok){appKey=v;setDoc(doc(fs,'grupos',CFG),{nome:'config',membros:[],despesas:[],iaKey:v}).catch(e=>note('Não consegui guardar: '+e.message,6000));samp=mkSamp();canPhoto=true;render();note('Leitura de recibos ativa para toda a gente ✅',4000)}else note('A chave não funcionou: '+(gErr||'confirma que a copiaste toda.'),7000)})}
-  else if(t.id==='gkey-rm'){appKey='';deleteDoc(doc(fs,'grupos',CFG)).catch(()=>{});if(g.iaKey){delete g.iaKey;save(g)}else render();try{localStorage.removeItem('contas-gemini')}catch(e){}samp=null;canPhoto=false}
+    note('A testar a chave…');gemTest(v,false).then(ok=>{if(ok){appKey=v;iaOn=true;iaKeyOpen=false;setDoc(doc(fs,'grupos',CFG),{nome:'config',membros:[],despesas:[],iaKey:v,ativo:true}).catch(e=>note('Não consegui guardar: '+e.message,6000));samp=mkSamp();canPhoto=true;render();note('Leitura de recibos ativa para toda a gente ✅',4000)}else note('A chave não funcionou: '+(gErr||'confirma que a copiaste toda.'),7000)})}
+  else if(t.id==='ia-tog'){if(!iaAdmin())return;const on=!iaOn;iaOn=on;setDoc(doc(fs,'grupos',CFG),{ativo:on},{merge:true}).catch(e=>note('Não consegui guardar: '+e.message,6000));iaApply();render();note(on?'Leitura de recibos ligada ✅':'Leitura de recibos desligada',3000)}
+  else if(t.id==='ia-key'){iaKeyOpen=true;render()}
   else if(t.id==='expg'){const data=JSON.stringify({formato:'contas-do-grupo',...clean(g),id:undefined,iaKey:undefined},null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=(g.nome||'grupo').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.json';document.body.appendChild(a);a.click();a.remove()}
   else if(t.id==='arqg'){const on=!ARQ().includes(g.id);setArq(g.id,on);note(on?'Grupo arquivado: fica em “📦 Arquivados”, no fim da lista de grupos.':'Grupo desarquivado.',3500);render()}
   else if(t.id==='leaveg'){forget(g.id);note('Saíste do grupo.',3000)}
@@ -1601,8 +1601,10 @@ async function toJpeg(f){const img=await loadImg(f);const k=Math.min(1,1280/Math
     if(!r2.ok)throw {code:r2.status===429?'rate_limited':r2.status===413?'image_rejected':'upstream_error'};return r2.json()}};
   canPhoto=true;if(edit&&!modal.hidden)drawEditor()}catch(e){}})();
 /* leitura de recibos grátis: Gemini da Google com chave guardada no telemóvel */
-const GK='contas-gemini';const CFG='app-config-leitura-ia';
-if(fs)try{onSnapshot(doc(fs,'grupos',CFG),sn=>{const d=sn.exists()?sn.data():null;appKey=(d&&d.iaKey)||'';if(cur&&tab==='conf')render()},()=>{})}catch(e){}
+const GK='contas-gemini';const CFG='app-config-leitura-ia';let iaOn=true,iaKeyOpen=false;
+const iaAdmin=()=>!!(user&&user.uid==='MmB5Qx9Qo0QgXloXRUh3NsR4Apg2');
+function iaApply(){if(gkey()||aiKey())setupGem();else{samp=null;canPhoto=false;if(edit&&!modal.hidden)drawEditor()}}
+if(fs)try{onSnapshot(doc(fs,'grupos',CFG),sn=>{const d=sn.exists()?sn.data():null;appKey=(d&&d.iaKey)||'';iaOn=!d||d.ativo!==false;iaApply();if(cur&&tab==='conf')render()},()=>{})}catch(e){}
 function aiKey(){try{return localStorage.getItem('ej-aikey')||''}catch(e){return ''}}
 function aiProv(k){k=String(k||'').trim();return /^(AIza|AQ\.)/.test(k)?'gemini':/^sk-ant-/.test(k)?'claude':/^sk-/.test(k)?'openai':null}
 const AIN={gemini:'Gemini (Google)',openai:'ChatGPT (OpenAI)',claude:'Claude (Anthropic)'};
@@ -1639,7 +1641,7 @@ async function aiPaste(){let v='';try{v=(await navigator.clipboard.readText()||'
 document.addEventListener('click',ev=>{const p=ev.target.closest&&ev.target.closest('#ai-paste');if(p){aiPaste();return}});
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#ai-del,#ai-help');if(!t)return;
   if(t.id==='ai-help'){aiHelp=!aiHelp;render()}else{try{localStorage.removeItem('ej-aikey')}catch(e){}aiSt=null;setupGem();render()}});
-function gkey(){let k='';const a=aiKey();if(aiProv(a)==='gemini')return a;if(appKey)return appKey;try{k=localStorage.getItem('contas-gemini')||''}catch(e){}if(!k){const g=typeof G==='function'&&cur?G():null;k=(g&&g.iaKey)||''}return k}
+function gkey(){let k='';const a=aiKey();if(aiProv(a)==='gemini')return a;if(appKey)return iaOn?appKey:'';try{k=localStorage.getItem('contas-gemini')||''}catch(e){}if(!k&&iaOn){const g=typeof G==='function'&&cur?G():null;k=(g&&g.iaKey)||''}return k}
 let gErr='';const GMODELS=['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash'];let gModel=lsGet('ej-gm',{})||{},noThink={};
 /* fb=true: usa o projeto Firebase (Firebase AI Logic, Gemini Developer API grátis); fb=false: chave pessoal do Gemini */
 /* lista de modelos atual da Google (os nomes mudam com o tempo) */
