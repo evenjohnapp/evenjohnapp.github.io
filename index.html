@@ -224,7 +224,7 @@ body.gated{overflow:hidden}
 .gbox{width:100%;max-width:360px;text-align:center}.glogo{width:96px;height:96px}
 .gbox h1{font-size:44px;font-weight:600;letter-spacing:-.03em;margin:10px 0 26px}.gbox h1 .tj{color:#18788c}
 .ginv{color:var(--mut);margin:0 0 14px;font-size:16px}.ginv b{color:var(--ink)}
-#glogin{width:100%;min-height:54px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+#glogin{width:100%;min-height:54px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}.gemail{width:100%;min-height:50px;margin-top:10px;font-size:16px}.gform{display:flex;flex-direction:column;gap:10px;margin-top:6px;text-align:left}.gform input{width:100%;min-height:50px;font-size:16px}.gform .primary{width:100%;min-height:52px;font-size:17px}.gor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin:8px 0 2px}.gor:before,.gor:after{content:'';flex:1;height:1px;background:var(--line)}.gerr{margin:0;color:#c0392b;font-size:14px}.glinks{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mut)}.glinks .lnk{background:none;border:0;padding:6px 2px;min-height:0;color:#18788c;font-size:14px;box-shadow:none;text-decoration:underline}
 .ii{position:relative;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;min-height:0;min-width:0;padding:0;margin:0 0 0 7px;border-radius:50%;background:transparent;border:1.4px solid currentColor;color:var(--mut);opacity:.7;font:italic 600 11px/1 Georgia,'Times New Roman',serif;vertical-align:middle;box-shadow:none;flex:none}
 .ii::after{content:'';position:absolute;inset:-12px}.ii.on{opacity:1;color:var(--lavd)}
 #iib{position:fixed;z-index:50;max-width:250px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12.5px;line-height:1.4;font-style:italic;box-shadow:0 8px 24px rgb(22 45 80/.16)}
@@ -446,7 +446,7 @@ body.hasbar .whoov{padding-bottom:110px}#appbar{position:fixed;left:12px;right:1
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,deleteDoc,onSnapshot,getDoc,runTransaction,getDocFromServer,collection,query,where,getDocs,documentId,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,deleteUser,reauthenticateWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,deleteUser,reauthenticateWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,updateProfile,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {firebaseConfig} from "./config.js";
 {
 const DEF_RATES={EUR:1,USD:1.098,CRC:489.3,GBP:0.837,BRL:6.476};
@@ -541,7 +541,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-11a';
+const APPV='2026-12-11b';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1529,7 +1529,7 @@ function profCard(){if(!auth)return '';
   ${prefsHTML()}<div class="actions" style="margin-top:16px"><button id="logout">🚪 Sair da conta</button><button class="primary" id="pfclose">Feito</button></div><button class="delacc" id="delacc">${delAsk?'Confirmar: apagar conta':'Apagar a minha conta'}</button></div></div>`}
 var delAsk=false;
 async function delAccount(){const u=user;if(!u)return;try{try{await deleteDoc(doc(fs,'perfis',u.uid))}catch(e){}
-  try{await deleteUser(u)}catch(e){if(e&&e.code==='auth/requires-recent-login'){const pr=new GoogleAuthProvider();await reauthenticateWithPopup(u,pr);await deleteUser(u)}else throw e}
+  try{await deleteUser(u)}catch(e){if(e&&e.code==='auth/requires-recent-login'){if((u.providerData||[]).some(x=>x.providerId==='google.com')){const pr=new GoogleAuthProvider();await reauthenticateWithPopup(u,pr)}else{const pw=prompt('Para apagar a conta, escreve a tua palavra-passe:');if(!pw)return;await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw))}await deleteUser(u)}else throw e}
   profOpen=false;note('Conta apagada. Os grupos continuam neste telemóvel.',5000)}catch(e){note('Não consegui apagar a conta ('+(e&&e.code||'erro')+').',6000)}}
 function avL(){const n=(prof&&prof.nome)||(user&&(user.displayName||user.email))||'?';return (n.trim()[0]||'?').toUpperCase()}
 function pfBank(){const b=prof.banco||{},rv=b.tipo==='revolut',pl=b.plano||'standard';
@@ -1561,7 +1561,7 @@ function acctSwitch(u){const own=lsGet(OWN,null);
 if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;authAt=Date.now();if(profUnsub){profUnsub();profUnsub=null}prof=null;clearTimeout(profT);if(u)acctSwitch(u);
   if(!u){render();return}mine.forEach(id=>{if(!subs[id])sub(id)});render();let first=true;
   profUnsub=onSnapshot(doc(fs,'perfis',u.uid),sn=>{const d=sn.exists()?sn.data():null;
-    if(first){first=false;prof=d?{...d}:{nome:(u.displayName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
+    if(first){first=false;prof=d?{...d}:{nome:(u.displayName||lgName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
       const add=d?profMerge(d):0;cache();profSave(true);setTimeout(propagate,0);if(add)note(add===1?'1 grupo do teu perfil foi adicionado.':add+' grupos do teu perfil foram adicionados.',4000)}
     else if(d){prof={...prof,nome:d.nome,emoji:d.emoji,cor:d.cor,banco:d.banco,saiu:d.saiu||prof.saiu};const add=profMerge(d);if(add){cache();note(add===1?'Novo grupo adicionado.':add+' grupos novos adicionados.',3500)}}
     if(!edit)render()},e=>{note('Não consegui abrir o perfil ('+(e.code||'erro')+'). Vê as regras do Firestore.',7000)})})}
@@ -1932,11 +1932,41 @@ function catDraw(){const g=G(),ov=document.getElementById('ppov');if(!g||!catOpe
 
 /* ---------- entrar primeiro (login obrigatório) ---------- */
 
+let lgMode='',lgErr='',lgName='',lgEm='',lgBusy=false;
+function lgKeep(){const e=document.getElementById('g-em'),n=document.getElementById('g-nm');if(e)lgEm=e.value;if(n)lgName=n.value}
+function gEmailHTML(){if(!lgMode)return `<button type="button" class="ghost gemail" id="gemail">✉️ Entrar com email</button>`;
+  const up=lgMode==='up',rs=lgMode==='reset';
+  return `<form class="gform" novalidate><div class="gor"><span>com email</span></div>
+   ${up?`<input id="g-nm" autocomplete="given-name" placeholder="O teu nome" value="${esc(lgName)}" maxlength="40">`:''}
+   <input id="g-em" type="email" inputmode="email" autocomplete="email" placeholder="Email" value="${esc(lgEm)}" autocapitalize="off" spellcheck="false">
+   ${rs?'':`<input id="g-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Palavra-passe (mín. 6)':'Palavra-passe'}">`}
+   ${lgErr?`<p class="gerr" role="alert">${esc(lgErr)}</p>`:''}
+   <button class="primary" id="gsub" type="submit"${lgBusy?' disabled':''}>${rs?'Enviar email para mudar':up?'Criar conta':'Entrar'}</button>
+   <p class="glinks">${up||rs?`<button type="button" class="lnk" data-gm="in">Já tenho conta</button>`:`<button type="button" class="lnk" data-gm="up">Criar conta</button> · <button type="button" class="lnk" data-gm="reset">Esqueci-me da palavra-passe</button>`}</p></form>`}
+async function doEmail(){if(lgBusy)return;lgKeep();const em=(lgEm||'').trim(),pwI=document.getElementById('g-pw'),pw=pwI?pwI.value:'',nm=(lgName||'').trim();
+  const fail=m=>{lgErr=m;lgBusy=false;gateUpd()};
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return fail('Esse email não parece certo.');
+  if(lgMode==='up'&&!nm)return fail('Escreve o teu nome.');
+  if(lgMode!=='reset'&&pw.length<6)return fail('A palavra-passe tem de ter pelo menos 6 caracteres.');
+  lgBusy=true;lgErr='';gateUpd();
+  try{if(lgMode==='reset'){await sendPasswordResetEmail(auth,em);lgBusy=false;lgMode='in';lgErr='';gateUpd();note('📧 Enviámos um email para '+em+' para mudares a palavra-passe. Vê também o spam.',8000);return}
+    if(lgMode==='up'){lgName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);try{await updateProfile(c.user,{displayName:nm})}catch(e){}}
+    else await signInWithEmailAndPassword(auth,em,pw);
+    lgBusy=false;lgMode='';lgErr=''}
+  catch(e){const c=e&&e.code||'';
+    fail(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials'?'Email ou palavra-passe errados. Se entraste antes com Google, usa o botão Google.'
+     :c==='auth/email-already-in-use'?'Já existe uma conta com este email. Entra com a palavra-passe ou com Google.'
+     :c==='auth/weak-password'?'A palavra-passe tem de ter pelo menos 6 caracteres.'
+     :c==='auth/invalid-email'?'Esse email não parece certo.'
+     :c==='auth/too-many-requests'?'Muitas tentativas. Espera um pouco e tenta outra vez.'
+     :c==='auth/network-request-failed'?'Sem internet. Tenta outra vez.'
+     :c==='auth/operation-not-allowed'?'O login por email ainda não está ligado.':'Não consegui entrar ('+(c||'erro')+').')}}
 function gateUpd(){let gt=document.getElementById('gate');const need=!!auth&&!user;
   if(!need){if(gt)gt.remove();document.body.classList.remove('gated');return}
-  if(!gt){gt=document.createElement('div');gt.id='gate';document.body.appendChild(gt);gt.addEventListener('click',ev=>{if(ev.target.closest('#glogin'))doLogin()})}
+  if(!gt){gt=document.createElement('div');gt.id='gate';document.body.appendChild(gt);gt.addEventListener('click',ev=>{if(ev.target.closest('#glogin'))doLogin();else if(ev.target.closest('#gemail')){lgMode='in';lgErr='';gateUpd();setTimeout(()=>{const i=document.getElementById('g-em');if(i)i.focus()},50)}else{const m=ev.target.closest('[data-gm]');if(m){lgKeep();lgMode=m.dataset.gm;lgErr='';gateUpd()}}});
+    gt.addEventListener('submit',ev=>{ev.preventDefault();doEmail()})}
   document.body.classList.add('gated');const inv=cur||pendingOpen,gn=cur&&groups[cur]?groups[cur].nome:'';
-  const html=`<div class="gbox">${GLOGO}<h1>Even<span class="tj">John</span></h1>${authReady?`${inv?`<p class="ginv">${gn?'Foste convidado para <b>'+esc(gn)+'</b>':'Foste convidado para um grupo'}</p>`:''}<button class="primary" id="glogin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>Entrar com Google</button>`:'<p class="ginv">A abrir…</p>'}</div>`;
+  const html=`<div class="gbox">${GLOGO}<h1>Even<span class="tj">John</span></h1>${authReady?`${inv?`<p class="ginv">${gn?'Foste convidado para <b>'+esc(gn)+'</b>':'Foste convidado para um grupo'}</p>`:''}<button class="primary" id="glogin"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>Entrar com Google</button>${gEmailHTML()}`:'<p class="ginv">A abrir…</p>'}</div>`;
   if(gt.dataset.h!==html){gt.innerHTML=html;gt.dataset.h=html}}
 /* ---------- ⓘ explicações ---------- */
 function iiClose(){const b=document.getElementById('iib');if(b)b.remove();document.querySelectorAll('.ii.on').forEach(x=>x.classList.remove('on'))}
