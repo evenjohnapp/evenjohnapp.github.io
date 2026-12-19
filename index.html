@@ -322,7 +322,7 @@ html[data-theme=dark] .mrow input:disabled{opacity:.7}
 .exb i{display:block;width:70%;max-width:34px;background:var(--lavd);border-radius:8px 8px 3px 3px;min-height:3px}.exb:active i{opacity:.7}
 .exb small{font-size:11px;color:var(--mut)}.exv{font-size:10.5px;color:var(--mut);white-space:nowrap}
 .exav{position:absolute;left:0;right:0;bottom:calc(19px + 132px * var(--avf));border-top:1.5px dashed var(--peachd);pointer-events:none;opacity:.7}
-.mineseg{display:flex;margin:12px 0 0}.mineseg button{flex:1;min-height:38px;font-size:13.5px;padding:0 6px;white-space:nowrap}.mineseg+.srch{margin-top:10px}
+.mineseg{display:flex;margin:12px 0 0}.mineseg button{flex:1;min-height:38px;font-size:13.5px;padding:0 6px;white-space:nowrap}.mineseg+.srch{margin-top:10px}.srow{display:flex;gap:8px;align-items:center}.srow input{flex:1;min-width:0}.mineseg.mini{margin:0;flex:none}.mineseg.mini button{flex:none;min-height:40px;padding:0 12px}#sub:has(.mems){display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shr.shr-s{width:auto!important;margin:0!important;min-height:34px;padding:0 14px;border-radius:999px;font-size:14px;box-shadow:none;border:1.5px solid var(--line)}
 .item.notme{opacity:.5;box-shadow:none}.item.notme .ic{filter:grayscale(1)}
 .pagatog{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-weight:500;color:var(--ink)}.pagatog input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--lavd)}
 .pgtag{font-size:11px;font-weight:600;background:var(--lav);color:var(--lavd);border-radius:999px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
@@ -541,7 +541,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-19b';
+const APPV='2026-12-19c';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1008,8 +1008,8 @@ function render(){try{Object.values(groups||{}).forEach(seenInit);appBadge()}cat
     return}
   const g=G(),b=saldos(g),sc=showCur&&g.taxas[showCur]?showCur:g.base;
   $('#title').textContent=(g.emoji?g.emoji+' ':'')+g.nome;
-  {const ow=typeof ownerOf==='function'?ownerOf(g):null,me=meOf(g),mk=iiK(g.membros.map(p=>`<div class="mrw">${avP(g,p,'sm')} ${esc(p.nome)}${p.id===me?' <span class="tg">tu</span>':''}${p.id===ow?' <span class="tg">criou</span>':''}</div>`).join(''));$('#sub').innerHTML=`<button type="button" class="mems" data-ii="${mk}" aria-label="Ver pessoas do grupo"><span class="avs">${g.membros.slice(0,6).map(p=>`<span class="av" style="background:${colOf(p)}">${esc(iniMap(g)[p.id])}</span>`).join('')}${g.membros.length>6?`<span class="av avm">+${g.membros.length-6}</span>`:''}</span></button>`}
-  {const hh=`<button class="shr" id="share">👥 Convidar</button>${meBox(g,b)}`,he=$('#hero');if(he.dataset.h!==hh||!he.innerHTML){he.innerHTML=hh;he.dataset.h=hh}}
+  {const ow=typeof ownerOf==='function'?ownerOf(g):null,me=meOf(g),mk=iiK(g.membros.map(p=>`<div class="mrw">${avP(g,p,'sm')} ${esc(p.nome)}${p.id===me?' <span class="tg">tu</span>':''}${p.id===ow?' <span class="tg">criou</span>':''}</div>`).join(''));$('#sub').innerHTML=`<button type="button" class="mems" data-ii="${mk}" aria-label="Ver pessoas do grupo"><span class="avs">${g.membros.slice(0,6).map(p=>`<span class="av" style="background:${colOf(p)}">${esc(iniMap(g)[p.id])}</span>`).join('')}${g.membros.length>6?`<span class="av avm">+${g.membros.length-6}</span>`:''}</span></button><button class="shr shr-s" id="share">👥 Convidar</button>`}
+  {const hh=`${meBox(g,b)}`,he=$('#hero');if(he.dataset.h!==hh||!he.innerHTML){he.innerHTML=hh;he.dataset.h=hh}}
   if(!meOf(g)&&g.membros.length){app.innerHTML='';return}
   if(tab==='conf'){$('#title').textContent='⚙️ Definições';$('#sub').textContent=(g.emoji?g.emoji+' ':'')+g.nome;($('#hero').dataset.h='',$('#hero').innerHTML='')}
   const tabs=[['desp','Despesas'],['res','Resumo'],['sald','Saldos']];
@@ -1513,7 +1513,7 @@ app.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,g=G();
 
 groups=lsGet(LS,{});
 setTimeout(()=>{try{const bk=JSON.parse(sessionStorage.getItem('ej-back')||'null');sessionStorage.removeItem('ej-back');if(bk&&bk.cur&&groups[bk.cur]&&!cur){navPush('g');cur=bk.cur;tab=bk.tab||'desp';render()}}catch(e){}},0);
-$('#hero').addEventListener('click',async ev=>{if(!ev.target.closest('#share')||!G())return;
+document.addEventListener('click',async ev=>{if(!ev.target.closest||!ev.target.closest('#share')||!G())return;
   const url=location.origin+location.pathname+'#g='+cur,g=G();
   if(navigator.share){try{await navigator.share({title:g.nome,text:'Junta-te ao grupo “'+g.nome+'” no EvenJohn',url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);note('Link copiado. Envia-o aos teus amigos.',3500)}catch(e){note(url,15000)}});
@@ -2088,13 +2088,13 @@ let qStr='';
 var mineOnly=(()=>{try{const v=localStorage.getItem('ej-mine');return v==='0'?'0':v==='2'?'2':'1'}catch(e){return '1'}})();
 function inMine(g,d,me){return d.pag[me]>0||d.div[me]>0||(d.div[me]&&d.div[me].on)}
 function mineOk(g,d){const me=meOf(g);if(!me||mineOnly==='0')return true;const so=soloOf(d)===me;return mineOnly==='2'?so:(inMine(g,d,me)&&!so)}
-function mineHTML(g){const me=meOf(g);if(!me||!g.despesas.length)return '';const so=g.despesas.filter(d=>soloOf(d)===me).length,n=g.despesas.filter(d=>inMine(g,d,me)&&soloOf(d)!==me).length,t=g.despesas.filter(d=>!hidN(g,d)).length;
+function mineHTML(g,sm){const me=meOf(g);if(!me||!g.despesas.length)return '';const so=g.despesas.filter(d=>soloOf(d)===me).length,n=g.despesas.filter(d=>inMine(g,d,me)&&soloOf(d)!==me).length,t=g.despesas.filter(d=>!hidN(g,d)).length;
   if(!so&&mineOnly==='2')mineOnly='1';const b=(v,l)=>`<button type="button" data-mine="${v}" aria-pressed="${mineOnly===v}">${l}</button>`;
-  return `<div class="seg mineseg">${b('1','Comigo · '+n)}${so?b('2','👤 Só minhas · '+so):''}${b('0','Todas · '+t)}</div>`}
+  return sm?`<div class="seg mineseg mini">${b('1','Comigo')}${so?b('2','👤'):''}${b('0','Todas')}</div>`:`<div class="seg mineseg">${b('1','Comigo · '+n)}${so?b('2','👤 Só minhas · '+so):''}${b('0','Todas · '+t)}</div>`}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-pg]');if(!t||!edit)return;ev.preventDefault();edit.pg=edit.pg||{};const k=t.dataset.pg;if(edit.pg[k])delete edit.pg[k];else edit.pg[k]=1;const rd=document.getElementById('r-div');if(rd)rd.innerHTML=rowsHTML('div');pgNow(k)});
 function pgNow(k){const g=G();if(!g||!edit||!edit.id||ro(g))return;const d=g.despesas.find(x=>x.id===edit.id);if(!d)return;const pg={...(d.pg||{})};if(edit.pg[k])pg[k]=1;else delete pg[k];if(d.paga){Object.keys(d.div).forEach(j=>{if(d.div[j]>0&&!(d.pag[j]>0)&&j!==k)pg[j]=1});delete d.paga}if(Object.keys(pg).length)d.pg=pg;else delete d.pg;d.u=Date.now();d.pgT={...(d.pgT||{}),[k]:d.u};logH(g,'mudou',d,(edit.pg[k]?'marcou como pago: ':'tirou o pago: ')+nome(g,k));save(g);note(edit.pg[k]?'✓ '+nome(g,k)+' — pago, guardado.':'Pago retirado, guardado.',2200)}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-mine]');if(!t)return;mineOnly=t.dataset.mine;try{localStorage.setItem('ej-mine',mineOnly)}catch(e){}render()});
-function searchHTML(g){return (ro(g)?`<button type="button" class="robar" id="fim-open">🏁 Contas fechadas · só leitura ›</button>`:'')+mineHTML(g)+(g.despesas.length>5?`<div class="srch"><input id="q" type="search" placeholder="🔍 Procurar despesa ou pessoa…" value="${esc(qStr)}" autocomplete="off"></div>`:'')}
+function searchHTML(g){return (ro(g)?`<button type="button" class="robar" id="fim-open">🏁 Contas fechadas · só leitura ›</button>`:'')+(g.despesas.length>5?`<div class="srch srow"><input id="q" type="search" placeholder="🔍 Procurar…" aria-label="Procurar despesa ou pessoa" value="${esc(qStr)}" autocomplete="off">${mineHTML(g,1)}</div>`:mineHTML(g))}
 const nrm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function matchQ(g,d){if(!qStr.trim())return true;const q=nrm(qStr.trim());const who=[...Object.keys(d.pag),...Object.keys(d.div)].map(k=>nome(g,k)).join(' ');
   return nrm(d.titulo).includes(q)||nrm(who).includes(q)||nrm(d.data).includes(q)||nrm(d.moeda).includes(q)}
