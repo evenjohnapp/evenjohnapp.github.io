@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trono">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f8b7e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Trono &amp; Travesseiro</title>
+<meta name="claude:search" content="Uma app divertida e propositadamente kitsch para registar idas à casa de banho com a escala de Bristol, colheres de psílio, copos de água e o sono. Tem ilustrações fofas, um calendário mensal com emojis, medalhas para desbloquear e frases cómicas. Parece um diário de saúde de brincadeira, verde-água e dourado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#effbf9,#0f2523);--card:light-dark(#fff,#173532);--ink:light-dark(#173f3c,#e6fbf7);--mute:light-dark(#4f7d78,#9fd0c9);--line:light-dark(#bfeee6,#2a524d);--pink:#0f8b7e;--gold:#ffc83d;--brown:#8a5230;--blue:#3d5afe}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle,light-dark(#c9f1ea,#1d3d39) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Lobster,cursive;font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,textarea{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;width:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:24px;padding:18px;margin:16px 0;box-shadow:6px 6px 0 var(--pink)}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--pink);color:#fff;font-weight:900;padding:10px 18px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.alt{background:var(--gold);color:#173f3c}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border-color:var(--line)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pink);border-bottom:4px solid var(--ink);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 8px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 70%,#ffffff22 0 10deg,transparent 10deg 20deg)}
+header .wrap{position:relative;text-align:center}
+header h1{font-size:clamp(34px,9vw,50px);text-shadow:3px 3px 0 #173f3c;color:#fff}
+.hero{width:min(100%,380px);display:block;margin:4px auto 0;filter:drop-shadow(0 6px 0 #0002)}
+.hi{font-weight:900;font-size:18px;margin:4px 0 0}
+.quote{background:#fff;color:#173f3c;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;margin:10px auto 8px;max-width:440px;font-weight:700;position:relative}
+.quote::before{content:"Frase do dia";display:block;font-family:Lobster;color:var(--pink);font-size:18px}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:105px 200px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.tw{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+</style>
+<header>
+<div class="wrap">
+<h1>Trono &amp; Travesseiro</h1>
+<svg class="hero" viewBox="0 0 340 230" role="img" aria-label="Um cocó sorridente de coroa ao lado de uma sanita cor-de-rosa">
+<g fill="#ffc83d" class="tw"><path d="M30 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M175 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M320 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+<g fill="#fff" opacity=".9"><path d="M160 70c-6-8-18-2-12 8l12 10 12-10c6-10-6-16-12-8z"/><path d="M28 120c-4-6-13-1-9 6l9 7 9-7c4-7-5-12-9-6z"/></g>
+<rect x="205" y="28" width="100" height="82" rx="16" fill="#fff" stroke="#173f3c" stroke-width="4"/>
+<rect x="238" y="42" width="34" height="9" rx="4.5" fill="#ffc83d" stroke="#173f3c" stroke-width="3"/>
+<path d="M183 120h134q0 52-50 64l6 32h-40l6-32q-56-12-56-64z" fill="#fff" stroke="#173f3c" stroke-width="4"/>
+<ellipse cx="250" cy="120" rx="74" ry="17" fill="#8be6da" stroke="#173f3c" stroke-width="4"/>
+<ellipse cx="250" cy="120" rx="46" ry="8" fill="#173f3c" opacity=".25"/>
+<g class="bob">
+<ellipse cx="105" cy="196" rx="62" ry="24" fill="#8a5230" stroke="#173f3c" stroke-width="4"/>
+<ellipse cx="105" cy="164" rx="48" ry="21" fill="#9a5e38" stroke="#173f3c" stroke-width="4"/>
+<ellipse cx="105" cy="136" rx="34" ry="17" fill="#a86a42" stroke="#173f3c" stroke-width="4"/>
+<path d="M76 126l6-32 14 17 9-24 9 24 14-17 6 32z" fill="#ffc83d" stroke="#173f3c" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="105" cy="112" r="4" fill="#ff7a66"/><circle cx="88" cy="116" r="3" fill="#3d5afe"/><circle cx="122" cy="116" r="3" fill="#3d5afe"/>
+<circle cx="89" cy="160" r="10" fill="#fff" stroke="#173f3c" stroke-width="3"/><circle cx="121" cy="160" r="10" fill="#fff" stroke="#173f3c" stroke-width="3"/>
+<circle cx="91" cy="162" r="5" fill="#173f3c"/><circle cx="123" cy="162" r="5" fill="#173f3c"/>
+<circle cx="93" cy="159" r="1.8" fill="#fff"/><circle cx="125" cy="159" r="1.8" fill="#fff"/>
+<ellipse cx="74" cy="176" rx="8" ry="5" fill="#ff9e8a"/><ellipse cx="136" cy="176" rx="8" ry="5" fill="#ff9e8a"/>
+<path d="M93 178q12 13 24 0" fill="#ff7a66" stroke="#173f3c" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>
+<p class="hi" id="hi">Olá, majestade!</p>
+<div class="quote" id="quote"></div>
+</div>
+</header>
+
+<style>
+.big{display:block;width:100%;font-family:Lobster;font-size:40px;padding:14px;background:var(--gold);color:#173f3c;border:4px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink);transition:transform .1s}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:8px;text-align:center}
+.stat b{display:block;font-size:30px;font-family:Lobster;font-weight:400;color:var(--pink);line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.ctr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;text-align:center;flex:1}
+.ctr button{background:var(--pink);color:#fff;font-size:24px;font-weight:900;border:3px solid var(--ink);padding:0}
+.ctr b{font-size:28px;font-family:Lobster;font-weight:400}
+.warn{background:#ffe48a;color:#173f3c;border:2px dashed #173f3c;border-radius:14px;padding:8px 12px;font-weight:700;margin-top:10px}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:2px dotted var(--line)}
+.list svg{width:54px;flex:none}
+</style>
+<main class="wrap">
+<section id="v-trono">
+<div class="card">
+<h2 style="font-size:30px">O Trono</h2>
+<div class="stats">
+<div class="stat"><b id="sToday">0</b><span>obras hoje</span></div>
+<div class="stat"><b id="sStreak">0</b><span>dias seguidos</span></div>
+<div class="stat"><b id="sTotal">0</b><span>obras na vida</span></div>
+</div>
+<button class="big" id="fuiBtn">Obra feita!</button>
+</div>
+
+<div class="card">
+<div class="row" style="flex-wrap:nowrap">
+<svg viewBox="0 0 70 90" width="70" aria-hidden="true"><rect x="8" y="20" width="54" height="64" rx="12" fill="#f3e2c0" stroke="#173f3c" stroke-width="3"/><rect x="5" y="8" width="60" height="16" rx="6" fill="#0f8b7e" stroke="#173f3c" stroke-width="3"/><rect x="14" y="40" width="42" height="24" rx="4" fill="#fff" stroke="#173f3c" stroke-width="2"/><text x="35" y="56" font-size="10" font-weight="900" text-anchor="middle" fill="#173f3c" font-family="Nunito">PSÍLIO</text><circle cx="20" cy="74" r="2" fill="#c9a46a"/><circle cx="30" cy="78" r="2" fill="#c9a46a"/><circle cx="48" cy="73" r="2" fill="#c9a46a"/></svg>
+<div><h3 style="font-size:26px">Psílio de hoje</h3><p class="muted" style="margin:0">Fibra solúvel de eleição. Sempre com um bom copo de água.</p></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div style="flex:1;min-width:140px"><p class="muted" style="margin:0 0 4px;text-align:center">Colheres</p><div class="ctr"><button data-p="c" data-d="-1" aria-label="Menos uma colher">−</button><b id="pc">0</b><button data-p="c" data-d="1" aria-label="Mais uma colher">+</button></div></div>
+<div style="flex:1;min-width:140px"><p class="muted" style="margin:0 0 4px;text-align:center">Copos de água</p><div class="ctr"><button data-p="a" data-d="-1" aria-label="Menos um copo">−</button><b id="pa">0</b><button data-p="a" data-d="1" aria-label="Mais um copo">+</button></div></div>
+</div>
+<div class="warn hide" id="pwarn"></div>
+</div>
+
+<div class="card">
+<h3 style="font-size:26px">Descoberta científica</h3>
+<p id="corr" style="margin:6px 0 0;font-weight:700"></p>
+</div>
+
+<div class="card">
+<h3 style="font-size:26px">Últimas obras</h3>
+<ul class="list" id="lastPoops"></ul>
+</div>
+</section>
+
+<style>
+.night{background:#1e1b4b;color:#fff;border-color:#173f3c;box-shadow:6px 6px 0 var(--gold)}
+.night .muted{color:#c7c5ff}
+.night input,.night textarea{background:#2e2a6b;border-color:#4b46a0;color:#fff}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{background:transparent;padding:4px;border:3px solid transparent;opacity:.35;min-width:44px}
+.pick button[aria-pressed=true]{opacity:1}
+.pick svg{width:36px;height:36px;display:block}
+</style>
+<section id="v-sono" class="hide">
+<div class="card night">
+<svg viewBox="0 0 340 150" style="width:100%;display:block" role="img" aria-label="Lua com barrete a dormir e uma ovelha a saltar a cerca">
+<g fill="#fff" class="tw"><circle cx="30" cy="20" r="2"/><circle cx="300" cy="30" r="2.5"/><circle cx="200" cy="14" r="2"/><circle cx="250" cy="60" r="1.5"/><circle cx="140" cy="40" r="1.5"/></g>
+<path d="M88 22a52 52 0 1 0 50 72 42 42 0 1 1-50-72z" fill="#ffc83d" stroke="#173f3c" stroke-width="4"/>
+<path d="M70 30l40-22 10 34z" fill="#0f8b7e" stroke="#173f3c" stroke-width="4" stroke-linejoin="round"/><circle cx="112" cy="8" r="7" fill="#fff" stroke="#173f3c" stroke-width="3"/>
+<path d="M60 80q6 6 12 0M84 84q6 6 12 0" fill="none" stroke="#173f3c" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="70" cy="96" rx="6" ry="4" fill="#ff9e8a"/>
+<text x="140" y="60" fill="#fff" font-family="Lobster" font-size="22">Z</text><text x="158" y="44" fill="#fff" font-family="Lobster" font-size="16">z</text><text x="170" y="32" fill="#fff" font-family="Lobster" font-size="12">z</text>
+<g stroke="#173f3c" stroke-width="3"><rect x="236" y="104" width="8" height="40" fill="#c98a55"/><rect x="296" y="104" width="8" height="40" fill="#c98a55"/><rect x="230" y="112" width="80" height="8" fill="#e0a56e"/><rect x="230" y="128" width="80" height="8" fill="#e0a56e"/></g>
+<g class="bob" style="transform-origin:270px 90px"><path d="M252 92l-6 14M262 94l-2 14M282 94l4 13M290 90l8 12" stroke="#173f3c" stroke-width="4" stroke-linecap="round"/>
+<g fill="#fff" stroke="#173f3c" stroke-width="3"><circle cx="255" cy="82" r="11"/><circle cx="270" cy="76" r="13"/><circle cx="286" cy="82" r="11"/><circle cx="270" cy="92" r="11"/><circle cx="260" cy="92" r="9"/><circle cx="282" cy="92" r="9"/></g>
+<ellipse cx="300" cy="74" rx="10" ry="8" fill="#173f3c"/><circle cx="303" cy="72" r="1.8" fill="#fff"/></g>
+</svg>
+<h2 style="font-size:30px;margin-top:6px">O Travesseiro</h2>
+<p class="muted" style="margin:2px 0 0">Regista a noite que passou.</p>
+<div class="f2">
+<div><label for="sb">Fui deitar</label><input type="time" id="sb" value="23:30"></div>
+<div><label for="sw">Acordei</label><input type="time" id="sw" value="07:30"></div>
+</div>
+<label for="sd">Acordei no dia</label><input type="date" id="sd">
+<label>Qualidade (em carneirinhos)</label><div class="pick" id="sq"></div>
+<label for="sdr">Sonhos estranhos?</label><textarea id="sdr" rows="2" placeholder="Sonhei que o psílio me pedia um parecer…"></textarea>
+<button class="btn alt" id="saveSleep" style="margin-top:12px;width:100%">Guardar noite</button>
+</div>
+<div class="card">
+<div class="stats">
+<div class="stat"><b id="slAvg">–</b><span>média 7 noites</span></div>
+<div class="stat"><b id="slBest">–</b><span>recorde</span></div>
+<div class="stat"><b id="slN">0</b><span>noites</span></div>
+</div>
+<ul class="list" id="lastSleeps"></ul>
+</div>
+</section>
+
+<style>
+.calh{display:flex;justify-content:space-between;align-items:center}
+.calh button{background:var(--pink);color:#fff;border:3px solid var(--ink);width:44px;font-size:22px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.grid .dw{text-align:center;font-size:13px;font-weight:900;color:var(--mute)}
+.day{background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:62px;padding:3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;min-height:44px}
+.day.t{border-color:var(--pink);border-width:3px}
+.day .n{font-weight:900}
+.day .pp{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
+.day .pp svg{width:14px;height:14px}
+.day .h{font-size:11px;color:var(--blue);font-weight:900}
+.day.ps{background:light-dark(#fff6d6,#3d3015)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}
+</style>
+<section id="v-cal" class="hide">
+<div class="card">
+<div class="calh"><button id="cPrev" aria-label="Mês anterior">‹</button><h2 id="cTitle" style="font-size:28px;text-align:center"></h2><button id="cNext" aria-label="Mês seguinte">›</button></div>
+<div class="grid" id="cGrid"></div>
+<div class="leg"><span>Cocó = obra do dia</span><span style="color:var(--blue);font-weight:900">7h = sono</span><span>Fundo dourado = psílio tomado</span></div>
+<p class="muted">Toca num dia para ver os detalhes.</p>
+</div>
+</section>
+
+<style>
+.meds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.med{text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px}
+.med svg{width:64px;height:76px}
+.med b{display:block;font-size:14px;line-height:1.2}
+.med span{font-size:13px;color:var(--mute)}
+.med.off svg{filter:grayscale(1);opacity:.3}
+.med.off b{color:var(--mute)}
+</style>
+<section id="v-med" class="hide">
+<div class="card">
+<h2 style="font-size:30px">Sala dos Troféus</h2>
+<p class="muted" style="margin:4px 0 0" id="medCount"></p>
+<div class="meds" id="meds"></div>
+</div>
+</section>
+
+<footer class="muted" style="text-align:center;padding:10px 0 20px">
+<p>Esta app não substitui uma consulta médica. Mas tu és médica, portanto está tudo bem.</p>
+<p>No iPhone: no Safari, toca em Partilhar › "Adicionar ao ecrã principal" e usa sempre o ícone Trono.<br>Os registos ficam guardados só neste telemóvel.</p>
+<button class="btn ghost" id="rename">Mudar nome</button>
+</footer>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:4px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;color:var(--mute)}
+nav button svg{width:28px;height:28px}
+nav button[aria-current=true]{color:var(--pink);background:light-dark(#dcf7f2,#1f4a45)}
+.ov{position:fixed;inset:0;background:#173f3caa;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border:4px solid var(--ink);border-radius:28px 28px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bgrid button{background:var(--bg);border:3px solid var(--line);text-align:left;padding:8px;display:flex;gap:8px;align-items:center;font-size:14px}
+.bgrid button svg{width:50px;flex:none}
+.bgrid button[aria-pressed=true]{border-color:var(--pink);background:light-dark(#dcf7f2,#1f4a45)}
+.bgrid small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--bg);border:3px solid var(--line);padding:6px 12px;font-weight:700}
+.seg button[aria-pressed=true]{border-color:var(--pink);background:var(--pink);color:#fff}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--gold);color:#173f3c;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;font-weight:900;z-index:20;max-width:90vw;text-align:center;box-shadow:4px 4px 0 var(--ink)}
+.cf{position:fixed;top:-40px;font-size:28px;z-index:15;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#fx{will-change:transform;position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}
+.boing{animation:boing .35s}@keyframes boing{30%{transform:scale(.9,1.08)}60%{transform:scale(1.06,.95)}100%{transform:none}}
+.big{animation:pulse 2.4s ease-in-out infinite;will-change:transform}.big.boing{animation:boing .35s}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04) rotate(-1.5deg)}}
+.ov:not(.hide) .sheet{animation:up .4s cubic-bezier(.2,1.4,.4,1)}@keyframes up{from{transform:translateY(100%)}}
+#toast:not(.hide){animation:tin .5s cubic-bezier(.2,1.6,.4,1)}@keyframes tin{from{transform:translate(-50%,-40px) scale(.6);opacity:0}}
+.boom{position:fixed;left:50%;top:40%;z-index:31;font-family:Lobster,cursive;font-size:clamp(52px,15vw,120px);color:#ffc83d;-webkit-text-stroke:4px #173f3c;text-shadow:7px 7px 0 #0f8b7e;transform:translate(-50%,-50%);animation:boom 1.7s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none;white-space:nowrap}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg)}25%{transform:translate(-50%,-50%) scale(1.2) rotate(-8deg)}40%{transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(1.1) rotate(-8deg)}}
+.shake{animation:shake .5s}@keyframes shake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(3px,-1px)}}
+.flo{position:fixed;z-index:31;font-size:30px;pointer-events:none;transform:translate(-50%,0);animation:flo 1s ease-out forwards}@keyframes flo{to{transform:translate(-50%,-80px) scale(1.4);opacity:0}}
+.pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.7) rotate(-10deg);color:var(--gold)}}
+.med.new{animation:shine 1.2s 3}@keyframes shine{50%{transform:scale(1.12) rotate(4deg);box-shadow:0 0 0 6px var(--gold)}}
+</style>
+<nav>
+<button data-v="trono" aria-current="true"><svg viewBox="0 0 30 30"><ellipse cx="15" cy="24" rx="12" ry="5" fill="#8a5230"/><ellipse cx="15" cy="17" rx="9" ry="4.5" fill="#9a5e38"/><ellipse cx="15" cy="11" rx="6" ry="3.5" fill="#a86a42"/><path d="M11 7l2-5 2 3 2-3 2 5z" fill="#ffc83d"/></svg>Trono</button>
+<button data-v="sono"><svg viewBox="0 0 30 30"><path d="M14 3a12 12 0 1 0 13 15 10 10 0 1 1-13-15z" fill="#ffc83d" stroke="#173f3c" stroke-width="2"/></svg>Sono</button>
+<button data-v="cal"><svg viewBox="0 0 30 30"><rect x="3" y="6" width="24" height="21" rx="4" fill="#fff" stroke="#173f3c" stroke-width="2"/><rect x="3" y="6" width="24" height="7" rx="3" fill="#0f8b7e"/><circle cx="10" cy="19" r="2" fill="#8a5230"/><circle cx="20" cy="19" r="2" fill="#3d5afe"/></svg>Calendário</button>
+<button data-v="med"><svg viewBox="0 0 30 30"><path d="M9 2h12l-3 10h-6z" fill="#0f8b7e"/><circle cx="15" cy="19" r="9" fill="#ffc83d" stroke="#173f3c" stroke-width="2"/><path d="M15 14l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#fff"/></svg>Medalhas</button>
+</nav>
+
+<div class="ov hide" id="fui"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fuiT">
+<div class="row" style="justify-content:space-between"><h2 id="fuiT" style="font-size:30px">Nova obra!</h2><button class="btn ghost" data-close>Fechar</button></div>
+<div class="f2"><div><label for="fd">Dia</label><input type="date" id="fd"></div><div><label for="ft">Hora</label><input type="time" id="ft"></div></div>
+<label>Que tipo de obra? (Escala de Bristol, versão real)</label>
+<div class="bgrid" id="bgrid"></div>
+<label>Satisfação pessoal (em rolos de papel)</label><div class="pick" id="rate"></div>
+<label>Esforço</label><div class="seg" id="eff"></div>
+<label for="fn">Notas para a posteridade</label><input id="fn" placeholder="Depois do café. Reflexo gastrocólico clássico.">
+<button class="btn" id="savePoop" style="width:100%;margin-top:14px;font-size:20px">Registar para a história</button>
+</div></div>
+
+<div class="ov hide" id="dayOv"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dayT">
+<div class="row" style="justify-content:space-between"><h2 id="dayT" style="font-size:28px"></h2><button class="btn ghost" data-close>Fechar</button></div>
+<div id="dayBody"></div>
+</div></div>
+
+<div class="ov hide" id="ob" style="align-items:center"><div class="sheet" style="border-radius:28px;text-align:center" role="dialog" aria-modal="true" aria-labelledby="obT">
+<h2 id="obT" style="font-size:34px;color:var(--pink)">Bem-vinda ao Trono!</h2>
+<p style="font-weight:700">Uma prenda de quem te adora (e aguenta todas as tuas conversas sobre psílio e sono).</p>
+<p class="muted">Consentimento informado: ao continuar, aceitas que o teu intestino (e o teu cérebro) sejam estudados com rigor científico duvidoso.</p>
+<label for="obN">Como te chamas, majestade?</label>
+<input id="obN" maxlength="30" placeholder="O teu nome" style="text-align:center">
+<button class="btn" id="obGo" style="width:100%;margin-top:12px;font-size:20px">Subir ao trono</button>
+</div></div>
+
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+{
+const K='trono-travesseiro-v1';
+let S={name:'',poops:[],sleeps:[],psy:{}};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const today=()=>ymd(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pday=p=>ymd(new Date(p.ts));
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const BR=[
+{n:'Pedrinhas do Rio',d:'Fragmentos duros e separados',m:'Trânsito lento detetado. Prescrição: água, fibra e paciência.'},
+{n:'Cacho de Uvas Rebelde',d:'Salsicha grumosa',m:'Ainda obstipadinha. O psílio está a fazer o turno da noite.'},
+{n:'Chouriço Rachado',d:'Fissuras à superfície',m:'Dentro da normalidade. Aprovado em junta médica.'},
+{n:'A Obra-Prima',d:'Liso e macio, tipo cobra',m:'Tipo 4! Caso de livro. Até o nervo vago aplaudiu.'},
+{n:'Nuvens Fofinhas',d:'Pedaços moles bem definidos',m:'Ligeiramente acelerado. Nada que preocupe a equipa médica.'},
+{n:'Papa de Aveia',d:'Pastoso, bordos irregulares',m:'Peristaltismo entusiasmado. Hidratação e vigilância.'},
+{n:'Emergência Nacional',d:'Líquido, sem pedaços',m:'Sobreviveste! Repõe líquidos. Se persistir, pede parecer a um colega da gastro.'}
+];
+const B='#173f3c';
+const bsvg=t=>{const f='#8a5230',s=`stroke="${B}" stroke-width="2"`;let g='';
+if(t===1)g=[[10,15],[22,10],[30,20],[42,13],[52,19]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${f}" ${s}/>`).join('');
+if(t===2)g=[10,18,26,34,42,50].map((x,i)=>`<circle cx="${x}" cy="${15+(i%2?-2:2)}" r="7" fill="${f}" ${s}/>`).join('');
+if(t===3)g=`<rect x="4" y="8" width="52" height="14" rx="7" fill="${f}" ${s}/><path d="M16 9v5M26 21v-5M36 9v6M46 21v-5" ${s}/>`;
+if(t===4)g=`<path d="M6 20q12-14 24-4t24-6" fill="none" stroke="${B}" stroke-width="12" stroke-linecap="round"/><path d="M6 20q12-14 24-4t24-6" fill="none" stroke="${f}" stroke-width="8" stroke-linecap="round"/>`;
+if(t===5)g=[[14,15,9],[31,17,8],[47,14,8]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="6" fill="#a86a42" ${s}/>`).join('');
+if(t===6)g=`<path d="M6 20q2-10 10-8q4-6 10-2q6-5 11 0q7-4 10 3q8 1 7 8q-2 5-10 4h-30q-9-1-8-5z" fill="#b07a50" ${s}/>`;
+if(t===7)g=`<ellipse cx="30" cy="20" rx="25" ry="7" fill="#c49a6c" ${s}/><path d="M14 8q2 4 0 5q-2-1 0-5M44 5q2 4 0 5q-2-1 0-5" fill="#c49a6c" ${s}/>`;
+return `<svg viewBox="0 0 60 30" aria-hidden="true">${g}</svg>`};
+const mini='<svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="16" rx="8" ry="3.5" fill="#8a5230"/><ellipse cx="10" cy="11" rx="6" ry="3" fill="#9a5e38"/><ellipse cx="10" cy="7" rx="4" ry="2.5" fill="#a86a42"/></svg>';
+const roll=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="10" width="24" height="22" fill="#fff" stroke="${B}" stroke-width="2.5"/><ellipse cx="30" cy="21" rx="5" ry="11" fill="#fff" stroke="${B}" stroke-width="2.5"/><ellipse cx="30" cy="21" rx="2" ry="4" fill="${B}"/><path d="M6 32v6h12v-6" fill="#fff" stroke="${B}" stroke-width="2.5"/></svg>`;
+const sheep=`<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#fff" stroke="${B}" stroke-width="2"><circle cx="13" cy="20" r="7"/><circle cx="21" cy="16" r="8"/><circle cx="27" cy="22" r="7"/><circle cx="18" cy="26" r="7"/></g><ellipse cx="33" cy="15" rx="6" ry="5" fill="${B}"/><path d="M14 32v5M26 30v6" stroke="${B}" stroke-width="3"/></svg>`;
+
+const FR=['Primum non obstipare.','O eixo intestino-cérebro agradece o teu psílio.','90% da serotonina nasce no intestino. Cuida bem da fábrica.','Hoje: Glasgow 15 e Bristol 4. Objetivo do dia.','O nervo vago é o teu melhor amigo hoje.','Deita-te cedo. O sistema glinfático faz o turno da noite.','Psílio sem água é cimento. Nenhum neurotransmissor te salva disso.','Sono profundo: ondas delta a limpar o cérebro. Ciência a sério.','A regularidade intestinal é o melhor marcador de felicidade (estudo n=1).','O núcleo supraquiasmático pede-te uma noite decente.','As obras-primas não se apressam. Nem a peristalse.','O reflexo gastrocólico agradece o teu café da manhã.'];
+const dayIdx=Math.floor(new Date(today()).getTime()/864e5);
+$('#quote').textContent=FR[dayIdx%FR.length];
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hide'),3200)};
+/* efeitos */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);const cx=cv.getContext('2d');let P=[],raf=0,D=1;
+const fit=()=>{D=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*D;cv.height=innerHeight*D};fit();addEventListener('resize',fit);
+const COL=['#0f8b7e','#4fd1c1','#ffc83d','#ff7a66','#ffffff','#8be6da','#3d5afe'];
+const SPR={};const spr=e=>SPR[e]||(SPR[e]=(()=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.font='38px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,24,27);return c})());
+const step=()=>{cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);const H=innerHeight+60;let n=0;
+for(const p of P){p.life++;if(p.life>=p.max||p.y>H)continue;P[n++]=p;p.vy+=.3;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+const k=p.max-p.life;cx.globalAlpha=k<30?k/30:1;const c=Math.cos(p.r)*D,s=Math.sin(p.r)*D;cx.setTransform(c,s,-s,c,p.x*D,p.y*D);
+if(p.e){const z=p.s*3;cx.drawImage(p.e,-z/2,-z/2,z,z)}else{cx.fillStyle=p.c;const h=p.s*.66*Math.abs(Math.cos(p.life*.2))+1;cx.fillRect(-p.s/2,-h/2,p.s,h)}}
+P.length=n;raf=n?requestAnimationFrame(step):0;if(!n){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height)}};
+const burst=(x,y,n,o={})=>{if(RM)return;n=Math.min(n,260-P.length);const em=o.emoji||[];for(let i=0;i<n;i++){const a=(o.angle??-Math.PI/2)+(Math.random()-.5)*(o.spread??Math.PI*2),v=(o.speed??9)*(.45+Math.random()*.8);
+P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:6+Math.random()*6,c:COL[i%COL.length],e:em.length&&Math.random()<(o.er??.25)?spr(em[Math.floor(Math.random()*em.length)]):null,life:0,max:(o.life??140)+Math.random()*40})}
+if(!raf&&P.length)raf=requestAnimationFrame(step)};
+const boom=(t='Obra feita!')=>{if(RM)return;const b=document.createElement('div');b.className='boom';b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),1750)};
+const shake=()=>{if(RM)return;for(const el of [document.querySelector('main')]){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}};
+const floatUp=(el,txt)=>{if(RM)return;const r=el.getBoundingClientRect(),f=document.createElement('span');f.className='flo';f.textContent=txt;f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)};
+const pop=el=>{el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+const buzz=a=>{try{navigator.vibrate&&navigator.vibrate(a)}catch(e){}};
+const confetti=()=>burst(innerWidth/2,innerHeight*.4,90,{speed:11,emoji:['👑','✨','💚'],er:.15});
+const EM=['💩','👑','✨','🧻','🎉','💚','🏆','🚽'];
+const mega=()=>{const W=innerWidth,H=innerHeight;boom('Obra feita!');shake();buzz([60,40,140]);
+burst(0,H,70,{angle:-Math.PI/3,spread:.8,speed:22,emoji:EM,er:.3,life:170});
+burst(W,H,70,{angle:-2*Math.PI/3,spread:.8,speed:22,emoji:EM,er:.3,life:170});
+setTimeout(()=>burst(W/2,H*.35,80,{speed:13,emoji:EM,er:.35}),380);
+for(let i=0;i<5;i++)setTimeout(()=>burst(Math.random()*W,-30,10,{angle:Math.PI/2,spread:1.2,speed:4,emoji:EM,er:.6,life:220}),800+i*250)};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('boing');void b.offsetWidth;b.classList.add('boing')});
+
+/* navegação */
+const go=v=>{document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));['trono','sono','cal','med'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));scrollTo(0,0)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const open=id=>$('#'+id).classList.remove('hide');
+const close=id=>$('#'+id).classList.add('hide');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.add('hide'));
+document.querySelectorAll('.ov').forEach(o=>o.onclick=e=>{if(e.target===o&&o.id!=='ob')o.classList.add('hide')});
+
+/* seletores */
+const pick=(el,n,svg,val,set)=>{el.innerHTML=Array.from({length:n},(_,i)=>`<button type="button" aria-label="${i+1}" aria-pressed="${i<val}">${svg}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>{set(i+1);[...el.children].slice(0,i+1).forEach((c,j)=>setTimeout(()=>pop(c),j*70));[...el.children].forEach((c,j)=>c.setAttribute('aria-pressed',j<=i))})};
+let F={type:4,rate:3,eff:'Normal'},SQ=3;
+const EFF=['Zen total','Normal','Manobra de Valsalva'];
+
+const openFui=()=>{const n=new Date();$('#fd').value=ymd(n);$('#ft').value=hm(n);F={type:4,rate:3,eff:'Normal'};$('#fn').value='';
+$('#bgrid').innerHTML=BR.map((b,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${i===3}">${bsvg(i+1)}<span><b>${i+1}. ${b.n}</b><small>${b.d}</small></span></button>`).join('');
+$('#bgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.type=+b.dataset.t;const r=b.getBoundingClientRect();burst(r.left+30,r.top+r.height/2,18,{speed:6,emoji:F.type===4?['👑','✨']:F.type===7?['🚨','💦']:['💩'],er:.4});$('#bgrid').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+pick($('#rate'),5,roll,3,v=>F.rate=v);
+$('#eff').innerHTML=EFF.map(e=>`<button type="button" aria-pressed="${e==='Normal'}">${e}</button>`).join('');
+$('#eff').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.eff=b.textContent;$('#eff').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+open('fui')};
+$('#fuiBtn').onclick=()=>{const r=$('#fuiBtn').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,40,{speed:9,emoji:['💩','✨'],er:.35});buzz(30);setTimeout(openFui,180)};
+$('#savePoop').onclick=()=>{const d=$('#fd').value||today(),t=$('#ft').value||hm(new Date());
+S.poops.push({id:uid(),ts:new Date(d+'T'+t).getTime(),type:F.type,rate:F.rate,eff:F.eff,note:$('#fn').value.trim()});
+save();close('fui');mega();setTimeout(()=>toast(BR[F.type-1].m),600);render()};
+
+/* psílio */
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=today(),o=S.psy[k]||{c:0,a:0};o[b.dataset.p]=Math.max(0,o[b.dataset.p]+ +b.dataset.d);S.psy[k]=o;save();render();{const el=$('#p'+b.dataset.p);pop(el);if(+b.dataset.d>0){floatUp(el,b.dataset.p==='c'?'🥄':'💧');buzz(15)}if(b.dataset.p==='a'&&+b.dataset.d>0&&o.a===8)burst(innerWidth/2,innerHeight/2,90,{emoji:['💧','💦','🐪'],er:.5,speed:11})}if(b.dataset.p==='a'&&+b.dataset.d>0&&o.a===8)toast('Oito copos! Hidratação de manual. Os rins agradecem.')});
+
+/* sono */
+$('#sd').value=today();
+pick($('#sq'),5,sheep,3,v=>SQ=v);
+const hrs=s=>{const[a,b]=s.bed.split(':').map(Number),[c,d]=s.wake.split(':').map(Number);return(((c*60+d)-(a*60+b)+1440)%1440)/60};
+const fh=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
+$('#saveSleep').onclick=()=>{const date=$('#sd').value||today();S.sleeps=S.sleeps.filter(s=>s.date!==date);
+const s={id:uid(),date,bed:$('#sb').value||'23:30',wake:$('#sw').value||'07:30',q:SQ,dream:$('#sdr').value.trim()};S.sleeps.push(s);save();
+const h=hrs(s);toast(h>=8?'Bela Adormecida! Ondas delta em abundância, sistema glinfático a limpar tudo.':h<6?'Só '+fh(h)+'? Privação de sono documentada. Sesta hoje, por indicação neurológica.':'Noite registada. Núcleo supraquiasmático satisfeito.');
+$('#sdr').value='';render();boom('Zzz…');burst(innerWidth/2,innerHeight*.45,90,{speed:10,emoji:['🐑','💤','⭐','🌙'],er:.55});for(let i=0;i<5;i++)setTimeout(()=>burst(Math.random()*innerWidth,-30,10,{angle:Math.PI/2,spread:1,speed:3,emoji:['🐑','⭐'],er:.8,life:260}),400+i*250)};
+
+/* medalhas */
+const MEDS=[
+['Primeira Obra','O primeiro registo no trono',()=>S.poops.length>=1],
+['Rainha do Trânsito Intestinal','7 dias seguidos com obra',()=>streak()>=7],
+['A Obra-Prima','Registar um tipo 4',()=>S.poops.some(p=>p.type===4)],
+['Sobrevivente','Sobreviver a um tipo 7',()=>S.poops.some(p=>p.type===7)],
+['Triplete','3 obras no mesmo dia',()=>Object.values(cnt()).some(n=>n>=3)],
+['Psílio Master','Psílio em 7 dias diferentes',()=>Object.values(S.psy).filter(o=>o.c>0).length>=7],
+['Camelo Hidratado','8 copos de água num dia',()=>Object.values(S.psy).some(o=>o.a>=8)],
+['Bela Adormecida','Dormir 8 horas ou mais',()=>S.sleeps.some(s=>hrs(s)>=8)],
+['Coruja Oficial','Deitar depois das 2h',()=>S.sleeps.some(s=>{const h=+s.bed.split(':')[0];return h>=2&&h<6})],
+['Madrugadora','Acordar antes das 7h',()=>S.sleeps.some(s=>+s.wake.split(':')[0]<7)],
+['Mestre do REM','Contar 5 sonhos',()=>S.sleeps.filter(s=>s.dream).length>=5],
+['Hábito de Ferro','30 obras registadas',()=>S.poops.length>=30]
+];
+const medal=(i,on)=>{const c=['#0f8b7e','#3d5afe','#ffc83d','#3fbf8f'][i%4];return `<svg viewBox="0 0 64 76" aria-hidden="true"><path d="M18 0h12l6 26h-12zM46 0h-12l-6 26h12z" fill="${c}" stroke="${B}" stroke-width="2"/><circle cx="32" cy="46" r="26" fill="#ffc83d" stroke="${B}" stroke-width="3"/><circle cx="32" cy="46" r="19" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><path d="M32 33l4 8.5 9.3 1-7 6.3 2 9.2-8.3-4.8-8.3 4.8 2-9.2-7-6.3 9.3-1z" fill="#fff" stroke="${B}" stroke-width="1.5"/></svg>`};
+
+const cnt=()=>{const o={};S.poops.forEach(p=>{const k=pday(p);o[k]=(o[k]||0)+1});return o};
+const streak=()=>{const c=cnt(),d=new Date();if(!c[ymd(d)])d.setDate(d.getDate()-1);let n=0;while(c[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n};
+
+const corr=()=>{const sl={};S.sleeps.forEach(s=>sl[s.date]=hrs(s));const g={a:[],b:[]};
+S.poops.forEach(p=>{const h=sl[pday(p)];if(h!=null)(h>=7?g.a:g.b).push(p.rate)});
+const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+if(g.a.length>=2&&g.b.length>=2){const x=av(g.a),y=av(g.b),d=Math.round(Math.abs(x-y)/Math.max(y,x)*100);
+return x>=y?`Depois de noites com 7h ou mais, as tuas obras valem mais ${d}% (${x.toFixed(1)} vs ${y.toFixed(1)} rolos). Prova do eixo intestino-cérebro! Estudo observacional, n=1, sem grupo de controlo.`:`Achado paradoxal: com menos de 7h de sono, obras ${d}% melhores. Requer mais investigação (e mais sono).`}
+if(S.poops.length>=3){const h={};S.poops.forEach(p=>{const k=new Date(p.ts).getHours();h[k]=(h[k]||0)+1});const top=Object.entries(h).sort((a,b)=>b[1]-a[1])[0][0];return `Pico de atividade às ${top}h. O teu cólon cumpre horários melhor do que o bloco operatório.`}
+return 'Amostra insuficiente para tirar conclusões. A investigação aguarda os teus próximos registos.'};
+
+/* calendário */
+let cm=new Date();cm.setDate(1);
+$('#cPrev').onclick=()=>{cm.setMonth(cm.getMonth()-1);renderCal()};
+$('#cNext').onclick=()=>{cm.setMonth(cm.getMonth()+1);renderCal()};
+const renderCal=()=>{$('#cTitle').textContent=MES[cm.getMonth()]+' '+cm.getFullYear();const c=cnt(),sl={};S.sleeps.forEach(s=>sl[s.date]=hrs(s));
+const y=cm.getFullYear(),m=cm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t=today();
+let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="dw">${d}</div>`).join('')+'<div></div>'.repeat(off);
+for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ps=S.psy[k]&&S.psy[k].c>0;
+h+=`<button type="button" class="day${k===t?' t':''}${ps?' ps':''}" data-k="${k}"><span class="n">${d}</span><span class="pp">${mini.repeat(Math.min(c[k]||0,3))}</span>${sl[k]!=null?`<span class="h">${fh(sl[k])}</span>`:''}</button>`}
+$('#cGrid').innerHTML=h;$('#cGrid').querySelectorAll('.day').forEach(b=>b.onclick=()=>openDay(b.dataset.k))};
+
+const openDay=k=>{const[y,m,d]=k.split('-').map(Number);$('#dayT').textContent=d+' de '+MES[m-1];
+const ps=S.poops.filter(p=>pday(p)===k).sort((a,b)=>a.ts-b.ts),s=S.sleeps.find(x=>x.date===k),py=S.psy[k];
+let h=`<h3 style="font-size:22px;margin-top:8px">Obras</h3>`;
+h+=ps.length?`<ul class="list">${ps.map(p=>`<li>${bsvg(p.type)}<div style="flex:1"><b>${hm(new Date(p.ts))} · ${esc(BR[p.type-1].n)}</b><br><span class="muted">${p.rate} rolos · ${esc(p.eff)}${p.note?' · '+esc(p.note):''}</span></div><button class="btn ghost" data-del="p:${esc(p.id)}" aria-label="Apagar">✕</button></li>`).join('')}</ul>`:'<p class="muted">Dia sem obras. Nada a registar no processo.</p>';
+h+=`<h3 style="font-size:22px;margin-top:12px">Psílio</h3><p class="muted">${py?`${py.c} colheres · ${py.a} copos de água`:'Nada registado.'}</p>`;
+h+=`<h3 style="font-size:22px;margin-top:12px">Sono</h3>`+(s?`<ul class="list"><li><div style="flex:1"><b>${esc(s.bed)} → ${esc(s.wake)} · ${fh(hrs(s))}</b><br><span class="muted">${s.q} carneirinhos${s.dream?' · Sonho: '+esc(s.dream):''}</span></div><button class="btn ghost" data-del="s:${esc(s.id)}" aria-label="Apagar">✕</button></li></ul>`:'<p class="muted">Nenhuma noite registada.</p>');
+$('#dayBody').innerHTML=h;
+$('#dayBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const[t,id]=b.dataset.del.split(':');if(t==='p')S.poops=S.poops.filter(p=>p.id!==id);else S.sleeps=S.sleeps.filter(x=>x.id!==id);save();render();openDay(k);toast('Apagado. Sigilo médico garantido.')});
+open('dayOv')};
+
+/* render */
+const render=()=>{const c=cnt(),t=today();
+$('#hi').textContent=S.name?`Olá, ${S.name}! O teu trono aguarda.`:'Olá, majestade!';
+$('#sToday').textContent=c[t]||0;$('#sStreak').textContent=streak();$('#sTotal').textContent=S.poops.length;
+const p=S.psy[t]||{c:0,a:0};$('#pc').textContent=p.c;$('#pa').textContent=p.a;
+const w=$('#pwarn');if(p.c>0&&p.a<p.c*2){w.textContent=`Alerta clínico: ${p.c} colher${p.c>1?'es':''} de psílio e só ${p.a} copo${p.a===1?'':'s'} de água. Psílio sem água dá cimento. Hidrata-te!`;w.classList.remove('hide')}else w.classList.add('hide');
+$('#corr').textContent=corr();
+const lp=[...S.poops].sort((a,b)=>b.ts-a.ts).slice(0,5);
+$('#lastPoops').innerHTML=lp.length?lp.map(x=>{const d=new Date(x.ts);return `<li>${bsvg(x.type)}<div><b>${esc(BR[x.type-1].n)}</b><br><span class="muted">${pday(x)===t?'Hoje':d.getDate()+'/'+(d.getMonth()+1)} às ${hm(d)} · ${x.rate} rolos</span></div></li>`}).join(''):'<li class="muted">Ainda sem obras. Carrega em "Obra feita!" quando houver indicação.</li>';
+const ss=[...S.sleeps].sort((a,b)=>b.date.localeCompare(a.date));
+$('#slN').textContent=ss.length;
+if(ss.length){const l7=ss.slice(0,7).map(hrs);$('#slAvg').textContent=fh(l7.reduce((a,b)=>a+b,0)/l7.length);$('#slBest').textContent=fh(Math.max(...ss.map(hrs)))}else{$('#slAvg').textContent='–';$('#slBest').textContent='–'}
+$('#lastSleeps').innerHTML=ss.length?ss.slice(0,5).map(s=>{const[,m,d]=s.date.split('-');return `<li><div style="flex:1"><b>${+d}/${+m} · ${fh(hrs(s))}</b> <span class="muted">(${esc(s.bed)} → ${esc(s.wake)})</span><br><span class="muted">${'🐑'.repeat(s.q)}${s.dream?' · '+esc(s.dream):''}</span></div></li>`}).join(''):'<li class="muted">Ainda nenhuma noite registada.</li>';
+const on=MEDS.map(m=>m[2]()),got=on.map((x,i)=>x?MEDS[i][0]:null).filter(Boolean),fresh=S.got?got.filter(n=>!S.got.includes(n)):[];S.got=got;save();
+if(fresh.length)setTimeout(()=>{toast('Nova medalha: '+fresh.join(' + ')+'!');burst(innerWidth/2,innerHeight*.3,120,{speed:12,emoji:['🏆','🥇','✨'],er:.35});buzz([40,30,40])},1900);$('#medCount').textContent=`${on.filter(Boolean).length} de ${MEDS.length} medalhas conquistadas`;
+$('#meds').innerHTML=MEDS.map((m,i)=>`<div class="med${on[i]?'':' off'}${fresh.includes(m[0])?' new':''}">${medal(i,on[i])}<b>${m[0]}</b><span>${m[1]}</span></div>`).join('');
+renderCal()};
+
+/* nome */
+const ob=()=>{$('#obN').value=S.name||'';open('ob');setTimeout(()=>$('#obN').focus(),50)};
+$('#obGo').onclick=()=>{S.name=$('#obN').value.trim()||'Majestade';save();close('ob');render();confetti();toast(`Bem-vinda, ${S.name}! O trono é teu.`)};
+$('#obN').onkeydown=e=>{if(e.key==='Enter')$('#obGo').click()};
+$('#rename').onclick=ob;
+
+/* verificar se o browser guarda */
+{let ok=true;try{localStorage.setItem('__t','1');ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t')}catch(e){ok=false}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(!ok){const d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:sticky;top:0;z-index:9;background:#ffe48a;color:#173f3c;border-bottom:3px solid #173f3c;padding:10px 14px;font-weight:900;text-align:center';d.textContent='Atenção: este browser não está a guardar os registos. Abre o link no Safari (fora do modo privado) e adiciona ao ecrã principal.';document.body.prepend(d)}}
+render();
+if(!S.name)ob();
+}
+</script>
+</body>
+</html>
