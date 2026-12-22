@@ -166,6 +166,7 @@ label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
 <label>Qualidade (em carneirinhos)</label><div class="pick" id="sq"></div>
 <label for="sdr">Sonhos estranhos?</label><textarea id="sdr" rows="2" placeholder="Sonhei que o psílio me pedia um parecer…"></textarea>
 <button class="btn alt" id="saveSleep" style="margin-top:12px;width:100%">Guardar noite</button>
+<button class="btn ghost hide" id="cancelSleep" style="margin-top:8px;width:100%;color:#fff">Cancelar edição</button>
 </div>
 <div class="card">
 <div class="stats">
@@ -265,6 +266,7 @@ nav button[aria-current=true]{color:var(--pink);background:light-dark(#dcf7f2,#1
 <div class="ov hide" id="fui"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fuiT">
 <div class="row" style="justify-content:space-between"><h2 id="fuiT" style="font-size:30px">Nova obra!</h2><button class="btn ghost" data-close>Fechar</button></div>
 <div class="f2"><div><label for="fd">Dia</label><input type="date" id="fd"></div><div><label for="ft">Hora</label><input type="time" id="ft"></div></div>
+<p class="muted" style="margin:6px 0 0">O dia e a hora são preenchidos sozinhos. Podes mudá-los.</p>
 <label>Que tipo de obra? (Escala de Bristol, versão real)</label>
 <div class="bgrid" id="bgrid"></div>
 <label>Satisfação pessoal (em rolos de papel)</label><div class="pick" id="rate"></div>
@@ -374,17 +376,19 @@ const pick=(el,n,svg,val,set)=>{el.innerHTML=Array.from({length:n},(_,i)=>`<butt
 let F={type:4,rate:3,eff:'Normal'},SQ=3;
 const EFF=['Zen total','Normal','Manobra de Valsalva'];
 
-const openFui=()=>{const n=new Date();$('#fd').value=ymd(n);$('#ft').value=hm(n);F={type:4,rate:3,eff:'Normal'};$('#fn').value='';
-$('#bgrid').innerHTML=BR.map((b,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${i===3}">${bsvg(i+1)}<span><b>${i+1}. ${b.n}</b><small>${b.d}</small></span></button>`).join('');
+let EDIT=null,SEDIT=null;
+const openFui=p=>{EDIT=p?p.id:null;const n=p?new Date(p.ts):new Date();$('#fd').value=ymd(n);$('#ft').value=hm(n);F=p?{type:p.type,rate:p.rate,eff:p.eff}:{type:4,rate:3,eff:'Normal'};$('#fn').value=p?p.note||'':'';$('#fuiT').textContent=p?'Editar obra':'Nova obra!';$('#savePoop').textContent=p?'Guardar alterações':'Registar para a história';
+$('#bgrid').innerHTML=BR.map((b,i)=>`<button type="button" data-t="${i+1}" aria-pressed="${i+1===F.type}">${bsvg(i+1)}<span><b>${i+1}. ${b.n}</b><small>${b.d}</small></span></button>`).join('');
 $('#bgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.type=+b.dataset.t;const r=b.getBoundingClientRect();burst(r.left+30,r.top+r.height/2,18,{speed:6,emoji:F.type===4?['👑','✨']:F.type===7?['🚨','💦']:['💩'],er:.4});$('#bgrid').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
-pick($('#rate'),5,roll,3,v=>F.rate=v);
-$('#eff').innerHTML=EFF.map(e=>`<button type="button" aria-pressed="${e==='Normal'}">${e}</button>`).join('');
+pick($('#rate'),5,roll,F.rate,v=>F.rate=v);
+$('#eff').innerHTML=EFF.map(e=>`<button type="button" aria-pressed="${e===F.eff}">${e}</button>`).join('');
 $('#eff').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.eff=b.textContent;$('#eff').querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b))});
 open('fui')};
-$('#fuiBtn').onclick=()=>{const r=$('#fuiBtn').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,40,{speed:9,emoji:['💩','✨'],er:.35});buzz(30);setTimeout(openFui,180)};
+$('#fuiBtn').onclick=()=>{const r=$('#fuiBtn').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,40,{speed:9,emoji:['💩','✨'],er:.35});buzz(30);setTimeout(()=>openFui(),180)};
 $('#savePoop').onclick=()=>{const d=$('#fd').value||today(),t=$('#ft').value||hm(new Date());
-S.poops.push({id:uid(),ts:new Date(d+'T'+t).getTime(),type:F.type,rate:F.rate,eff:F.eff,note:$('#fn').value.trim()});
-save();close('fui');mega();setTimeout(()=>toast(BR[F.type-1].m),600);render()};
+const rec={id:EDIT||uid(),ts:new Date(d+'T'+t).getTime(),type:F.type,rate:F.rate,eff:F.eff,note:$('#fn').value.trim()};
+if(EDIT){S.poops=S.poops.map(p=>p.id===EDIT?rec:p);save();close('fui');confetti();toast('Obra corrigida. Processo clínico atualizado.');EDIT=null;render();if(!$('#dayOv').classList.contains('hide'))openDay(d);return}
+S.poops.push(rec);save();close('fui');mega();setTimeout(()=>toast(BR[F.type-1].m),600);render()};
 
 /* psílio */
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=today(),o=S.psy[k]||{c:0,a:0};o[b.dataset.p]=Math.max(0,o[b.dataset.p]+ +b.dataset.d);S.psy[k]=o;save();render();{const el=$('#p'+b.dataset.p);pop(el);if(+b.dataset.d>0){floatUp(el,b.dataset.p==='c'?'🥄':'💧');buzz(15)}if(b.dataset.p==='a'&&+b.dataset.d>0&&o.a===8)burst(innerWidth/2,innerHeight/2,90,{emoji:['💧','💦','🐪'],er:.5,speed:11})}if(b.dataset.p==='a'&&+b.dataset.d>0&&o.a===8)toast('Oito copos! Hidratação de manual. Os rins agradecem.')});
@@ -394,10 +398,13 @@ $('#sd').value=today();
 pick($('#sq'),5,sheep,3,v=>SQ=v);
 const hrs=s=>{const[a,b]=s.bed.split(':').map(Number),[c,d]=s.wake.split(':').map(Number);return(((c*60+d)-(a*60+b)+1440)%1440)/60};
 const fh=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')};
-$('#saveSleep').onclick=()=>{const date=$('#sd').value||today();S.sleeps=S.sleeps.filter(s=>s.date!==date);
-const s={id:uid(),date,bed:$('#sb').value||'23:30',wake:$('#sw').value||'07:30',q:SQ,dream:$('#sdr').value.trim()};S.sleeps.push(s);save();
+const openSleep=x=>{SEDIT=x.id;$('#sd').value=x.date;$('#sb').value=x.bed;$('#sw').value=x.wake;$('#sdr').value=x.dream||'';SQ=x.q;pick($('#sq'),5,sheep,SQ,v=>SQ=v);$('#saveSleep').textContent='Guardar alterações';$('#cancelSleep').classList.remove('hide');close('dayOv');go('sono')};
+const resetSleep=()=>{SEDIT=null;$('#sd').value=today();$('#sdr').value='';$('#saveSleep').textContent='Guardar noite';$('#cancelSleep').classList.add('hide')};
+$('#cancelSleep').onclick=resetSleep;
+$('#saveSleep').onclick=()=>{const date=$('#sd').value||today(),wasEdit=SEDIT;S.sleeps=S.sleeps.filter(s=>s.date!==date&&s.id!==SEDIT);
+const s={id:SEDIT||uid(),date,bed:$('#sb').value||'23:30',wake:$('#sw').value||'07:30',q:SQ,dream:$('#sdr').value.trim()};S.sleeps.push(s);save();
 const h=hrs(s);toast(h>=8?'Bela Adormecida! Ondas delta em abundância, sistema glinfático a limpar tudo.':h<6?'Só '+fh(h)+'? Privação de sono documentada. Sesta hoje, por indicação neurológica.':'Noite registada. Núcleo supraquiasmático satisfeito.');
-$('#sdr').value='';render();boom('Zzz…');burst(innerWidth/2,innerHeight*.45,90,{speed:10,emoji:['🐑','💤','⭐','🌙'],er:.55});for(let i=0;i<5;i++)setTimeout(()=>burst(Math.random()*innerWidth,-30,10,{angle:Math.PI/2,spread:1,speed:3,emoji:['🐑','⭐'],er:.8,life:260}),400+i*250)};
+resetSleep();render();if(wasEdit){toast('Noite corrigida. Hipnograma atualizado.');confetti();return}boom('Zzz…');burst(innerWidth/2,innerHeight*.45,90,{speed:10,emoji:['🐑','💤','⭐','🌙'],er:.55});for(let i=0;i<5;i++)setTimeout(()=>burst(Math.random()*innerWidth,-30,10,{angle:Math.PI/2,spread:1,speed:3,emoji:['🐑','⭐'],er:.8,life:260}),400+i*250)};
 
 /* medalhas */
 const MEDS=[
@@ -441,10 +448,11 @@ $('#cGrid').innerHTML=h;$('#cGrid').querySelectorAll('.day').forEach(b=>b.onclic
 const openDay=k=>{const[y,m,d]=k.split('-').map(Number);$('#dayT').textContent=d+' de '+MES[m-1];
 const ps=S.poops.filter(p=>pday(p)===k).sort((a,b)=>a.ts-b.ts),s=S.sleeps.find(x=>x.date===k),py=S.psy[k];
 let h=`<h3 style="font-size:22px;margin-top:8px">Obras</h3>`;
-h+=ps.length?`<ul class="list">${ps.map(p=>`<li>${bsvg(p.type)}<div style="flex:1"><b>${hm(new Date(p.ts))} · ${esc(BR[p.type-1].n)}</b><br><span class="muted">${p.rate} rolos · ${esc(p.eff)}${p.note?' · '+esc(p.note):''}</span></div><button class="btn ghost" data-del="p:${esc(p.id)}" aria-label="Apagar">✕</button></li>`).join('')}</ul>`:'<p class="muted">Dia sem obras. Nada a registar no processo.</p>';
+h+=ps.length?`<ul class="list">${ps.map(p=>`<li>${bsvg(p.type)}<div style="flex:1"><b>${hm(new Date(p.ts))} · ${esc(BR[p.type-1].n)}</b><br><span class="muted">${p.rate} rolos · ${esc(p.eff)}${p.note?' · '+esc(p.note):''}</span></div><button class="btn ghost" data-ed="p:${esc(p.id)}" aria-label="Editar">✎</button><button class="btn ghost" data-del="p:${esc(p.id)}" aria-label="Apagar">✕</button></li>`).join('')}</ul>`:'<p class="muted">Dia sem obras. Nada a registar no processo.</p>';
 h+=`<h3 style="font-size:22px;margin-top:12px">Psílio</h3><p class="muted">${py?`${py.c} colheres · ${py.a} copos de água`:'Nada registado.'}</p>`;
-h+=`<h3 style="font-size:22px;margin-top:12px">Sono</h3>`+(s?`<ul class="list"><li><div style="flex:1"><b>${esc(s.bed)} → ${esc(s.wake)} · ${fh(hrs(s))}</b><br><span class="muted">${s.q} carneirinhos${s.dream?' · Sonho: '+esc(s.dream):''}</span></div><button class="btn ghost" data-del="s:${esc(s.id)}" aria-label="Apagar">✕</button></li></ul>`:'<p class="muted">Nenhuma noite registada.</p>');
+h+=`<h3 style="font-size:22px;margin-top:12px">Sono</h3>`+(s?`<ul class="list"><li><div style="flex:1"><b>${esc(s.bed)} → ${esc(s.wake)} · ${fh(hrs(s))}</b><br><span class="muted">${s.q} carneirinhos${s.dream?' · Sonho: '+esc(s.dream):''}</span></div><button class="btn ghost" data-ed="s:${esc(s.id)}" aria-label="Editar">✎</button><button class="btn ghost" data-del="s:${esc(s.id)}" aria-label="Apagar">✕</button></li></ul>`:'<p class="muted">Nenhuma noite registada.</p>');
 $('#dayBody').innerHTML=h;
+$('#dayBody').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const[t,id]=b.dataset.ed.split(':');if(t==='p'){const p=S.poops.find(x=>x.id===id);if(p){close('dayOv');openFui(p)}}else{const x=S.sleeps.find(y=>y.id===id);if(x)openSleep(x)}});
 $('#dayBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const[t,id]=b.dataset.del.split(':');if(t==='p')S.poops=S.poops.filter(p=>p.id!==id);else S.sleeps=S.sleeps.filter(x=>x.id!==id);save();render();openDay(k);toast('Apagado. Sigilo médico garantido.')});
 open('dayOv')};
 
@@ -456,11 +464,13 @@ const p=S.psy[t]||{c:0,a:0};$('#pc').textContent=p.c;$('#pa').textContent=p.a;
 const w=$('#pwarn');if(p.c>0&&p.a<p.c*2){w.textContent=`Alerta clínico: ${p.c} colher${p.c>1?'es':''} de psílio e só ${p.a} copo${p.a===1?'':'s'} de água. Psílio sem água dá cimento. Hidrata-te!`;w.classList.remove('hide')}else w.classList.add('hide');
 $('#corr').textContent=corr();
 const lp=[...S.poops].sort((a,b)=>b.ts-a.ts).slice(0,5);
-$('#lastPoops').innerHTML=lp.length?lp.map(x=>{const d=new Date(x.ts);return `<li>${bsvg(x.type)}<div><b>${esc(BR[x.type-1].n)}</b><br><span class="muted">${pday(x)===t?'Hoje':d.getDate()+'/'+(d.getMonth()+1)} às ${hm(d)} · ${x.rate} rolos</span></div></li>`}).join(''):'<li class="muted">Ainda sem obras. Carrega em "Obra feita!" quando houver indicação.</li>';
+$('#lastPoops').innerHTML=lp.length?lp.map(x=>{const d=new Date(x.ts);return `<li>${bsvg(x.type)}<div style="flex:1"><b>${esc(BR[x.type-1].n)}</b><br><span class="muted">${pday(x)===t?'Hoje':d.getDate()+'/'+(d.getMonth()+1)} às ${hm(d)} · ${x.rate} rolos</span></div><button class="btn ghost" data-ep="${esc(x.id)}" aria-label="Editar">✎</button></li>`}).join(''):'<li class="muted">Ainda sem obras. Carrega em "Obra feita!" quando houver indicação.</li>';
 const ss=[...S.sleeps].sort((a,b)=>b.date.localeCompare(a.date));
 $('#slN').textContent=ss.length;
 if(ss.length){const l7=ss.slice(0,7).map(hrs);$('#slAvg').textContent=fh(l7.reduce((a,b)=>a+b,0)/l7.length);$('#slBest').textContent=fh(Math.max(...ss.map(hrs)))}else{$('#slAvg').textContent='–';$('#slBest').textContent='–'}
-$('#lastSleeps').innerHTML=ss.length?ss.slice(0,5).map(s=>{const[,m,d]=s.date.split('-');return `<li><div style="flex:1"><b>${+d}/${+m} · ${fh(hrs(s))}</b> <span class="muted">(${esc(s.bed)} → ${esc(s.wake)})</span><br><span class="muted">${'🐑'.repeat(s.q)}${s.dream?' · '+esc(s.dream):''}</span></div></li>`}).join(''):'<li class="muted">Ainda nenhuma noite registada.</li>';
+$('#lastSleeps').innerHTML=ss.length?ss.slice(0,5).map(s=>{const[,m,d]=s.date.split('-');return `<li><div style="flex:1"><b>${+d}/${+m} · ${fh(hrs(s))}</b> <span class="muted">(${esc(s.bed)} → ${esc(s.wake)})</span><br><span class="muted">${'🐑'.repeat(s.q)}${s.dream?' · '+esc(s.dream):''}</span></div><button class="btn ghost" data-es="${esc(s.id)}" aria-label="Editar" style="color:inherit">✎</button></li>`}).join(''):'<li class="muted">Ainda nenhuma noite registada.</li>';
+$('#lastPoops').querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>{const p=S.poops.find(x=>x.id===b.dataset.ep);if(p)openFui(p)});
+$('#lastSleeps').querySelectorAll('[data-es]').forEach(b=>b.onclick=()=>{const x=S.sleeps.find(y=>y.id===b.dataset.es);if(x){openSleep(x);scrollTo(0,0)}});
 const on=MEDS.map(m=>m[2]()),got=on.map((x,i)=>x?MEDS[i][0]:null).filter(Boolean),fresh=S.got?got.filter(n=>!S.got.includes(n)):[];S.got=got;save();
 if(fresh.length)setTimeout(()=>{toast('Nova medalha: '+fresh.join(' + ')+'!');burst(innerWidth/2,innerHeight*.3,120,{speed:12,emoji:['🏆','🥇','✨'],er:.35});buzz([40,30,40])},1900);$('#medCount').textContent=`${on.filter(Boolean).length} de ${MEDS.length} medalhas conquistadas`;
 $('#meds').innerHTML=MEDS.map((m,i)=>`<div class="med${on[i]?'':' off'}${fresh.includes(m[0])?' new':''}">${medal(i,on[i])}<b>${m[0]}</b><span>${m[1]}</span></div>`).join('');
