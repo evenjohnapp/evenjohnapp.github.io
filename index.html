@@ -436,7 +436,7 @@ body.hasbar .whoov{padding-bottom:110px}#appbar{position:fixed;left:12px;right:1
 .tut-nav{display:flex;justify-content:space-between;gap:12px;width:100%}.tut-nav .primary{flex:1;max-width:220px;margin-left:auto}.tut-back{background:transparent;color:var(--lavd)}
 @keyframes tutIn{from{opacity:0}}
 .pgo.sal{border:2px dashed #2f9e6a!important}.pgo.sal::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2f9e6a;font-weight:700;font-size:15px}
-#syncbar{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:90;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgb(22 45 80/.18);opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none;white-space:nowrap}#syncbar.on{transform:translate(-50%,0);opacity:.92}
+#syncbar{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:90;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgb(22 45 80/.18);opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none;white-space:nowrap}#syncbar.on{transform:translate(-50%,0);opacity:.92}
 </style>
 </head>
 <body>
@@ -557,7 +557,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-28c';
+const APPV='2026-12-28d';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -614,7 +614,7 @@ async function save(g){if(updBlk){showUpd();return}g.upd=Date.now();stampG(g,srv
   if(!fs)return;pendSet(g.id,1);sub(g.id);flush(g.id)}
 var pend=lsGet('ej-pend',{})||{},flushing={};
 var syncT0=0;setInterval(()=>{try{let el=document.getElementById('syncbar');if(!el){el=document.createElement('div');el.id='syncbar';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
-  let t='';const g=cur&&groups[cur];if(g){if(!navigator.onLine)t='📴 Sem rede · fica guardado no telemóvel';else if(!authReady||!srvC[cur])t='A carregar o grupo…';else if(pend[cur]){if(!syncT0)syncT0=Date.now();if(Date.now()-syncT0>1500)t='A guardar…'}else syncT0=0}
+  let t='';const g=cur&&groups[cur];if(g){if(!navigator.onLine)t='📴 Sem rede · fica guardado no telemóvel';else if(pend[cur]){if(!syncT0)syncT0=Date.now();if(Date.now()-syncT0>1500)t='A guardar…'}else syncT0=0}
   if(el.dataset.t!==t){el.dataset.t=t;el.textContent=t;el.classList.toggle('on',!!t)}}catch(e){}},400);
 function pendSet(id,v){if(v)pend[id]=1;else delete pend[id];lsSet('ej-pend',pend)}
 async function flush(id){if(!fs||!groups[id]||!pend[id]||!mine.includes(id))return;if(flushing[id]){flushing[id]=2;return}flushing[id]=1;busy[id]=(busy[id]||0)+1;
