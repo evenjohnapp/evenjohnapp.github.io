@@ -549,7 +549,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-28a';
+const APPV='2026-12-28b';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1584,7 +1584,7 @@ if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;authAt=Date.now();if(
   if(!u){render();return}mine.forEach(id=>{if(!subs[id])sub(id)});render();let first=true;
   profUnsub=onSnapshot(doc(fs,'perfis',u.uid),sn=>{const d=sn.exists()?sn.data():null;
     if(first){first=false;prof=d?{...d}:{nome:(u.displayName||lgName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
-      const add=d?profMerge(d):0;cache();profSave(true);setTimeout(propagate,0);if(add)note(add===1?'1 grupo do teu perfil foi adicionado.':add+' grupos do teu perfil foram adicionados.',4000)}
+      const add=d?profMerge(d):0;cache();profSave(true);setTimeout(propagate,0);setTimeout(()=>pushRefresh(d),2000);if(add)note(add===1?'1 grupo do teu perfil foi adicionado.':add+' grupos do teu perfil foram adicionados.',4000)}
     else if(d){prof={...prof,nome:d.nome,emoji:d.emoji,cor:d.cor,banco:d.banco,saiu:d.saiu||prof.saiu};const add=profMerge(d);if(add){cache();note(add===1?'Novo grupo adicionado.':add+' grupos novos adicionados.',3500)}}
     if(!edit)render()},e=>{note('Não consegui abrir o perfil ('+(e.code||'erro')+'). Vê as regras do Firestore.',7000)})})}
 async function doLogin(){const pr=new GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
@@ -1902,6 +1902,11 @@ async function pushOn(){try{if(!user){note('Entra primeiro com a tua conta.',300
   const tok=await M.getToken(M.getMessaging(fbApp),{vapidKey:vk,serviceWorkerRegistration:reg});if(!tok)throw new Error('sem token');
   await setDoc(doc(fs,'perfis',user.uid),{tokens:{[tok]:Date.now()}},{merge:true});localStorage.setItem('ej-push','1');localStorage.setItem('ej-pushtok',tok);
   note('🔔 Notificações ativadas.',2500);render()}catch(e){note('Não consegui ativar as notificações.'+(e&&e.message?' ('+e.message+')':''),5000)}}
+async function pushRefresh(d){try{if(!user||!pushState()||!fbApp)return;const vk=firebaseConfig.vapidKey;if(!vk)return;
+  const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");if(!(await M.isSupported()))return;
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const tok=await M.getToken(M.getMessaging(fbApp),{vapidKey:vk,serviceWorkerRegistration:reg});if(!tok)return;
+  const has=d&&d.tokens&&d.tokens[tok];if(!has||Date.now()-has>7*864e5){await setDoc(doc(fs,'perfis',user.uid),{tokens:{[tok]:Date.now()}},{merge:true});localStorage.setItem('ej-pushtok',tok)}}catch(e){}}
 async function pushOff(){try{const M=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");await M.deleteToken(M.getMessaging(fbApp))}catch(e){}
   try{localStorage.removeItem('ej-push');localStorage.removeItem('ej-pushtok')}catch(e){}note('🔕 Notificações desligadas neste telemóvel.',2500);render()}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#pushbtn');if(!t)return;pushState()?pushOff():pushOn()});
