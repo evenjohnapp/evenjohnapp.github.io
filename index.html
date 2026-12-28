@@ -557,7 +557,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-28d';
+const APPV='2026-12-28e';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -600,13 +600,14 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
   const miss=(b.v.despesas||[]).filter(d=>!have.has(d.id)&&!(g.del&&g.del[d.id]));miss.forEach((d,i)=>{g.despesas.push({...d,u:now});g.log=[{t:now+i,q:nome(g,meOf(g))||'Alguém',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'da cópia de '+exDay(b.dia),i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('Repus '+miss.length+(miss.length===1?' despesa.':' despesas.'),3000)});
 const busy={},subs={};
+var openTry={};
 function sub(id){if(!fs||subs[id])return;
   subs[id]=onSnapshot(doc(fs,'grupos',id),snap=>{
     if(snap.exists()){const v=snap.data();if(v&&v.minV&&v.minV>APPV)showUpd();if(v&&Array.isArray(v.membros)&&Array.isArray(v.despesas)){const S={...clean(v),id},B=srvC[id];const back=guard(id,S,snap.metadata.fromCache);if(!snap.metadata.fromCache)srvC[id]=clean(S);groups[id]=pend[id]&&groups[id]?mergeG(S,groups[id],B):S;if(back.length)setTimeout(()=>restoreLost(id,back),0);if(pend[id]&&!snap.metadata.fromCache)setTimeout(()=>flush(id),0);if(!mine.includes(id))mine.push(id);if(pendingOpen===id)pendingOpen=null;delete openErr[id]}}
     else if(!snap.metadata.fromCache&&!busy[id]){if(groups[id]||pendingOpen===id){delete groups[id];mine=mine.filter(x=>x!==id);if(pendingOpen===id){pendingOpen=null;cur=null}note('Este grupo não existe ou foi apagado.',5000)}}
     if(prof&&groups[id]&&!busy[id])setTimeout(()=>propagate(id),0);
     cache();if(!edit)render();else renderSoft()},
-  e=>{delete subs[id];if(pendingOpen===id){openErr[id]=e.code||'erro';render()}else note('Sem acesso a este grupo ('+(e.code||'erro')+').',6000)})}
+  e=>{delete subs[id];if(pendingOpen===id){const n=(openTry[id]||0);if(n<4&&(e.code==='permission-denied'||e.code==='unavailable'||e.code==='unauthenticated')){openTry[id]=n+1;setTimeout(()=>{if(!subs[id]&&pendingOpen===id)sub(id)},1200*(n+1));return}openErr[id]=e.code||'erro';render()}else note('Sem acesso a este grupo ('+(e.code||'erro')+').',6000)})}
 function netNote(){const off=!navigator.onLine;document.body.classList.toggle('offline',off);const el=document.getElementById('offbar');if(el)el.hidden=true;const sb=document.getElementById('sync');if(sb){sb.title=off?'Sem internet: o que fizeres é enviado quando a rede voltar':'Atualizar';sb.setAttribute('aria-label',sb.title)}}
 addEventListener('online',()=>{netNote();note('De volta à rede: as alterações feitas sem rede foram enviadas.',4000)});addEventListener('offline',netNote);
 function renderSoft(){const sy=scrollY;render();scrollTo(0,sy)}
@@ -825,7 +826,7 @@ async function autoRates(g0){let g=g0;if(!g||!rStale(g)||!meOf(g))return;const L
 var meAsk=false,pickC=null;
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#e-privb');if(!b||!edit)return;edit.priv=!edit.priv;b.classList.toggle('on',edit.priv);b.setAttribute('aria-pressed',edit.priv);b.textContent=edit.priv?'🙈 Privado':'👁️ Visível a todos'});
 app.addEventListener('click',ev=>{const t=ev.target.closest('#meswap');if(!t)return;const g=G();if(!g)return;if(gLocked(g)&&!isOwner(g))return;if(!meAsk){meAsk=true;render();setTimeout(()=>{if(meAsk){meAsk=false;render()}},4000);return}meAsk=false;if(tab==='conf'){navPop('conf');tab=confPrev||'desp'}claim(g,null);setMe(g.id,null);skipMe[g.id]=false;noAuto[g.id]=true;bkOpen=false;render()});
-app.addEventListener('click',ev=>{if(!ev.target.closest('#openretry')||!cur)return;delete openErr[cur];pendAt=Date.now();sub(cur);render()});
+app.addEventListener('click',ev=>{if(!ev.target.closest('#openretry')||!cur)return;delete openErr[cur];openTry[cur]=0;pendAt=Date.now();sub(cur);render()});
 function meBox(g,b){{const m0=meOf(g);if(m0&&!(g.claims||{})[m0]&&typeof claim==='function')setTimeout(()=>{if(!(g.claims||{})[m0])claim(g,m0)},0)}let me=meOf(g);
   if(!me&&prof&&prof.nome&&!skipMe[g.id]&&!noAuto[g.id]){const p=g.membros.find(x=>norm(x.nome)===norm(prof.nome));if(p&&!takenBy(g,p.id)){setMe(g.id,p.id);me=p.id;setTimeout(render,0);setTimeout(()=>note('Entraste como '+p.nome+'. Não és tu? Toca em ⋮ → Trocar de pessoa.',6000),300)}}
   if(!me&&user&&!prof&&!skipMe[g.id]&&Date.now()-authAt<3000){if(!profWT)profWT=setTimeout(()=>{profWT=null;render()},Math.max(50,3050-(Date.now()-authAt)));return `<div class="whoov" role="dialog" aria-modal="true"><div class="whobox"><div class="whoem">${esc(g.emoji||'✈️')}</div><h2>Bem-vindo a ${esc(g.nome)}</h2><p>Um momento…</p></div></div>`}
@@ -1592,7 +1593,7 @@ function acctSwitch(u){const own=lsGet(OWN,null);
     setTimeout(()=>note('Conta trocada: estes são os grupos de '+(u.email||'esta conta')+'.',4000),300)}
   lsSet(OWN,u.uid)}
 if(auth){onAuthStateChanged(auth,u=>{user=u;authReady=true;authAt=Date.now();if(profUnsub){profUnsub();profUnsub=null}prof=null;clearTimeout(profT);if(u)acctSwitch(u);
-  if(!u){render();return}mine.forEach(id=>{if(!subs[id])sub(id)});render();let first=true;
+  if(!u){render();return}mine.forEach(id=>{if(!subs[id])sub(id)});if(pendingOpen){const po=pendingOpen;delete openErr[po];openTry[po]=0;if(subs[po]){try{subs[po]()}catch(e){}delete subs[po]}sub(po)}render();let first=true;
   profUnsub=onSnapshot(doc(fs,'perfis',u.uid),sn=>{const d=sn.exists()?sn.data():null;
     if(first){first=false;prof=d?{...d}:{nome:(u.displayName||lgName||'').split(' ')[0]||'',emoji:'🙂',grupos:[],eus:{},saiu:[]};
       const add=d?profMerge(d):0;cache();profSave(true);setTimeout(propagate,0);setTimeout(()=>pushRefresh(d),2000);if(add)note(add===1?'1 grupo do teu perfil foi adicionado.':add+' grupos do teu perfil foram adicionados.',4000)}
