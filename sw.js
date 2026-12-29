@@ -1,10 +1,10 @@
 // Guarda a app no telemóvel para abrir mesmo sem rede. Muda a versão para forçar atualização.
-const C = 'contas-v11';
+const C = 'contas-v12';
 const FILES = ['./', './index.html', './config.js', './icon-192.png', './icon-512.png'];
 const LIBS = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'ej-badge').map(x => caches.delete(x)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', e => {
@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let p = {}; try { p = e.data ? e.data.json() : {}; } catch (x) {}
   const n = p.notification || p.data || {}, d = p.data || {};
+  e.waitUntil(badgeUp());
   e.waitUntil(self.registration.showNotification(n.title || 'EvenJohn', {
     body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: !!d.tag,
     data: { link: d.link || (p.fcmOptions && p.fcmOptions.link) || './' }
@@ -44,3 +45,13 @@ self.addEventListener('notificationclick', e => {
     return self.clients.openWindow(link);
   }));
 });
+
+// 🔴 bolinha no ícone: soma 1 por cada alerta; a app acerta o número quando abre
+async function badgeUp() {
+  try {
+    const c = await caches.open('ej-badge'), r = await c.match('/n');
+    const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
+    await c.put('/n', new Response(String(n)));
+    if (self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n);
+  } catch (x) {}
+}
