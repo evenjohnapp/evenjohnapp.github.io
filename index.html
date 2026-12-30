@@ -558,7 +558,7 @@ function restoreLost(id,back){const g=groups[id];if(!g)return;const have=new Set
   add.forEach((d,n)=>{d.u=t;g.despesas.push(d);g.log=[{t:t+n,q:'🛟 App',a:'repôs',ti:d.titulo||'',e:d.emoji||'',x:'tinha desaparecido sem ser apagada',i:d.id},...(g.log||[])].slice(0,80)});
   save(g);note('🛟 Repus '+add.length+(add.length>1?' despesas que tinham desaparecido.':' despesa que tinha desaparecido.'),6000)}
 /* ---------- atualiza sozinha quando há versão nova ---------- */
-const APPV='2026-12-30a';
+const APPV='2026-12-30b';
 var updBlk=false;
 function showUpd(){if(updBlk)return;updBlk=true;Object.keys(pend).forEach(flush);const o=document.createElement('div');o.id='updblk';o.innerHTML=`<div class="ub"><div class="ub-i">⬆️</div><h2>Há uma versão nova</h2><p>Para não se perderem despesas, a app só pode ser usada depois de atualizar.</p><button type="button" class="primary" id="ub-go">Atualizar agora</button><small>Demora 2 segundos. Nada do que puseste se perde.</small></div>`;document.body.appendChild(o);
   o.querySelector('#ub-go').onclick=async()=>{o.querySelector('#ub-go').textContent='A atualizar…';try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)}}
@@ -1104,11 +1104,12 @@ function gMenuHTML(g){return `<div class="card gmenu"><p><b>Apagar “${esc(g.no
 const order=(g,rows)=>g.membros.map(p=>p.id).filter(k=>rows[k]&&rows[k].on);
 function rebal(side){const g=G(),rows=edit[side],T=edit.total,on=order(g,rows);
   if(side==='div'&&edit.modo==='artigos'){const sh={};on.forEach(k=>sh[k]=0);
-    (edit.itens||[]).forEach(it=>{if(it.u){const ks=on.filter(k=>(it.u[k]||0)>0),U=ks.reduce((a,k)=>a+it.u[k],0);if(U>0){let acc=0;ks.forEach(k=>{const v=Math.floor(it.v*it.u[k]/U);sh[k]+=v;acc+=v});let r=it.v-acc;for(const k of ks){if(r<=0)break;sh[k]++;r--}return}}const who=(it.who&&it.who.length?it.who:on).filter(k=>on.includes(k));if(!who.length)return;
-      const b=Math.floor(it.v/who.length);let r=it.v-b*who.length;who.forEach(k=>{sh[k]+=b+(r>0?1:0);if(r>0)r--})});
-    const S=on.reduce((a,k)=>a+sh[k],0);let acc=0;
-    on.forEach(k=>{const v=S?Math.floor(T*sh[k]/S):Math.floor(T/on.length);rows[k].v=v;acc+=v});
-    let r=T-acc;for(const k of on){if(r<=0)break;rows[k].v++;r--}return}
+    /* parte exata de cada um (sem arredondar artigo a artigo, para os cêntimos não caírem sempre nos primeiros da lista) */
+    (edit.itens||[]).forEach(it=>{if(it.u){const ks=on.filter(k=>(it.u[k]||0)>0),U=ks.reduce((a,k)=>a+it.u[k],0);if(U>0){ks.forEach(k=>{sh[k]+=it.v*it.u[k]/U});return}}const who=(it.who&&it.who.length?it.who:on).filter(k=>on.includes(k));if(!who.length)return;
+      who.forEach(k=>{sh[k]+=it.v/who.length})});
+    const S=on.reduce((a,k)=>a+sh[k],0);let acc=0;const fr=[];
+    on.forEach((k,ix)=>{const x=S?T*sh[k]/S:T/on.length,v=Math.floor(x+1e-9);rows[k].v=v;acc+=v;fr.push([x-v,ix,k])});
+    let r=T-acc;fr.sort((a,b)=>(b[0]-a[0])||(a[1]-b[1]));for(const f of fr){if(r<=0)break;rows[f[2]].v++;r--}return}
   if(side==='div'&&edit.modo==='partes'){const P=on.reduce((s,k)=>s+Math.max(0,+rows[k].p||0),0);let acc=0;
     on.forEach(k=>{const v=P?Math.floor(T*Math.max(0,+rows[k].p||0)/P):0;rows[k].v=v;acc+=v});let r=T-acc;
     for(const k of on){if(r<=0)break;if(+rows[k].p>0){rows[k].v++;r--}}return}
